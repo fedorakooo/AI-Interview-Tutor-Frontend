@@ -42,13 +42,7 @@ export const tokenStore = {
     return () => listeners.delete(listener);
   },
 
-  getSnapshot(): { access: string | null } {
-    return { access: accessToken };
-  },
-
-  getServerSnapshot(): { access: string | null } {
-    return { access: null };
-  },
+  getServerSnapshot: () => null,
 
   getAccessToken: () => accessToken,
 
