@@ -15,12 +15,12 @@ export function useAuth() {
   const queryClient = useQueryClient();
   const [isBlocked, setIsBlocked] = useState(false);
 
-  const tokens = useSyncExternalStore(
+  const accessToken = useSyncExternalStore(
     tokenStore.subscribe,
-    tokenStore.getSnapshot,
+    tokenStore.getAccessToken,
     tokenStore.getServerSnapshot,
   );
-  const hasToken = !!tokens.access;
+  const hasToken = !!accessToken;
 
   const userQuery = useQuery({
     queryKey: ["user", "me"],
@@ -72,7 +72,7 @@ export function useAuth() {
     router.push("/login");
   }, [queryClient, router]);
 
-  const claims = tokens.access ? decodeAccessToken(tokens.access) : null;
+  const claims = accessToken ? decodeAccessToken(accessToken) : null;
   const blocked = isBlocked || claims?.is_blocked === true;
 
   const isAuthenticated = hasToken && !!userQuery.data;
