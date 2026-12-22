@@ -1,0 +1,535 @@
+{
+  "$defs": {
+    "ClientCandidateMessage": {
+      "properties": {
+        "text": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "turn_id": {
+          "format": "uuid",
+          "title": "Turn Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "candidate_message",
+          "default": "candidate_message",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "turn_id",
+        "text"
+      ],
+      "title": "ClientCandidateMessage",
+      "type": "object"
+    },
+    "ClientEndSession": {
+      "properties": {
+        "type": {
+          "const": "end_session",
+          "default": "end_session",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "title": "ClientEndSession",
+      "type": "object"
+    },
+    "ClientHello": {
+      "properties": {
+        "last_event_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Event Id"
+        },
+        "protocol_version": {
+          "title": "Protocol Version",
+          "type": "integer"
+        },
+        "token": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "title": "Token",
+          "type": "string"
+        },
+        "type": {
+          "const": "hello",
+          "default": "hello",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "protocol_version",
+        "token"
+      ],
+      "title": "ClientHello",
+      "type": "object"
+    },
+    "ClientMessage": {
+      "discriminator": {
+        "mapping": {
+          "candidate_message": "#/$defs/ClientCandidateMessage",
+          "end_session": "#/$defs/ClientEndSession",
+          "hello": "#/$defs/ClientHello",
+          "ping": "#/$defs/ClientPing",
+          "request_hint": "#/$defs/ClientRequestHint",
+          "skip_question": "#/$defs/ClientSkipQuestion"
+        },
+        "propertyName": "type"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/ClientHello"
+        },
+        {
+          "$ref": "#/$defs/ClientCandidateMessage"
+        },
+        {
+          "$ref": "#/$defs/ClientRequestHint"
+        },
+        {
+          "$ref": "#/$defs/ClientSkipQuestion"
+        },
+        {
+          "$ref": "#/$defs/ClientEndSession"
+        },
+        {
+          "$ref": "#/$defs/ClientPing"
+        }
+      ]
+    },
+    "ClientPing": {
+      "properties": {
+        "type": {
+          "const": "ping",
+          "default": "ping",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "title": "ClientPing",
+      "type": "object"
+    },
+    "ClientRequestHint": {
+      "properties": {
+        "turn_id": {
+          "format": "uuid",
+          "title": "Turn Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "request_hint",
+          "default": "request_hint",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "turn_id"
+      ],
+      "title": "ClientRequestHint",
+      "type": "object"
+    },
+    "ClientSkipQuestion": {
+      "properties": {
+        "turn_id": {
+          "format": "uuid",
+          "title": "Turn Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "skip_question",
+          "default": "skip_question",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "turn_id"
+      ],
+      "title": "ClientSkipQuestion",
+      "type": "object"
+    },
+    "ErrorCode": {
+      "enum": [
+        "invalid_message",
+        "unsupported_protocol_version",
+        "unauthorized",
+        "assessment_not_ready",
+        "assessment_unavailable",
+        "engine_unavailable",
+        "session_completed",
+        "session_expired",
+        "session_failed",
+        "session_abandoned",
+        "session_busy",
+        "session_replaced",
+        "turn_conflict",
+        "hint_unavailable",
+        "internal_error"
+      ],
+      "title": "ErrorCode",
+      "type": "string"
+    },
+    "ServerError": {
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/ErrorCode"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "retryable": {
+          "default": false,
+          "title": "Retryable",
+          "type": "boolean"
+        },
+        "type": {
+          "const": "error",
+          "default": "error",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "title": "ServerError",
+      "type": "object"
+    },
+    "ServerHint": {
+      "properties": {
+        "event_id": {
+          "format": "uuid",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "seq": {
+          "title": "Seq",
+          "type": "integer"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "turn_id": {
+          "format": "uuid",
+          "title": "Turn Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "hint",
+          "default": "hint",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "turn_id",
+        "event_id",
+        "seq",
+        "text"
+      ],
+      "title": "ServerHint",
+      "type": "object"
+    },
+    "ServerInterviewerMessageCompleted": {
+      "properties": {
+        "event_id": {
+          "format": "uuid",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "message_id": {
+          "format": "uuid",
+          "title": "Message Id",
+          "type": "string"
+        },
+        "seq": {
+          "title": "Seq",
+          "type": "integer"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "turn_id": {
+          "format": "uuid",
+          "title": "Turn Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "interviewer_message_completed",
+          "default": "interviewer_message_completed",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "turn_id",
+        "message_id",
+        "event_id",
+        "seq",
+        "text"
+      ],
+      "title": "ServerInterviewerMessageCompleted",
+      "type": "object"
+    },
+    "ServerInterviewerMessageDelta": {
+      "properties": {
+        "delta": {
+          "title": "Delta",
+          "type": "string"
+        },
+        "message_id": {
+          "format": "uuid",
+          "title": "Message Id",
+          "type": "string"
+        },
+        "turn_id": {
+          "format": "uuid",
+          "title": "Turn Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "interviewer_message_delta",
+          "default": "interviewer_message_delta",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "turn_id",
+        "message_id",
+        "delta"
+      ],
+      "title": "ServerInterviewerMessageDelta",
+      "type": "object"
+    },
+    "ServerInterviewerMessageStarted": {
+      "properties": {
+        "message_id": {
+          "format": "uuid",
+          "title": "Message Id",
+          "type": "string"
+        },
+        "turn_id": {
+          "format": "uuid",
+          "title": "Turn Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "interviewer_message_started",
+          "default": "interviewer_message_started",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "turn_id",
+        "message_id"
+      ],
+      "title": "ServerInterviewerMessageStarted",
+      "type": "object"
+    },
+    "ServerMessage": {
+      "discriminator": {
+        "mapping": {
+          "error": "#/$defs/ServerError",
+          "hint": "#/$defs/ServerHint",
+          "interviewer_message_completed": "#/$defs/ServerInterviewerMessageCompleted",
+          "interviewer_message_delta": "#/$defs/ServerInterviewerMessageDelta",
+          "interviewer_message_started": "#/$defs/ServerInterviewerMessageStarted",
+          "pong": "#/$defs/ServerPong",
+          "ready": "#/$defs/ServerReady",
+          "session_completed": "#/$defs/ServerSessionCompleted",
+          "transcript_entry": "#/$defs/ServerTranscriptEntry"
+        },
+        "propertyName": "type"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/ServerReady"
+        },
+        {
+          "$ref": "#/$defs/ServerTranscriptEntry"
+        },
+        {
+          "$ref": "#/$defs/ServerInterviewerMessageStarted"
+        },
+        {
+          "$ref": "#/$defs/ServerInterviewerMessageDelta"
+        },
+        {
+          "$ref": "#/$defs/ServerInterviewerMessageCompleted"
+        },
+        {
+          "$ref": "#/$defs/ServerHint"
+        },
+        {
+          "$ref": "#/$defs/ServerSessionCompleted"
+        },
+        {
+          "$ref": "#/$defs/ServerPong"
+        },
+        {
+          "$ref": "#/$defs/ServerError"
+        }
+      ]
+    },
+    "ServerPong": {
+      "properties": {
+        "type": {
+          "const": "pong",
+          "default": "pong",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "title": "ServerPong",
+      "type": "object"
+    },
+    "ServerReady": {
+      "properties": {
+        "attempt_id": {
+          "format": "uuid",
+          "title": "Attempt Id",
+          "type": "string"
+        },
+        "duration_minutes": {
+          "title": "Duration Minutes",
+          "type": "integer"
+        },
+        "language": {
+          "title": "Language",
+          "type": "string"
+        },
+        "last_event_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Event Id"
+        },
+        "protocol_version": {
+          "default": 1,
+          "title": "Protocol Version",
+          "type": "integer"
+        },
+        "question_count": {
+          "title": "Question Count",
+          "type": "integer"
+        },
+        "type": {
+          "const": "ready",
+          "default": "ready",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "attempt_id",
+        "language",
+        "question_count",
+        "duration_minutes"
+      ],
+      "title": "ServerReady",
+      "type": "object"
+    },
+    "ServerSessionCompleted": {
+      "properties": {
+        "event_id": {
+          "format": "uuid",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "seq": {
+          "title": "Seq",
+          "type": "integer"
+        },
+        "type": {
+          "const": "session_completed",
+          "default": "session_completed",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "event_id",
+        "seq"
+      ],
+      "title": "ServerSessionCompleted",
+      "type": "object"
+    },
+    "ServerTranscriptEntry": {
+      "properties": {
+        "event_id": {
+          "format": "uuid",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "occurred_at": {
+          "format": "date-time",
+          "title": "Occurred At",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "interviewer",
+            "candidate"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "seq": {
+          "title": "Seq",
+          "type": "integer"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "type": {
+          "const": "transcript_entry",
+          "default": "transcript_entry",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "event_id",
+        "seq",
+        "role",
+        "text",
+        "occurred_at"
+      ],
+      "title": "ServerTranscriptEntry",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "InterviewProtocol",
+  "x-protocol-version": 1,
+  "x-session-replaced-close-code": 4409
+}
