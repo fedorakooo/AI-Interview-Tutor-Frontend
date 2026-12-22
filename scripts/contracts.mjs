@@ -5,7 +5,7 @@
 //   check                    fail when the committed types differ from the committed copies (runs in CI)
 //   check --backend [path]   also fail when the copies differ from a Backend checkout
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import openapiTS, { astToString } from "openapi-typescript";
@@ -18,7 +18,6 @@ const COPIES = {
   core: "contracts/platform-core.openapi.json",
   protocol: "contracts/interview-protocol.schema.json",
 };
-const PENDING = "contracts/platform-core.pending.openapi.json";
 const TYPES = {
   core: "src/lib/contracts/platform-core.ts",
   protocol: "src/lib/contracts/interview-protocol.ts",
@@ -49,29 +48,8 @@ function readBackend(backend) {
   return { core: core.replaceAll("\r\n", "\n"), protocol: protocol.replaceAll("\r\n", "\n") };
 }
 
-/** Routes that the Backend is still building. A published one must leave the pending file. */
-function addPending(core) {
-  if (!existsSync(path.join(ROOT, PENDING))) return core;
-  const pending = JSON.parse(read(PENDING));
-  const merge = (published, extra, kind) => {
-    const repeated = Object.keys(extra).filter((name) => name in published);
-    if (repeated.length > 0) {
-      throw new Error(`The Backend now publishes ${kind}: ${repeated.join(", ")}. Delete them from ${PENDING}`);
-    }
-    return { ...published, ...extra };
-  };
-  return {
-    ...core,
-    paths: merge(core.paths, pending.paths, "paths"),
-    components: {
-      ...core.components,
-      schemas: merge(core.components.schemas, pending.components.schemas, "schemas"),
-    },
-  };
-}
-
 async function generateCore() {
-  const core = addPending(JSON.parse(read(COPIES.core)));
+  const core = JSON.parse(read(COPIES.core));
   const paths = Object.entries(core.paths).filter(([route]) => !route.startsWith("/api/internal/"));
   const ast = await openapiTS({ ...core, paths: Object.fromEntries(paths) }, { silent: true });
   return HEADER + astToString(ast);

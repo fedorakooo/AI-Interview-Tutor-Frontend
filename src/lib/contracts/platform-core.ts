@@ -599,6 +599,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/users/me/source-preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get My Source Preferences */
+        get: operations["get_my_source_preferences_api_v1_users_me_source_preferences_get"];
+        /** Replace My Source Preferences */
+        put: operations["replace_my_source_preferences_api_v1_users_me_source_preferences_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workspace-invitations/{token}/accept": {
         parameters: {
             query?: never;
@@ -863,6 +881,28 @@ export interface paths {
          *     Another request replaces the comment and the permission.
          */
         put: operations["put_report_feedback_api_v1_workspaces__workspace_id__interview_sessions__session_id__report_feedback_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/interview-sessions/{session_id}/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Report Sources
+         * @description Return the weak topics of the own report with links from the catalogue.
+         *
+         *     A topic can have no links. Those of a close topic can appear a little later than the report.
+         */
+        get: operations["get_report_sources_api_v1_workspaces__workspace_id__interview_sessions__session_id__sources_get"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -1220,38 +1260,6 @@ export interface paths {
          */
         get: operations["ready_health_ready_get"];
         put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/workspaces/{workspace_id}/interview-sessions/{session_id}/sources": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["get_session_sources"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/users/me/source-preferences": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["get_source_preferences"];
-        put: operations["put_source_preferences"];
         post?: never;
         delete?: never;
         options?: never;
@@ -2560,6 +2568,11 @@ export interface components {
              */
             topics: components["schemas"]["ReportTopicResponse"][];
         };
+        /** ReportSourcesResponse */
+        ReportSourcesResponse: {
+            /** Topics */
+            topics: components["schemas"]["TopicSourcesResponse"][];
+        };
         /** ReportStateResponse */
         ReportStateResponse: {
             /**
@@ -2739,6 +2752,33 @@ export interface components {
              */
             name: string;
         };
+        /**
+         * SourceFormat
+         * @enum {string}
+         */
+        SourceFormat: "book" | "article" | "documentation";
+        /**
+         * SourcePreferences
+         * @description The preferred format comes first. The other formats stay in the list.
+         */
+        SourcePreferences: {
+            preferred_format: components["schemas"]["SourceFormat"] | null;
+        };
+        /** SourceResponse */
+        SourceResponse: {
+            format: components["schemas"]["SourceFormat"];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            language: components["schemas"]["InterviewLanguage"];
+            level: components["schemas"]["InterviewLevel"];
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+        };
         /** SubscriptionResponse */
         SubscriptionResponse: {
             /** Interviews Per Seat */
@@ -2911,6 +2951,22 @@ export interface components {
              */
             session_id: string;
             verdict: components["schemas"]["Verdict"];
+        };
+        /**
+         * TopicSourcesResponse
+         * @description ``matched_title`` names the close topic of the catalogue when the sources are not exactly about this one.
+         */
+        TopicSourcesResponse: {
+            /** Is Approximate */
+            is_approximate: boolean;
+            /** Matched Title */
+            matched_title: string | null;
+            /** Sources */
+            sources: components["schemas"]["SourceResponse"][];
+            /** Title */
+            title: string;
+            /** Topic Id */
+            topic_id: string;
         };
         /**
          * TopicSummary
@@ -3222,30 +3278,6 @@ export interface components {
             personal_features_enabled?: boolean | null;
             /** Retention Days */
             retention_days?: number | null;
-        };
-        ReportSourcesResponse: {
-            topics: components["schemas"]["TopicSourcesResponse"][];
-        };
-        TopicSourcesResponse: {
-            topic_id: string;
-            title: string;
-            is_approximate: boolean;
-            matched_title: string | null;
-            sources: components["schemas"]["SourceResponse"][];
-        };
-        SourceResponse: {
-            /** Format: uuid */
-            id: string;
-            url: string;
-            title: string;
-            format: components["schemas"]["SourceFormat"];
-            level: components["schemas"]["InterviewLevel"];
-            language: components["schemas"]["InterviewLanguage"];
-        };
-        /** @enum {string} */
-        SourceFormat: "book" | "article" | "documentation";
-        SourcePreferences: {
-            preferred_format: components["schemas"]["SourceFormat"] | null;
         };
     };
     responses: never;
@@ -4869,6 +4901,59 @@ export interface operations {
             };
         };
     };
+    get_my_source_preferences_api_v1_users_me_source_preferences_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourcePreferences"];
+                };
+            };
+        };
+    };
+    replace_my_source_preferences_api_v1_users_me_source_preferences_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SourcePreferences"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourcePreferences"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     accept_api_v1_workspace_invitations__token__accept_post: {
         parameters: {
             query?: never;
@@ -5871,6 +5956,52 @@ export interface operations {
             };
             /** @description The report is not ready (REPORT_NOT_READY) */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_report_sources_api_v1_workspaces__workspace_id__interview_sessions__session_id__sources_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportSourcesResponse"];
+                };
+            };
+            /** @description The role in the workspace does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not found, or the workspace belongs to other people */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6955,73 +7086,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Readiness"];
-                };
-            };
-        };
-    };
-    get_session_sources: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                workspace_id: string;
-                session_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ReportSourcesResponse"];
-                };
-            };
-        };
-    };
-    get_source_preferences: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SourcePreferences"];
-                };
-            };
-        };
-    };
-    put_source_preferences: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SourcePreferences"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SourcePreferences"];
                 };
             };
         };

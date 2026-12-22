@@ -4,7 +4,6 @@
 | --- | --- |
 | `platform-core.openapi.json` | Copy of `tests/e2e/snapshots/platform-core.openapi.json` of the Backend |
 | `interview-protocol.schema.json` | JSON Schema of the interview WebSocket protocol, exported from `interview_protocol.py` of Interview Runtime |
-| `platform-core.pending.openapi.json` | Routes that the Backend is still building. Written by hand, deleted when they appear in the snapshot |
 
 The types in `src/lib/contracts/` are generated from these files and committed too.
 
@@ -21,7 +20,6 @@ npm run contracts:check -- --backend ../AI-Interview-Tutor-Backend # also compar
 - Types that were edited by hand or not generated again after a change of a schema.
 - Code that calls a route, sends a field or reads a value that the committed schemas do not have. `npm run typecheck`
   finds it, because every request to Platform Core goes through the typed `core` client.
-- A pending route that the Backend has published: the generation fails until it leaves the pending file.
 
 ## What it does not catch
 
