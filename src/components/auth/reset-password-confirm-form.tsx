@@ -1,27 +1,23 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FormField } from "@/components/common/form-field";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { authApi } from "@/lib/api/auth";
+import { useI18n } from "@/lib/i18n/provider";
+import { errorMessage } from "@/lib/utils/error-message";
 import {
   resetPasswordConfirmSchema,
   type ResetPasswordConfirmValues,
 } from "@/lib/validations/auth";
-import { handleApiError } from "@/lib/utils/handle-api-error";
 
-interface ResetPasswordConfirmFormProps {
-  token: string;
-}
-
-export function ResetPasswordConfirmForm({ token }: ResetPasswordConfirmFormProps) {
-  const router = useRouter();
+export function ResetPasswordConfirmForm({ token }: { token: string }) {
+  const { t } = useI18n();
   const [success, setSuccess] = useState(false);
+  const [failure, setFailure] = useState<unknown>(null);
 
   const {
     register,
@@ -33,58 +29,53 @@ export function ResetPasswordConfirmForm({ token }: ResetPasswordConfirmFormProp
   });
 
   const onSubmit = async (values: ResetPasswordConfirmValues) => {
+    setFailure(null);
     try {
-      await authApi.confirmPasswordReset(token, { new_password: values.new_password });
+      await authApi.confirmPasswordReset(token, values.new_password);
       setSuccess(true);
-      setTimeout(() => router.push("/login"), 2000);
     } catch (error) {
-      handleApiError(error);
+      setFailure(error);
     }
   };
 
   if (success) {
     return (
       <div className="space-y-4 text-center">
-        <p className="text-sm text-muted-foreground">
-          Your password has been reset. Redirecting to sign in...
+        <p role="status" className="text-sm text-muted-foreground">
+          {t("auth.resetDone")}
         </p>
-        <Link href="/login" className="text-sm text-primary underline-offset-4 hover:underline">
-          Sign in now
+        <Link href="/login" className={buttonVariants()}>
+          {t("auth.signIn")}
         </Link>
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-      <div className="space-y-2">
-        <Label htmlFor="new_password">New password</Label>
-        <Input
-          id="new_password"
-          type="password"
-          autoComplete="new-password"
-          {...register("new_password")}
-        />
-        {errors.new_password && (
-          <p className="text-sm text-destructive">{errors.new_password.message}</p>
-        )}
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="confirm_password">Confirm password</Label>
-        <Input
-          id="confirm_password"
-          type="password"
-          autoComplete="new-password"
-          {...register("confirm_password")}
-        />
-        {errors.confirm_password && (
-          <p className="text-sm text-destructive">{errors.confirm_password.message}</p>
-        )}
-      </div>
-
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+      <FormField
+        id="new_password"
+        label="auth.newPassword"
+        type="password"
+        autoComplete="new-password"
+        error={errors.new_password}
+        {...register("new_password")}
+      />
+      <FormField
+        id="confirm_password"
+        label="auth.confirmPassword"
+        type="password"
+        autoComplete="new-password"
+        error={errors.confirm_password}
+        {...register("confirm_password")}
+      />
+      {failure !== null && (
+        <p role="alert" className="text-sm text-destructive">
+          {errorMessage(failure, t)}
+        </p>
+      )}
       <Button type="submit" className="w-full" disabled={isSubmitting}>
-        {isSubmitting ? "Resetting..." : "Reset password"}
+        {t(isSubmitting ? "auth.saving" : "auth.resetPassword")}
       </Button>
     </form>
   );

@@ -4,10 +4,8 @@ import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { z } from "zod";
+import { FormField } from "@/components/common/form-field";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Dialog,
   DialogContent,
@@ -16,25 +14,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { userApi } from "@/lib/api/user";
+import { userApi, type User } from "@/lib/api/user";
+import { useI18n } from "@/lib/i18n/provider";
 import { queryKeys } from "@/lib/query-keys";
-import type { UserResponse } from "@/lib/types/auth";
-import { handleApiError } from "@/lib/utils/handle-api-error";
-
-const editUserSchema = z.object({
-  first_name: z.string().trim().min(3).max(30),
-  second_name: z.string().trim().min(3).max(30),
-  email: z.email(),
-  phone_number: z
-    .string()
-    .transform((v) => v.replace(/[^\d+]/g, ""))
-    .refine((v) => /^\+?\d{10,15}$/.test(v), "Invalid phone number"),
-});
-
-type EditUserFormValues = z.infer<typeof editUserSchema>;
+import { errorMessage } from "@/lib/utils/error-message";
+import { profileSchema, type ProfileFormValues } from "@/lib/validations/auth";
 
 interface EditUserDialogProps {
-  user: UserResponse | null;
+  user: User | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   listParams: object;
@@ -42,14 +29,15 @@ interface EditUserDialogProps {
 
 export function EditUserDialog({ user, open, onOpenChange, listParams }: EditUserDialogProps) {
   const queryClient = useQueryClient();
+  const { t } = useI18n();
 
   const {
     register,
     handleSubmit,
     reset,
-    formState: { errors, isSubmitting },
-  } = useForm<EditUserFormValues>({
-    resolver: zodResolver(editUserSchema),
+    formState: { errors },
+  } = useForm<ProfileFormValues>({
+    resolver: zodResolver(profileSchema),
   });
 
   useEffect(() => {
@@ -64,20 +52,14 @@ export function EditUserDialog({ user, open, onOpenChange, listParams }: EditUse
   }, [user, reset]);
 
   const updateMutation = useMutation({
-    mutationFn: (values: EditUserFormValues) => userApi.updateUser(user!.id, values),
+    mutationFn: (values: ProfileFormValues) => userApi.updateUser(user!.id, values),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.admin.users(listParams) });
       onOpenChange(false);
     },
   });
 
-  const onSubmit = async (values: EditUserFormValues) => {
-    try {
-      await updateMutation.mutateAsync(values);
-    } catch (error) {
-      handleApiError(error);
-    }
-  };
+  const onSubmit = (values: ProfileFormValues) => updateMutation.mutate(values);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -91,41 +73,43 @@ export function EditUserDialog({ user, open, onOpenChange, listParams }: EditUse
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="edit_first_name">First name</Label>
-              <Input id="edit_first_name" {...register("first_name")} />
-              {errors.first_name && (
-                <p className="text-sm text-destructive">{errors.first_name.message}</p>
-              )}
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="edit_second_name">Last name</Label>
-              <Input id="edit_second_name" {...register("second_name")} />
-              {errors.second_name && (
-                <p className="text-sm text-destructive">{errors.second_name.message}</p>
-              )}
-            </div>
+            <FormField
+              id="edit_first_name"
+              label="auth.firstName"
+              error={errors.first_name}
+              {...register("first_name")}
+            />
+            <FormField
+              id="edit_second_name"
+              label="auth.lastName"
+              error={errors.second_name}
+              {...register("second_name")}
+            />
           </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="edit_email">Email</Label>
-            <Input id="edit_email" type="email" {...register("email")} />
-            {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="edit_phone">Phone</Label>
-            <Input id="edit_phone" {...register("phone_number")} />
-            {errors.phone_number && (
-              <p className="text-sm text-destructive">{errors.phone_number.message}</p>
-            )}
-          </div>
+          <FormField
+            id="edit_email"
+            label="auth.email"
+            type="email"
+            error={errors.email}
+            {...register("email")}
+          />
+          <FormField
+            id="edit_phone"
+            label="auth.phone"
+            error={errors.phone_number}
+            {...register("phone_number")}
+          />
+          {updateMutation.isError && (
+            <p role="alert" className="text-sm text-destructive">
+              {errorMessage(updateMutation.error, t)}
+            </p>
+          )}
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
-            <Button type="submit" disabled={isSubmitting || updateMutation.isPending}>
+            <Button type="submit" disabled={updateMutation.isPending}>
               {updateMutation.isPending ? "Saving..." : "Save"}
             </Button>
           </DialogFooter>
