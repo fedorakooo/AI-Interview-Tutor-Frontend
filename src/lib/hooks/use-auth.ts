@@ -1,14 +1,18 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
-import { useCallback, useState, useSyncExternalStore } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { authApi } from "@/lib/api/auth";
-import { AppError } from "@/lib/api/client";
+import { AppError, refreshAccessToken } from "@/lib/api/client";
+import type { CoreSchemas } from "@/lib/api/core";
 import { userApi } from "@/lib/api/user";
+import { decodeAccessToken, isPlatformAdmin } from "@/lib/auth/jwt";
+import { loginPath } from "@/lib/auth/redirect";
 import { tokenStore } from "@/lib/auth/token-store";
-import { decodeAccessToken } from "@/lib/auth/jwt";
-import type { UserCreateRequest } from "@/lib/types/auth";
+import { queryKeys } from "@/lib/query-keys";
+
+const USER_BLOCKED = "USER_BLOCKED";
 
 export function useAuth() {
   const router = useRouter();
@@ -23,16 +27,13 @@ export function useAuth() {
   const hasToken = !!accessToken;
 
   const userQuery = useQuery({
-    queryKey: ["user", "me"],
+    queryKey: queryKeys.user.me,
     queryFn: async () => {
       try {
         return await userApi.getMe();
       } catch (error) {
-        if (error instanceof AppError && error.status === 403) {
-          if (error.message.toLowerCase().includes("blocked")) {
-            setIsBlocked(true);
-          }
-          tokenStore.clear();
+        if (error instanceof AppError && error.errorCode === USER_BLOCKED) {
+          setIsBlocked(true);
         } else if (error instanceof AppError && error.status === 401) {
           tokenStore.clear();
         }
@@ -43,25 +44,24 @@ export function useAuth() {
     retry: false,
   });
 
+  const openSession = (accessTokenValue: string) => {
+    // The cache can hold the data of the person who used this tab before.
+    queryClient.removeQueries();
+    tokenStore.setAccessToken(accessTokenValue);
+  };
+
   const loginMutation = useMutation({
     mutationFn: ({ username, password }: { username: string; password: string }) =>
       authApi.login(username, password),
-    onSuccess: (newTokens) => {
-      tokenStore.setAccessToken(newTokens.access_token);
-      void queryClient.invalidateQueries({ queryKey: ["user"] });
-    },
+    onSuccess: (tokens) => openSession(tokens.access_token),
   });
 
   const signupMutation = useMutation({
-    mutationFn: async (data: UserCreateRequest) => {
+    mutationFn: async (data: CoreSchemas["UserCreateRequest"]) => {
       await authApi.signup(data);
-      const newTokens = await authApi.login(data.username, data.password);
-      return newTokens;
+      return authApi.login(data.username, data.password);
     },
-    onSuccess: (newTokens) => {
-      tokenStore.setAccessToken(newTokens.access_token);
-      void queryClient.invalidateQueries({ queryKey: ["user"] });
-    },
+    onSuccess: (tokens) => openSession(tokens.access_token),
   });
 
   const logout = useCallback(() => {
@@ -73,25 +73,45 @@ export function useAuth() {
   }, [queryClient, router]);
 
   const claims = accessToken ? decodeAccessToken(accessToken) : null;
-  const blocked = isBlocked || claims?.is_blocked === true;
-
-  const isAuthenticated = hasToken && !!userQuery.data;
-  const isLoading =
-    (hasToken && userQuery.isLoading) ||
-    loginMutation.isPending ||
-    signupMutation.isPending;
 
   return {
     user: userQuery.data,
-    claims,
-    isAuthenticated,
-    isAdmin: claims?.role === "ADMIN" || claims?.role === "MODERATOR",
-    isBlocked: blocked,
+    hasToken,
+    isAuthenticated: hasToken && !!userQuery.data,
+    isAdmin: isPlatformAdmin(claims?.role),
+    isBlocked: isBlocked || claims?.is_blocked === true,
     login: loginMutation.mutateAsync,
     signup: signupMutation.mutateAsync,
     logout,
-    isLoading,
-    loginError: loginMutation.error,
-    signupError: signupMutation.error,
+    isLoading:
+      (hasToken && userQuery.isLoading) || loginMutation.isPending || signupMutation.isPending,
+    error: hasToken ? userQuery.error : null,
+    reload: userQuery.refetch,
   };
+}
+
+/** For the pages behind the login. A new tab has no access token, so the refresh cookie is tried first. */
+export function useRequiredAuth() {
+  const auth = useAuth();
+  const router = useRouter();
+  const pathname = usePathname();
+  const [isRestored, setIsRestored] = useState(false);
+
+  useEffect(() => {
+    let isCurrent = true;
+    const restoring = tokenStore.hasTokens() ? Promise.resolve(null) : refreshAccessToken();
+    void restoring.finally(() => {
+      if (isCurrent) setIsRestored(true);
+    });
+    return () => {
+      isCurrent = false;
+    };
+  }, []);
+
+  const isSignedOut = isRestored && !auth.hasToken;
+  useEffect(() => {
+    if (isSignedOut) router.replace(loginPath(`${pathname}${window.location.search}`));
+  }, [isSignedOut, pathname, router]);
+
+  return { ...auth, isLoading: !isRestored || auth.isLoading };
 }

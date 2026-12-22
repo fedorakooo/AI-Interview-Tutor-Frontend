@@ -5,15 +5,12 @@ const REFRESH_COOKIE = "ait_refresh";
 
 const PROTECTED_PREFIXES = [
   "/dashboard",
-  "/practice",
-  "/interview",
-  "/sessions",
+  "/w",
   "/profile",
-  "/onboarding",
   "/admin",
-  "/tools",
-  "/curriculum",
-  "/settings",
+  "/interview-report",
+  "/workspace-plan",
+  "/workspace-invitation",
 ];
 
 function isProtectedPath(pathname: string): boolean {
@@ -23,7 +20,7 @@ function isProtectedPath(pathname: string): boolean {
 }
 
 export function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const { pathname, search } = request.nextUrl;
 
   if (!isProtectedPath(pathname)) {
     return NextResponse.next();
@@ -33,7 +30,9 @@ export function middleware(request: NextRequest) {
   if (!refresh) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
-    loginUrl.searchParams.set("redirect", pathname);
+    // The links of the emails carry the workspace and the interview in the query.
+    loginUrl.search = "";
+    loginUrl.searchParams.set("redirect", `${pathname}${search}`);
     return NextResponse.redirect(loginUrl);
   }
 

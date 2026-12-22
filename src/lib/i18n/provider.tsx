@@ -4,6 +4,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   useSyncExternalStore,
@@ -16,12 +17,13 @@ import {
   isLocale,
   translate,
   type Locale,
+  type Translate,
 } from "@/lib/i18n/dictionaries";
 
 type I18nContextValue = {
   locale: Locale;
   setLocale: (locale: Locale) => void;
-  t: (key: string) => string;
+  t: Translate;
 };
 
 const I18nContext = createContext<I18nContextValue | null>(null);
@@ -30,7 +32,6 @@ function persistLocale(locale: Locale): void {
   if (typeof window === "undefined") return;
   localStorage.setItem(LOCALE_STORAGE_KEY, locale);
   document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
-  document.documentElement.lang = locale;
 }
 
 function readInitialLocale(): Locale {
@@ -59,11 +60,15 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     persistLocale(next);
   }, []);
 
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
+
   const value = useMemo<I18nContextValue>(
     () => ({
       locale,
       setLocale,
-      t: (key: string) => translate(locale, key),
+      t: (key, params) => translate(locale, key, params),
     }),
     [locale, setLocale],
   );

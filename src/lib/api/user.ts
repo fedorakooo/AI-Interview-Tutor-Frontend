@@ -1,31 +1,24 @@
-import { apiRequest } from "./client";
-import type { UserResponse, UserUpdateRequest, UsersResponse } from "@/lib/types/auth";
+import { core, type CoreSchemas } from "./core";
+
+export type User = CoreSchemas["UserResponse"];
+export type UserSortField = CoreSchemas["UserSortField"];
+export type SortOrder = CoreSchemas["OrderField"];
 
 export const userApi = {
-  getMe: () => apiRequest<UserResponse>("/api/v1/user/me/"),
+  getMe: () => core.get("/api/v1/user/me/"),
 
-  updateMe: (data: UserUpdateRequest) =>
-    apiRequest<UserResponse>("/api/v1/user/me/", { method: "PATCH", body: data }),
+  updateMe: (body: CoreSchemas["UserUpdateRequest"]) => core.patch("/api/v1/user/me/", { body }),
 
-  deleteMe: () => apiRequest<void>("/api/v1/user/me/", { method: "DELETE" }),
+  deleteMe: () => core.delete("/api/v1/user/me/"),
 
-  getUserById: (userId: string) =>
-    apiRequest<UserResponse>(`/api/v1/user/${userId}`),
-
-  listUsers: (params: {
+  listUsers: (query: {
     page?: number;
     limit?: number;
     filter_by_name?: string;
-    sort_by?: "first_name" | "second_name" | "username" | "email" | "created_at";
-    order_by?: "asc" | "desc";
-  }) => {
-    const qs = new URLSearchParams();
-    Object.entries(params).forEach(([k, v]) => {
-      if (v !== undefined) qs.set(k, String(v));
-    });
-    return apiRequest<UsersResponse>(`/api/v1/users?${qs}`);
-  },
+    sort_by?: UserSortField;
+    order_by?: SortOrder;
+  }) => core.get("/api/v1/users", { query }),
 
-  updateUser: (userId: string, data: UserUpdateRequest) =>
-    apiRequest<UserResponse>(`/api/v1/user/${userId}`, { method: "PATCH", body: data }),
+  updateUser: (userId: string, body: CoreSchemas["AdminUserUpdateRequest"]) =>
+    core.patch("/api/v1/user/{user_id}", { path: { user_id: userId }, body }),
 };

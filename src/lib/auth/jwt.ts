@@ -1,16 +1,22 @@
 import { decodeJwt } from "jose";
-import type { AccessTokenClaims } from "@/lib/types/auth";
+
+/** Decoded access token payload: decode only, never verify on the client. */
+export interface AccessTokenClaims {
+  id: string;
+  username: string;
+  role: string;
+  is_blocked: boolean;
+}
 
 export function decodeAccessToken(token: string): AccessTokenClaims | null {
   try {
-    return decodeJwt(token) as AccessTokenClaims;
+    return decodeJwt(token) as unknown as AccessTokenClaims;
   } catch {
     return null;
   }
 }
 
-export function isTokenExpired(token: string, bufferSeconds = 30): boolean {
-  const claims = decodeAccessToken(token);
-  if (!claims?.exp) return true;
-  return Date.now() >= (claims.exp - bufferSeconds) * 1000;
+/** The Backend renames ADMIN to PLATFORM_ADMIN in step 5.12, so both names are valid until then. */
+export function isPlatformAdmin(role: string | undefined): boolean {
+  return role === "ADMIN" || role === "PLATFORM_ADMIN";
 }
