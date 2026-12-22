@@ -171,23 +171,3 @@
     animation: none;
   }
 }
-
-@keyframes landing-float {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(1.5rem, -1rem, 0) scale(1.08); }
-}
-
-.landing-orb {
-  animation: landing-float 9s ease-in-out infinite;
-}
-
-.landing-orb-delay {
-  animation: landing-float 12s ease-in-out -4s infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .landing-orb,
-  .landing-orb-delay {
-    animation: none;
-  }
-}

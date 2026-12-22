@@ -20,27 +20,20 @@ export const metadata: Metadata = {
     template: "%s · AI Interview Tutor",
   },
   description:
-    "Practice realistic AI interviews, upload your CV, and turn feedback into focused practice plans.",
+    "Train for technical interviews with an AI interviewer and see which topics to prepare.",
   applicationName: "AI Interview Tutor",
-  keywords: [
-    "AI interview",
-    "mock interview",
-    "CV analysis",
-    "system design practice",
-    "behavioral interview",
-    "job description matcher",
-  ],
+  keywords: ["AI interview", "mock interview", "technical interview", "interview training"],
   openGraph: {
     title: "AI Interview Tutor",
     description:
-      "CV-aware mock interviews, actionable reports, and practice plans for serious candidates.",
+      "Written technical interviews with an AI interviewer, a report by topic and progress charts.",
     type: "website",
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
     title: "AI Interview Tutor",
-    description: "Practice interviews with AI-powered feedback.",
+    description: "Train for technical interviews with an AI interviewer.",
   },
   icons: {
     icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
