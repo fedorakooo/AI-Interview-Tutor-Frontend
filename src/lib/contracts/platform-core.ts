@@ -3223,7 +3223,7 @@ export interface components {
             /** Retention Days */
             retention_days?: number | null;
         };
-        SessionSourcesResponse: {
+        ReportSourcesResponse: {
             topics: components["schemas"]["TopicSourcesResponse"][];
         };
         TopicSourcesResponse: {
@@ -3239,7 +3239,7 @@ export interface components {
             url: string;
             title: string;
             format: components["schemas"]["SourceFormat"];
-            level: string;
+            level: components["schemas"]["InterviewLevel"];
             language: components["schemas"]["InterviewLanguage"];
         };
         /** @enum {string} */
@@ -6977,7 +6977,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SessionSourcesResponse"];
+                    "application/json": components["schemas"]["ReportSourcesResponse"];
                 };
             };
         };

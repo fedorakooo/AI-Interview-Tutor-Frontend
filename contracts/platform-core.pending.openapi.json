@@ -34,7 +34,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SessionSourcesResponse"
+                  "$ref": "#/components/schemas/ReportSourcesResponse"
                 }
               }
             }
@@ -87,7 +87,7 @@
   },
   "components": {
     "schemas": {
-      "SessionSourcesResponse": {
+      "ReportSourcesResponse": {
         "type": "object",
         "properties": {
           "topics": {
@@ -154,9 +154,7 @@
           "format": {
             "$ref": "#/components/schemas/SourceFormat"
           },
-          "level": {
-            "type": "string"
-          },
+          "level": { "$ref": "#/components/schemas/InterviewLevel" },
           "language": {
             "$ref": "#/components/schemas/InterviewLanguage"
           }

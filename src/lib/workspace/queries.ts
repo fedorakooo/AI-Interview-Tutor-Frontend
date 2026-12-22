@@ -141,6 +141,11 @@ export function useSources(sessionId: string) {
   return useQuery({
     queryKey: keys.sources(workspace.id, sessionId),
     queryFn: () => interviewsApi.sources(workspace.id, sessionId),
+    // The links of a close topic can appear a little later than the report.
+    refetchInterval: ({ state }) => {
+      const isIncomplete = state.data?.topics.some(({ sources }) => sources.length === 0);
+      return isIncomplete && state.dataUpdateCount < 6 ? 5_000 : false;
+    },
   });
 }
 

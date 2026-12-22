@@ -442,7 +442,7 @@ export class FakeBackend {
     };
   }
 
-  private sources(): Schemas["SessionSourcesResponse"] {
+  private sources(): Schemas["ReportSourcesResponse"] {
     return {
       topics: [
         {
