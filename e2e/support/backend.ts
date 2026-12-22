@@ -1,0 +1,492 @@
+import type { BrowserContext, Page, Route, WebSocketRoute } from "@playwright/test";
+import type { components } from "../../src/lib/contracts/platform-core";
+
+type Schemas = components["schemas"];
+
+export const PERSONAL = "11111111-1111-4111-8111-111111111111";
+export const TEAM = "22222222-2222-4222-8222-222222222222";
+export const SESSION = "33333333-3333-4333-8333-333333333333";
+const NOW = "2026-12-01T10:00:00Z";
+
+function accessToken(): string {
+  const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
+  const claims = { id: "user", username: "robin.doe", role: "USER", is_blocked: false };
+  return `${encode({ alg: "none" })}.${encode(claims)}.signature`;
+}
+
+type InterviewEvent =
+  | { seq: number; role: "interviewer" | "candidate"; text: string; turnId: string }
+  | { seq: number; role: "completed" };
+
+/**
+ * The Backend as the browser sees it: the REST routes and the protocol of the interview socket. The state lives here, so
+ * a reload of the page meets the same interview.
+ */
+export class FakeBackend {
+  isEmailVerified = true;
+  hasConsent = false;
+  isReportReady = true;
+  isPartial = false;
+  usedInterviews = 0;
+  cvUploads = 0;
+  connectionTokens: string[] = [];
+  hellos: { token: string; last_event_id: string | null }[] = [];
+  requests: { method: string; path: string; body: unknown }[] = [];
+  /** Every address that the page has asked for, with the sockets. */
+  urls: string[] = [];
+  private status: Schemas["SessionStatus"] | null = null;
+  private feedback: Schemas["FeedbackResponse"] | null = null;
+  private preferredFormat: Schemas["SourceFormat"] | null = null;
+  private events: InterviewEvent[] = [];
+
+  constructor(private readonly context: BrowserContext) {}
+
+  async install(page: Page): Promise<void> {
+    page.on("request", (request) => this.urls.push(request.url()));
+    await page.route("**/api/auth/**", (route) => this.handleAuth(route));
+    await page.route("**/api/v1/**", (route) => this.handleCore(route));
+    await page.routeWebSocket("**/api/v1/interview/ws", (socket) => this.handleSocket(socket));
+  }
+
+  async signIn(): Promise<void> {
+    await this.context.addCookies([
+      { name: "ait_refresh", value: "refresh", url: "http://localhost:3000", httpOnly: true },
+    ]);
+  }
+
+  startInterview(): void {
+    this.status = "in_progress";
+  }
+
+  bodyOf(method: string, suffix: string): unknown {
+    return this.requests.findLast(
+      (request) => request.method === method && request.path.endsWith(suffix),
+    )?.body;
+  }
+
+  private async handleAuth(route: Route): Promise<void> {
+    const url = route.request().url();
+    if (url.endsWith("/logout")) return route.fulfill({ status: 204 });
+    const isSignedIn = (await this.context.cookies()).some(({ name }) => name === "ait_refresh");
+    if (url.endsWith("/refresh") && !isSignedIn) {
+      return route.fulfill({ status: 401, json: { detail: "Refresh session is missing" } });
+    }
+    await this.signIn();
+    return route.fulfill({ json: { access_token: accessToken(), auth_type: "BEARER" } });
+  }
+
+  private async handleCore(route: Route): Promise<void> {
+    const request = route.request();
+    const path = new URL(request.url()).pathname;
+    const method = request.method();
+    const isJson = request.headers()["content-type"]?.includes("json");
+    this.requests.push({ method, path, body: isJson ? request.postDataJSON() : null });
+    const [status, json] = this.answer(method, path, isJson ? request.postDataJSON() : null);
+    return route.fulfill({ status, json });
+  }
+
+  private answer(method: string, path: string, body: unknown): [number, unknown] {
+    const scoped = /^\/api\/v1\/workspaces\/([^/]+)(\/.*)$/.exec(path);
+    if (scoped) return this.answerWorkspace(method, scoped[1] ?? "", scoped[2] ?? "", body);
+    switch (`${method} ${path}`) {
+      case "POST /api/v1/auth/signup":
+      case "GET /api/v1/user/me/":
+        return [200, this.user()];
+      case "POST /api/v1/auth/verify-email/link-token":
+        this.isEmailVerified = true;
+        return [200, {}];
+      case "GET /api/v1/workspaces":
+        return [200, [this.workspace(PERSONAL), this.workspace(TEAM)]];
+      case "GET /api/v1/user/me/consents":
+        return [200, [this.consent()]];
+      case "POST /api/v1/user/me/consents":
+        this.hasConsent = true;
+        return [201, this.consent()];
+      case "PUT /api/v1/users/me/source-preferences":
+        this.preferredFormat = (body as Schemas["SourcePreferences"]).preferred_format;
+        return [200, { preferred_format: this.preferredFormat }];
+      case "GET /api/v1/users/me/source-preferences":
+        return [200, { preferred_format: this.preferredFormat }];
+    }
+    return [404, { code: "NOT_FOUND", detail: `The fake has no ${method} ${path}` }];
+  }
+
+  private answerWorkspace(
+    method: string,
+    workspaceId: string,
+    path: string,
+    body: unknown,
+  ): [number, unknown] {
+    const session = `/interview-sessions/${SESSION}`;
+    const isPersonal = workspaceId === PERSONAL;
+    switch (`${method} ${path}`) {
+      case "GET /billing/entitlements":
+        return [200, this.entitlements()];
+      case "POST /plan-requests":
+        return [
+          201,
+          {
+            id: "request",
+            workspace_id: workspaceId,
+            requested_plan: "pro",
+            status: "open",
+            created_at: NOW,
+          } satisfies Schemas["PlanRequestResponse"],
+        ];
+      case "GET /cvs":
+        return [200, this.cvUploads > 0 ? [this.cv()] : []];
+      case "POST /cvs":
+        this.cvUploads += 1;
+        return [202, this.cv()];
+      case "GET /training-catalogue":
+        return [200, [this.template()]];
+      case "GET /training-progress":
+        return [200, this.progress()];
+      case "GET /interview-sessions":
+        return [
+          200,
+          { interviews: isPersonal && this.status ? [this.interview()] : [], next_cursor: null },
+        ];
+      case "POST /interview-drafts":
+        return [200, this.draft()];
+      case "POST /interview-drafts/draft/interview-session":
+      case "POST /interview-sessions":
+        this.status = "created";
+        return [201, this.interview()];
+      case `GET ${session}`:
+        return this.status ? [200, this.interview()] : [404, { detail: "Not found" }];
+      case `POST ${session}/connection-token`: {
+        const token = `connection-token-${this.connectionTokens.length + 1}`;
+        this.connectionTokens.push(token);
+        return [200, { token, expires_at: NOW } satisfies Schemas["ConnectionTokenResponse"]];
+      }
+      case `GET ${session}/report`:
+        return [200, this.report()];
+      case `GET ${session}/sources`:
+        return [200, this.sources()];
+      case `GET ${session}/report-feedback`:
+        return this.feedback
+          ? [200, this.feedback]
+          : [404, { code: "REPORT_FEEDBACK_NOT_FOUND", detail: "No feedback" }];
+      case `PUT ${session}/report-feedback`: {
+        const { comment, transcript_access_granted } = body as Schemas["FeedbackRequest"];
+        this.feedback = {
+          id: "feedback",
+          comment,
+          transcript_access_granted: transcript_access_granted ?? false,
+          created_at: NOW,
+        };
+        return [200, this.feedback];
+      }
+    }
+    return [404, { code: "NOT_FOUND", detail: `The fake has no ${method} ${path}` }];
+  }
+
+  private handleSocket(socket: WebSocketRoute): void {
+    this.urls.push(socket.url());
+    const send = (message: object) => socket.send(JSON.stringify(message));
+    const sendEvent = (event: InterviewEvent, isLive: boolean) => {
+      const eventId = `event-${event.seq}`;
+      if (event.role === "completed") {
+        send({ type: "session_completed", event_id: eventId, seq: event.seq });
+      } else if (isLive) {
+        const ids = { turn_id: event.turnId, message_id: eventId };
+        send({ type: "interviewer_message_started", ...ids });
+        send({ type: "interviewer_message_delta", ...ids, delta: event.text.slice(0, 5) });
+        send({
+          type: "interviewer_message_completed",
+          ...ids,
+          event_id: eventId,
+          seq: event.seq,
+          text: event.text,
+        });
+      } else {
+        const { seq, role, text } = event;
+        send({ type: "transcript_entry", event_id: eventId, seq, role, text, occurred_at: NOW });
+      }
+    };
+    const add = (event: InterviewEvent) => {
+      this.events.push(event);
+      return event;
+    };
+    const finish = () => {
+      this.status = "completed";
+      this.usedInterviews = 1;
+      sendEvent(add({ seq: this.events.length + 1, role: "completed" }), true);
+    };
+
+    socket.onMessage((raw) => {
+      const message = JSON.parse(String(raw));
+      switch (message.type) {
+        case "hello": {
+          this.hellos.push({ token: message.token, last_event_id: message.last_event_id });
+          send({
+            type: "ready",
+            protocol_version: 1,
+            attempt_id: SESSION,
+            language: "en",
+            question_count: 2,
+            duration_minutes: 30,
+            last_event_id: message.last_event_id,
+          });
+          const last = this.events.findIndex(({ seq }) => `event-${seq}` === message.last_event_id);
+          this.events.slice(last + 1).forEach((event) => sendEvent(event, false));
+          if (this.events.length === 0) {
+            const text = "Tell me about yourself";
+            sendEvent(add({ seq: 1, role: "interviewer", text, turnId: "opening" }), true);
+          }
+          return;
+        }
+        case "ping":
+          return send({ type: "pong" });
+        case "candidate_message":
+        case "skip_question": {
+          this.status = "in_progress";
+          const text = message.text ?? "I don't know, next question";
+          const turnId = message.turn_id;
+          const answers = this.events.filter(({ role }) => role === "candidate").length;
+          add({ seq: this.events.length + 1, role: "candidate", text, turnId });
+          const question = answers === 0 ? "What is a deadlock?" : "Thank you, that is all";
+          const seq = this.events.length + 1;
+          sendEvent(add({ seq, role: "interviewer", text: question, turnId }), true);
+          if (answers > 0) finish();
+          return;
+        }
+        case "request_hint":
+          return send({
+            type: "hint",
+            turn_id: message.turn_id,
+            event_id: "hint",
+            seq: this.events.length + 1,
+            text: "Think about two locks",
+          });
+        case "end_session":
+          return finish();
+      }
+    });
+  }
+
+  private user(): Schemas["UserResponse"] {
+    return {
+      id: "user",
+      first_name: "Robin",
+      second_name: "Example",
+      username: "robin.doe",
+      phone_number: "+12345678901",
+      email: "robin@example.com",
+      role: "USER",
+      is_blocked: false,
+      is_email_verified: this.isEmailVerified,
+      subscription_tier: "free",
+      created_at: NOW,
+      modified_at: NOW,
+    };
+  }
+
+  private workspace(id: string): Schemas["WorkspaceResponse"] {
+    const isPersonal = id === PERSONAL;
+    return {
+      id,
+      kind: isPersonal ? "personal" : "organization",
+      name: isPersonal ? "Personal" : "Example Team",
+      owner_user_id: isPersonal ? "user" : "owner",
+      personal_features_enabled: true,
+      retention_days: null,
+      role: isPersonal ? "owner" : "member",
+      created_at: NOW,
+    };
+  }
+
+  private consent(): Schemas["ConsentResponse"] {
+    return {
+      kind: "cv_ai_provider",
+      document_version: "2026-12",
+      accepted_at: this.hasConsent ? NOW : null,
+    };
+  }
+
+  private entitlements(): Schemas["EntitlementsResponse"] {
+    return {
+      plan: "trial",
+      status: "active",
+      period_start: NOW,
+      period_end: null,
+      seats: { total: 1, taken: 1 },
+      interviews: {
+        limit: this.isEmailVerified ? 3 : 0,
+        is_monthly: false,
+        needs_verified_email: !this.isEmailVerified,
+        renews_at: null,
+      },
+      usage: { interviews_used: this.usedInterviews, interviews_reserved: 0 },
+    };
+  }
+
+  private cv(): Schemas["CvResponse"] {
+    return {
+      id: "cv",
+      correlation_id: "cv-correlation",
+      status: "completed",
+      original_filename: "resume.pdf",
+      error_code: null,
+      created_at: NOW,
+      updated_at: NOW,
+    };
+  }
+
+  private topics(): Schemas["TopicSummary"][] {
+    return [
+      { id: "concurrency", skill: "Concurrency", required: true, weight: 2 },
+      { id: "sql", skill: "SQL", required: false, weight: 1 },
+    ];
+  }
+
+  private template(): Schemas["CatalogueTemplateResponse"] {
+    return {
+      id: "template",
+      version_id: "version",
+      version: 1,
+      key: "python-backend",
+      kind: "speciality",
+      title: "Python backend",
+      description: "Services, databases and concurrency",
+      duration_minutes: 30,
+      cv_policy: "optional",
+      languages: ["en"],
+      levels: ["middle", "senior"],
+      topics: this.topics(),
+    };
+  }
+
+  private draft(): Schemas["InterviewDraftResponse"] {
+    return {
+      id: "draft",
+      title: "Backend engineer",
+      topics: this.topics(),
+      level: "middle",
+      language: "en",
+      duration_minutes: 30,
+      cv_policy: "optional",
+      expires_at: "2026-12-02T10:00:00Z",
+    };
+  }
+
+  private interview(): Schemas["InterviewResponse"] {
+    const isCompleted = this.status === "completed";
+    return {
+      id: SESSION,
+      title: "Python backend",
+      level: "middle",
+      language: "en",
+      status: this.status ?? "created",
+      template_version_id: "version",
+      created_at: NOW,
+      started_at: this.status === "created" ? null : NOW,
+      finished_at: isCompleted ? NOW : null,
+      start_deadline: NOW,
+      report: isCompleted
+        ? {
+            status: this.isReportReady ? "ready" : "collecting",
+            is_partial: this.isReportReady ? this.isPartial : null,
+            overall_score: this.isReportReady && !this.isPartial ? 72 : null,
+          }
+        : null,
+    };
+  }
+
+  private report(): Schemas["ReportResponse"] {
+    return {
+      session_id: SESSION,
+      status: "ready",
+      overall_score: this.isPartial ? null : 72,
+      is_partial: this.isPartial,
+      summary: "A solid base with a gap in SQL.",
+      created_at: NOW,
+      finished_at: NOW,
+      topics: [
+        {
+          topic_id: "concurrency",
+          title: "Concurrency",
+          required: true,
+          weight: 2,
+          verdict: this.isPartial ? "not_assessed" : "adequate",
+          explanation: "The answer names the conditions of a deadlock.",
+          improvement: null,
+          covered: ["Lock order"],
+          missed: [],
+          is_assisted: true,
+          answers: [
+            {
+              answer_seq: 4,
+              is_assisted: true,
+              is_skipped: false,
+              level: "adequate",
+              quotes: ["Two threads wait"],
+            },
+          ],
+        },
+        {
+          topic_id: "sql",
+          title: "SQL",
+          required: false,
+          weight: 1,
+          verdict: "weak",
+          explanation: "Indexes were not covered.",
+          improvement: "Read about indexes.",
+          covered: [],
+          missed: ["Indexes"],
+          is_assisted: false,
+          answers: [],
+        },
+      ],
+    };
+  }
+
+  private sources(): Schemas["SessionSourcesResponse"] {
+    return {
+      topics: [
+        {
+          topic_id: "sql",
+          title: "SQL",
+          is_approximate: true,
+          matched_title: "Relational databases",
+          sources: [
+            {
+              id: "source",
+              url: "https://example.com/indexes",
+              title: "About indexes",
+              format: "article",
+              level: "middle",
+              language: "en",
+            },
+          ],
+        },
+      ],
+    };
+  }
+
+  private progress(): Schemas["TrainingProgressResponse"] {
+    const result = {
+      session_id: SESSION,
+      finished_at: NOW,
+      is_assisted: false,
+      is_report_partial: false,
+    };
+    const topic = {
+      topic_id: "sql",
+      is_recurring_weakness: false,
+      change: "improved" as const,
+      results: [
+        { ...result, session_id: "first", level: "junior" as const, verdict: "weak" as const },
+        { ...result, level: "middle" as const, verdict: "strong" as const },
+      ],
+    };
+    // Two templates use the same topic id.
+    return {
+      topics: [
+        { ...topic, template_id: "template-1", title: "SQL for analysts" },
+        { ...topic, template_id: "template-2", title: "SQL for backend" },
+      ],
+    };
+  }
+}

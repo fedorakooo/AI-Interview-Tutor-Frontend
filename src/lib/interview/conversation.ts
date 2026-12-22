@@ -65,7 +65,6 @@ export type ConversationEvent =
   | { type: "refused"; reason: StopReason }
   | { type: "turn_sent"; turn: Pick<Turn, "turnId" | "kind" | "text"> }
   | { type: "end_requested" }
-  | { type: "retry_requested" }
   | { type: "resume_requested" }
   | { type: "undelivered_restored" };
 
@@ -104,7 +103,7 @@ export function reduceConversation(
 ): ConversationState {
   switch (event.type) {
     case "connecting":
-      return { ...state, connection: "connecting", draft: null };
+      return { ...state, connection: "connecting", draft: null, isReplyFailed: false };
     case "frame":
       return reduceFrame(state, event.frame);
     case "lost":
@@ -118,12 +117,8 @@ export function reduceConversation(
     }
     case "end_requested":
       return state.outcome ? state : { ...state, isEnding: true, notice: null };
-    case "retry_requested":
-      return state.outcome
-        ? state
-        : { ...state, connection: "connecting", isReplyFailed: false, draft: null };
     case "resume_requested":
-      return { ...state, connection: "connecting", outcome: null, attempts: 0, isReplyFailed: false };
+      return { ...state, outcome: null, attempts: 0 };
     case "undelivered_restored":
       return { ...state, undelivered: null };
   }
@@ -254,7 +249,7 @@ function addTranscriptEntry(
     return addEntry(turn?.kind === "hint" ? { ...state, turn: null } : state, entry);
   }
 
-  const unconfirmed = state.entries.find((item) => isSameMessage(item, entry));
+  const unconfirmed = findUnconfirmed(state, frame.seq);
   if (unconfirmed) {
     const entries = state.entries.filter((item) => item !== unconfirmed);
     return addEntry({ ...state, entries }, entry);
@@ -267,12 +262,12 @@ function addTranscriptEntry(
   return addEntry({ ...state, turn: null, undelivered }, entry);
 }
 
-function isSameMessage(item: Entry, entry: Omit<Entry, "key">): boolean {
-  return (
-    item.eventId === null &&
-    item.kind === "candidate" &&
-    normalize(item.text) === normalize(entry.text)
-  );
+/** The own message that the live screen has put between the same neighbours. The texts can repeat: "I don't know". */
+function findUnconfirmed({ entries }: ConversationState, seq: number): Entry | undefined {
+  return entries.find((item, index) => {
+    const next = entries[index + 1];
+    return item.eventId === null && item.seq <= seq && (!next || seq < next.seq);
+  });
 }
 
 function normalize(text: string): string {

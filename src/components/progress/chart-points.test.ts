@@ -1,0 +1,26 @@
+import { expect, it } from "vitest";
+import type { TopicProgress } from "@/lib/api/interviews";
+import { toChartPoints } from "./chart-points";
+
+it("leaves a gap for an interview without a verdict", () => {
+  const result = {
+    session_id: "s",
+    finished_at: "2026-12-01T10:00:00Z",
+    level: "middle",
+    is_assisted: false,
+    is_report_partial: false,
+  } as const;
+  const topic: TopicProgress = {
+    topic_id: "sql",
+    template_id: null,
+    title: "SQL",
+    is_recurring_weakness: false,
+    change: "improved",
+    results: [
+      { ...result, verdict: "weak" },
+      { ...result, verdict: "not_assessed" },
+      { ...result, verdict: "strong" },
+    ],
+  };
+  expect(toChartPoints(topic).map(({ value }) => value)).toEqual([1, null, 3]);
+});

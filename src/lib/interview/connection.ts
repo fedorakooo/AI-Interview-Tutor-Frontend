@@ -93,7 +93,6 @@ export class InterviewConnection {
 
   /** Ask for the reply again. The server continues from the last stored answer of a new connection. */
   retry(): void {
-    this.dispatch({ type: "retry_requested" });
     void this.connect();
   }
 
@@ -194,7 +193,7 @@ export class InterviewConnection {
 
   private watchSilence(): void {
     clearTimeout(this.silenceTimer);
-    const isIdle = canAnswer(this.state);
+    const isIdle = canAnswer(this.state) || this.state.isReplyFailed;
     if (this.isPingSent || !isIdle) {
       const timeout = isIdle ? PONG_TIMEOUT_MS : BUSY_TIMEOUT_MS;
       this.silenceTimer = setTimeout(() => this.handleLost(), timeout);
