@@ -1,16 +1,17 @@
 import type { BrowserContext, Page, Route, WebSocketRoute } from "@playwright/test";
 import type { components } from "../../src/lib/contracts/platform-core";
+import { FakeOrganization, ROBIN, TEAM, type Answer, type Person } from "./organization";
 
 type Schemas = components["schemas"];
 
 export const PERSONAL = "11111111-1111-4111-8111-111111111111";
-export const TEAM = "22222222-2222-4222-8222-222222222222";
+export { TEAM };
 export const SESSION = "33333333-3333-4333-8333-333333333333";
 const NOW = "2026-12-01T10:00:00Z";
 
-function accessToken(): string {
+function accessToken({ id, username }: Person): string {
   const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
-  const claims = { id: "user", username: "robin.doe", role: "USER", is_blocked: false };
+  const claims = { id, username, role: "USER", is_blocked: false };
   return `${encode({ alg: "none" })}.${encode(claims)}.signature`;
 }
 
@@ -38,8 +39,14 @@ export class FakeBackend {
   private feedback: Schemas["FeedbackResponse"] | null = null;
   private preferredFormat: Schemas["SourceFormat"] | null = null;
   private events: InterviewEvent[] = [];
+  private interviewWorkspace = PERSONAL;
 
-  constructor(private readonly context: BrowserContext) {}
+  constructor(
+    private readonly context: BrowserContext,
+    /** Who signs in with this browser. */
+    public person: Person = ROBIN,
+    readonly organization = new FakeOrganization(),
+  ) {}
 
   async install(page: Page): Promise<void> {
     page.on("request", (request) => this.urls.push(request.url()));
@@ -54,6 +61,10 @@ export class FakeBackend {
     ]);
   }
 
+  async signOut(): Promise<void> {
+    await this.context.clearCookies({ name: "ait_refresh" });
+  }
+
   startInterview(): void {
     this.status = "in_progress";
   }
@@ -66,13 +77,16 @@ export class FakeBackend {
 
   private async handleAuth(route: Route): Promise<void> {
     const url = route.request().url();
-    if (url.endsWith("/logout")) return route.fulfill({ status: 204 });
+    if (url.endsWith("/logout")) {
+      await this.signOut();
+      return route.fulfill({ status: 204 });
+    }
     const isSignedIn = (await this.context.cookies()).some(({ name }) => name === "ait_refresh");
     if (url.endsWith("/refresh") && !isSignedIn) {
       return route.fulfill({ status: 401, json: { detail: "Refresh session is missing" } });
     }
     await this.signIn();
-    return route.fulfill({ json: { access_token: accessToken(), auth_type: "BEARER" } });
+    return route.fulfill({ json: { access_token: accessToken(this.person), auth_type: "BEARER" } });
   }
 
   private async handleCore(route: Route): Promise<void> {
@@ -82,11 +96,15 @@ export class FakeBackend {
     const isJson = request.headers()["content-type"]?.includes("json");
     this.requests.push({ method, path, body: isJson ? request.postDataJSON() : null });
     const [status, json] = this.answer(method, path, isJson ? request.postDataJSON() : null);
-    return route.fulfill({ status, json });
+    return status === 204 ? route.fulfill({ status }) : route.fulfill({ status, json });
   }
 
-  private answer(method: string, path: string, body: unknown): [number, unknown] {
-    const scoped = /^\/api\/v1\/workspaces\/([^/]+)(\/.*)$/.exec(path);
+  private answer(method: string, path: string, body: unknown): Answer {
+    const accepted = /^\/api\/v1\/workspace-invitations\/([^/]+)\/accept$/.exec(path);
+    if (accepted) {
+      return this.organization.accept(accepted[1] ?? "", this.person, this.isEmailVerified);
+    }
+    const scoped = /^\/api\/v1\/workspaces\/([^/]+)(\/.*)?$/.exec(path);
     if (scoped) return this.answerWorkspace(method, scoped[1] ?? "", scoped[2] ?? "", body);
     switch (`${method} ${path}`) {
       case "POST /api/v1/auth/signup":
@@ -96,7 +114,12 @@ export class FakeBackend {
         this.isEmailVerified = true;
         return [200, {}];
       case "GET /api/v1/workspaces":
-        return [200, [this.workspace(PERSONAL), this.workspace(TEAM)]];
+        return [200, this.workspaces()];
+      case "POST /api/v1/workspaces":
+        this.organization.name = (body as Schemas["OrganizationCreateRequest"]).name;
+        this.organization.plan = null;
+        this.organization.members = [{ person: this.person, role: "owner" }];
+        return [201, this.organization.workspace(this.person.id)];
       case "GET /api/v1/user/me/consents":
         return [200, [this.consent()]];
       case "POST /api/v1/user/me/consents":
@@ -116,9 +139,13 @@ export class FakeBackend {
     workspaceId: string,
     path: string,
     body: unknown,
-  ): [number, unknown] {
+  ): Answer {
+    if (workspaceId === TEAM) {
+      const answer = this.organization.answer(method, path, body, this.person);
+      if (answer) return answer;
+    }
     const session = `/interview-sessions/${SESSION}`;
-    const isPersonal = workspaceId === PERSONAL;
+    const isStarted = !!this.status && workspaceId === this.interviewWorkspace;
     switch (`${method} ${path}`) {
       case "GET /billing/entitlements":
         return [200, this.entitlements()];
@@ -128,7 +155,7 @@ export class FakeBackend {
           {
             id: "request",
             workspace_id: workspaceId,
-            requested_plan: "pro",
+            requested_plan: (body as Schemas["PlanRequestCreateRequest"]).plan,
             status: "open",
             created_at: NOW,
           } satisfies Schemas["PlanRequestResponse"],
@@ -143,18 +170,19 @@ export class FakeBackend {
       case "GET /training-progress":
         return [200, this.progress()];
       case "GET /interview-sessions":
-        return [
-          200,
-          { interviews: isPersonal && this.status ? [this.interview()] : [], next_cursor: null },
-        ];
+        return [200, { interviews: isStarted ? [this.interview()] : [], next_cursor: null }];
       case "POST /interview-drafts":
         return [200, this.draft()];
       case "POST /interview-drafts/draft/interview-session":
       case "POST /interview-sessions":
+        if (workspaceId === TEAM && !this.organization.isSelfTrainingOn) {
+          return [403, { code: "SELF_TRAINING_DISABLED", detail: "Self-training is off" }];
+        }
         this.status = "created";
+        this.interviewWorkspace = workspaceId;
         return [201, this.interview()];
       case `GET ${session}`:
-        return this.status ? [200, this.interview()] : [404, { detail: "Not found" }];
+        return isStarted ? [200, this.interview()] : [404, { detail: "Not found" }];
       case `POST ${session}/connection-token`: {
         const token = `connection-token-${this.connectionTokens.length + 1}`;
         this.connectionTokens.push(token);
@@ -268,12 +296,12 @@ export class FakeBackend {
 
   private user(): Schemas["UserResponse"] {
     return {
-      id: "user",
-      first_name: "Robin",
-      second_name: "Example",
-      username: "robin.doe",
+      id: this.person.id,
+      first_name: this.person.firstName,
+      second_name: this.person.lastName,
+      username: this.person.username,
       phone_number: "+12345678901",
-      email: "robin@example.com",
+      email: this.person.email,
       role: "USER",
       is_blocked: false,
       is_email_verified: this.isEmailVerified,
@@ -283,18 +311,19 @@ export class FakeBackend {
     };
   }
 
-  private workspace(id: string): Schemas["WorkspaceResponse"] {
-    const isPersonal = id === PERSONAL;
-    return {
-      id,
-      kind: isPersonal ? "personal" : "organization",
-      name: isPersonal ? "Personal" : "Example Team",
-      owner_user_id: isPersonal ? "user" : "owner",
+  private workspaces(): Schemas["WorkspaceResponse"][] {
+    const personal: Schemas["WorkspaceResponse"] = {
+      id: PERSONAL,
+      kind: "personal",
+      name: "Personal",
+      owner_user_id: this.person.id,
       personal_features_enabled: true,
       retention_days: null,
-      role: isPersonal ? "owner" : "member",
+      role: "owner",
       created_at: NOW,
     };
+    const { id } = this.person;
+    return this.organization.roleOf(id) ? [personal, this.organization.workspace(id)] : [personal];
   }
 
   private consent(): Schemas["ConsentResponse"] {
