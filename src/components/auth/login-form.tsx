@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { InvitationNotice } from "@/components/auth/invitation-notice";
 import { FormField } from "@/components/common/form-field";
 import { Button } from "@/components/ui/button";
 import { safeRedirect } from "@/lib/auth/redirect";
@@ -43,6 +44,7 @@ export function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+      <InvitationNotice target={target} />
       <FormField
         id="username"
         label="auth.username"

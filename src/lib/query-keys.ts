@@ -18,6 +18,11 @@ export const queryKeys = {
     entitlements: (workspaceId: string) => [...workspace(workspaceId), "entitlements"] as const,
     catalogue: (workspaceId: string, language: string) =>
       [...workspace(workspaceId), "catalogue", language] as const,
+    members: (workspaceId: string) => [...workspace(workspaceId), "members"] as const,
+    invitations: (workspaceId: string) => [...workspace(workspaceId), "invitations"] as const,
+    templates: (workspaceId: string) => [...workspace(workspaceId), "templates"] as const,
+    template: (workspaceId: string, templateId: string) =>
+      [...workspace(workspaceId), "template", templateId] as const,
     cvs: (workspaceId: string) => [...workspace(workspaceId), "cvs"] as const,
     progress: (workspaceId: string) => [...workspace(workspaceId), "progress"] as const,
     interviews,

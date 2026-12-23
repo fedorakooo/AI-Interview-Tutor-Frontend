@@ -10,9 +10,10 @@ import {
 import { AppError } from "@/lib/api/client";
 import type { CoreSchemas } from "@/lib/api/core";
 import { interviewsApi, type InterviewLanguage } from "@/lib/api/interviews";
-import { accountApi, workspacesApi } from "@/lib/api/workspaces";
+import { accountApi, workspacesApi, type RequestedPlan } from "@/lib/api/workspaces";
 import { isInterviewOpen, isReportPending } from "@/lib/interview/status";
 import { queryKeys } from "@/lib/query-keys";
+import { useRefreshLostAccess } from "./organization";
 import { useWorkspace } from "./provider";
 
 const CV_POLL_MS = 3_000;
@@ -34,9 +35,12 @@ export function useEntitlements() {
   });
 }
 
-export function useRequestPro() {
+export function useRequestPlan(plan: RequestedPlan) {
   const { workspace } = useWorkspace();
-  return useMutation({ mutationFn: () => workspacesApi.requestPro(workspace.id) });
+  return useMutation({
+    mutationFn: () => workspacesApi.requestPlan(workspace.id, plan),
+    onError: useRefreshLostAccess(),
+  });
 }
 
 export function useCatalogue(language: InterviewLanguage) {

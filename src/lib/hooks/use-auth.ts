@@ -72,6 +72,18 @@ export function useAuth() {
     router.push("/login");
   }, [queryClient, router]);
 
+  /** Sign in as another person and come back to the same page. */
+  const switchAccount = useCallback(
+    async (target: string) => {
+      // The login page would restore the session while its cookie still works.
+      await authApi.logout();
+      tokenStore.clear();
+      queryClient.clear();
+      router.push(loginPath(target));
+    },
+    [queryClient, router],
+  );
+
   const claims = accessToken ? decodeAccessToken(accessToken) : null;
 
   return {
@@ -83,6 +95,7 @@ export function useAuth() {
     login: loginMutation.mutateAsync,
     signup: signupMutation.mutateAsync,
     logout,
+    switchAccount,
     isLoading:
       (hasToken && userQuery.isLoading) || loginMutation.isPending || signupMutation.isPending,
     error: hasToken ? userQuery.error : null,

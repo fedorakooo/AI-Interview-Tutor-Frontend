@@ -9,8 +9,10 @@ const PROTECTED_PREFIXES = [
   "/profile",
   "/admin",
   "/interview-report",
+  "/workspace-page",
   "/workspace-plan",
   "/workspace-invitation",
+  "/organizations",
 ];
 
 function isProtectedPath(pathname: string): boolean {

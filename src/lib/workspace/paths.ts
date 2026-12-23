@@ -11,5 +11,10 @@ export function workspacePaths(workspaceId: string) {
     progress: `${root}/progress`,
     cvs: `${root}/cvs`,
     plan: `${root}/plan`,
+    members: `${root}/members`,
+    templates: `${root}/templates`,
+    newTemplate: `${root}/templates/new`,
+    template: (templateId: string) => `${root}/templates/${encodeURIComponent(templateId)}`,
+    settings: `${root}/settings`,
   };
 }

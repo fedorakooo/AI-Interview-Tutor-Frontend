@@ -2,6 +2,10 @@ import { core, type CoreSchemas } from "./core";
 
 export type Cv = CoreSchemas["CvResponse"];
 export type Consent = CoreSchemas["ConsentResponse"];
+export type Member = CoreSchemas["MemberResponse"];
+export type Invitation = CoreSchemas["InvitationResponse"];
+export type AssignableRole = CoreSchemas["MemberRoleRequest"]["role"];
+export type RequestedPlan = CoreSchemas["PlanRequestCreateRequest"]["plan"];
 export type Entitlements = CoreSchemas["EntitlementsResponse"];
 
 export const MAX_CV_BYTES = 10 * 1024 * 1024;
@@ -14,8 +18,43 @@ export const workspacesApi = {
   entitlements: (workspaceId: string) =>
     core.get(`${W}/billing/entitlements`, { path: { workspace_id: workspaceId } }),
 
-  requestPro: (workspaceId: string) =>
-    core.post(`${W}/plan-requests`, { path: { workspace_id: workspaceId }, body: { plan: "pro" } }),
+  create: (name: string) => core.post("/api/v1/workspaces", { body: { name } }),
+
+  update: (workspaceId: string, body: CoreSchemas["WorkspaceUpdateRequest"]) =>
+    core.patch(W, { path: { workspace_id: workspaceId }, body }),
+
+  close: (workspaceId: string) => core.delete(W, { path: { workspace_id: workspaceId } }),
+
+  transferOwnership: (workspaceId: string, userId: string) =>
+    core.post(`${W}/transfer-ownership`, {
+      path: { workspace_id: workspaceId },
+      body: { user_id: userId },
+    }),
+
+  members: (workspaceId: string) => core.get(`${W}/members`, { path: { workspace_id: workspaceId } }),
+
+  changeRole: (workspaceId: string, userId: string, role: AssignableRole) =>
+    core.patch(`${W}/members/{user_id}`, {
+      path: { workspace_id: workspaceId, user_id: userId },
+      body: { role },
+    }),
+
+  removeMember: (workspaceId: string, userId: string) =>
+    core.delete(`${W}/members/{user_id}`, { path: { workspace_id: workspaceId, user_id: userId } }),
+
+  invitations: (workspaceId: string) =>
+    core.get(`${W}/invitations`, { path: { workspace_id: workspaceId } }),
+
+  invite: (workspaceId: string, body: CoreSchemas["InvitationCreateRequest"]) =>
+    core.post(`${W}/invitations`, { path: { workspace_id: workspaceId }, body }),
+
+  cancelInvitation: (workspaceId: string, invitationId: string) =>
+    core.delete(`${W}/invitations/{invitation_id}`, {
+      path: { workspace_id: workspaceId, invitation_id: invitationId },
+    }),
+
+  requestPlan: (workspaceId: string, plan: RequestedPlan) =>
+    core.post(`${W}/plan-requests`, { path: { workspace_id: workspaceId }, body: { plan } }),
 
   acceptInvitation: (token: string) =>
     core.post("/api/v1/workspace-invitations/{token}/accept", { path: { token } }),
