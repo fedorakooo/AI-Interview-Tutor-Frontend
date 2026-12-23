@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut, Shield, User, Wrench } from "lucide-react";
+import { LogOut, Plus, Shield, User, Wrench } from "lucide-react";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import type { NavigationItem } from "@/components/layout/navigation";
@@ -25,13 +25,14 @@ export function Sidebar({ className, onNavigate }: SidebarProps) {
   const { workspaceId } = useParams<{ workspaceId?: string }>();
   const { user, logout, isAdmin } = useAuth();
   const { data: workspaces = [] } = useWorkspaces();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
 
   const current = workspaces.find(({ id }) => id === workspaceId);
   // The account pages belong to no workspace, but the way back must stay visible.
   const shown = current ?? (workspaceId ? undefined : findHomeWorkspace(workspaces));
 
   const accountItems: NavigationItem[] = [
+    { href: "/organizations/new", label: "nav.newOrganization", icon: Plus },
     { href: "/profile", label: "nav.profile", icon: User },
     ...(isAdmin ? [{ href: "/admin/users", label: "nav.adminUsers", icon: Shield } as const] : []),
     ...(isAdmin && featureFlags.adminOps()
@@ -54,7 +55,7 @@ export function Sidebar({ className, onNavigate }: SidebarProps) {
         )}
       >
         <Icon className="mr-2 size-4" />
-        {t(label)}
+        {typeof label === "string" ? t(label) : label[locale]}
       </Link>
     );
   };
