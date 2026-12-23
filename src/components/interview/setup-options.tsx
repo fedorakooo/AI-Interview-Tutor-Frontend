@@ -17,12 +17,14 @@ function InlineChoice<Value extends string>({
   options,
   value,
   disabled = [],
+  isDisabled,
   onChange,
 }: {
   title: TranslationKey;
   options: { value: Value; label: TranslationKey }[];
   value: Value;
   disabled?: Value[];
+  isDisabled?: boolean;
   onChange: (value: Value) => void;
 }) {
   const { t } = useI18n();
@@ -36,6 +38,7 @@ function InlineChoice<Value extends string>({
         aria-labelledby={id}
         className="flex flex-wrap gap-2"
         value={value}
+        disabled={isDisabled}
         onValueChange={(next) => onChange(next as Value)}
       >
         {options.map((option) => (
@@ -57,11 +60,13 @@ export type SetupOptionsValue = { level: InterviewLevel; language: InterviewLang
 export function SetupOptions({
   value,
   levels = LEVELS,
+  isDisabled,
   onChange,
 }: {
   value: SetupOptionsValue;
   /** The levels that the chosen template has. */
   levels?: InterviewLevel[];
+  isDisabled?: boolean;
   onChange: (value: SetupOptionsValue) => void;
 }) {
   return (
@@ -70,12 +75,14 @@ export function SetupOptions({
         title="setup.language"
         options={INTERVIEW_LANGUAGES.map((code) => ({ value: code, label: `language.${code}` }))}
         value={value.language}
+        isDisabled={isDisabled}
         onChange={(language) => onChange({ ...value, language })}
       />
       <InlineChoice
         title="setup.level"
         options={LEVELS.map((level) => ({ value: level, label: `level.${level}` }))}
         value={value.level}
+        isDisabled={isDisabled}
         disabled={LEVELS.filter((level) => !levels.includes(level))}
         onChange={(level) => onChange({ ...value, level })}
       />
