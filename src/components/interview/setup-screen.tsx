@@ -5,6 +5,7 @@ import { LimitReached } from "@/components/billing/limit-reached";
 import { EmptyState, LoadingState, PageHeader } from "@/components/common/states";
 import { CatalogueSetup } from "@/components/interview/catalogue-setup";
 import { JobSetup } from "@/components/interview/job-setup";
+import { SelfTrainingLinks } from "@/components/interview/self-training-links";
 import type { SetupOptionsValue } from "@/components/interview/setup-options";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useI18n } from "@/lib/i18n/provider";
@@ -21,7 +22,13 @@ export function SetupScreen() {
   const options = chosen ?? { level: "middle", language: locale };
 
   if (!permissions.canTrainAlone) {
-    return <EmptyState title={t("setup.disabledTitle")} description={t("setup.disabledBody")} />;
+    return (
+      <EmptyState
+        title={t("setup.disabledTitle")}
+        description={t("setup.disabledBody")}
+        action={<SelfTrainingLinks />}
+      />
+    );
   }
   if (permissions.canViewBilling && entitlements.isPending) return <LoadingState />;
 

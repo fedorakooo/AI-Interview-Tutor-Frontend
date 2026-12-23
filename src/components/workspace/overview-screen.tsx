@@ -5,6 +5,7 @@ import { LimitReached } from "@/components/billing/limit-reached";
 import { UsageCard } from "@/components/billing/usage-card";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/common/states";
 import { InterviewRow } from "@/components/interview/interview-row";
+import { SelfTrainingLinks } from "@/components/interview/self-training-links";
 import { buttonVariants } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n/provider";
 import { getInterviewLimit } from "@/lib/workspace/limits";
@@ -37,12 +38,20 @@ export function OverviewScreen() {
         }
       />
 
+      {!permissions.canTrainAlone && (
+        <EmptyState
+          title={t("setup.disabledTitle")}
+          description={t("setup.disabledBody")}
+          action={<SelfTrainingLinks />}
+        />
+      )}
+
       {permissions.canViewBilling &&
         (entitlements.isPending ? (
           <LoadingState rows={1} />
         ) : !entitlements.data ? (
           <ErrorState error={entitlements.error} onRetry={() => void entitlements.refetch()} />
-        ) : canStart ? (
+        ) : limit?.kind === "available" ? (
           <UsageCard entitlements={entitlements.data} />
         ) : (
           <LimitReached entitlements={entitlements.data} />

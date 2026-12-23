@@ -1,14 +1,16 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import type { RequestedPlan } from "@/lib/api/workspaces";
+import type { TranslationKey } from "@/lib/i18n/dictionaries";
 import { formatDate } from "@/lib/i18n/format";
 import { useI18n } from "@/lib/i18n/provider";
 import { errorMessage } from "@/lib/utils/error-message";
-import { useRequestPro } from "@/lib/workspace/queries";
+import { useRequestPlan } from "@/lib/workspace/queries";
 
-export function RequestPro() {
+export function RequestPlan({ plan, label }: { plan: RequestedPlan; label: TranslationKey }) {
   const { t, locale } = useI18n();
-  const request = useRequestPro();
+  const request = useRequestPlan(plan);
 
   if (request.data) {
     return (
@@ -20,7 +22,7 @@ export function RequestPro() {
   return (
     <div className="space-y-2">
       <Button disabled={request.isPending} onClick={() => request.mutate()}>
-        {t("plan.requestPro")}
+        {t(label)}
       </Button>
       {request.isError && (
         <p role="alert" className="text-sm text-destructive">

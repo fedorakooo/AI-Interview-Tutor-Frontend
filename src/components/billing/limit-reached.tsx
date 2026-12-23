@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { RequestPro } from "@/components/billing/request-pro";
+import { RequestPlan } from "@/components/billing/request-plan";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Entitlements } from "@/lib/api/workspaces";
@@ -22,9 +22,15 @@ const TEXTS: Record<LimitKind, { title: TranslationKey; body: TranslationKey }> 
 };
 
 /** The end of the interviews. The history and the reports stay open. */
-export function LimitReached({ entitlements }: { entitlements: Entitlements }) {
+export function LimitReached({
+  entitlements,
+  isOnPlanPage = false,
+}: {
+  entitlements: Entitlements;
+  isOnPlanPage?: boolean;
+}) {
   const { t, locale } = useI18n();
-  const { paths, permissions } = useWorkspace();
+  const { workspace, paths, permissions } = useWorkspace();
   const limit = getInterviewLimit(entitlements);
   if (limit.kind === "available") return null;
 
@@ -48,12 +54,22 @@ export function LimitReached({ entitlements }: { entitlements: Entitlements }) {
         {canRequest && (
           <>
             <p className="text-sm text-muted-foreground">{t("plan.proSummary")}</p>
-            <RequestPro />
+            <RequestPlan plan="pro" label="plan.requestPro" />
           </>
         )}
-        <Link href={paths.interviews} className={buttonVariants({ variant: "outline" })}>
-          {t("limit.openHistory")}
-        </Link>
+        {workspace.kind === "organization" && !permissions.canRequestTeam && (
+          <p className="text-sm text-muted-foreground">{t("plan.askOwner")}</p>
+        )}
+        <div className="flex flex-wrap gap-2">
+          {permissions.canRequestTeam && !isOnPlanPage && (
+            <Link href={paths.plan} className={buttonVariants()}>
+              {t("nav.plan")}
+            </Link>
+          )}
+          <Link href={paths.interviews} className={buttonVariants({ variant: "outline" })}>
+            {t("limit.openHistory")}
+          </Link>
+        </div>
       </CardContent>
     </Card>
   );

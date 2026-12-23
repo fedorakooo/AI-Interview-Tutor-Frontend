@@ -1,7 +1,8 @@
 "use client";
 
 import { LimitReached } from "@/components/billing/limit-reached";
-import { RequestPro } from "@/components/billing/request-pro";
+import { RequestPlan } from "@/components/billing/request-plan";
+import { RequestTeam } from "@/components/billing/request-team";
 import { UsageCard } from "@/components/billing/usage-card";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/common/states";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,8 +19,7 @@ export function PlanScreen() {
   if (!permissions.canViewBilling) return <EmptyState title={t("plan.managersOnly")} />;
 
   // A plan that runs is changed by the team of the platform, so there is nothing to ask for.
-  const isOnTrial =
-    data?.plan === "trial" && getInterviewLimit(data).kind !== "trial_used";
+  const isOnTrial = data?.plan === "trial" && getInterviewLimit(data).kind !== "trial_used";
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -29,7 +29,8 @@ export function PlanScreen() {
       ) : data ? (
         <>
           <UsageCard entitlements={data} />
-          <LimitReached entitlements={data} />
+          <LimitReached entitlements={data} isOnPlanPage />
+          {permissions.canRequestTeam && <RequestTeam entitlements={data} />}
           {permissions.canRequestPro && isOnTrial && (
             <Card>
               <CardHeader>
@@ -39,7 +40,7 @@ export function PlanScreen() {
                 <CardDescription>{t("plan.proSummary")}</CardDescription>
               </CardHeader>
               <CardContent>
-                <RequestPro />
+                <RequestPlan plan="pro" label="plan.requestPro" />
               </CardContent>
             </Card>
           )}

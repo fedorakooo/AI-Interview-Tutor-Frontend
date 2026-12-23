@@ -6,6 +6,7 @@ import type { TranslationKey } from "@/lib/i18n/dictionaries";
 import { formatDate } from "@/lib/i18n/format";
 import { useI18n } from "@/lib/i18n/provider";
 import { getInterviewLimit } from "@/lib/workspace/limits";
+import { useWorkspace } from "@/lib/workspace/provider";
 
 const PLAN_NAMES: Record<NonNullable<Entitlements["plan"]>, TranslationKey> = {
   trial: "plan.trial",
@@ -16,7 +17,8 @@ const PLAN_NAMES: Record<NonNullable<Entitlements["plan"]>, TranslationKey> = {
 
 export function UsageCard({ entitlements }: { entitlements: Entitlements }) {
   const { t, locale } = useI18n();
-  const { plan, status, period_end: periodEnd, interviews, usage } = entitlements;
+  const { workspace } = useWorkspace();
+  const { plan, status, period_end: periodEnd, interviews, usage, seats } = entitlements;
   const limit = getInterviewLimit(entitlements);
   const remaining = limit.kind === "available" ? limit.remaining : 0;
 
@@ -44,6 +46,15 @@ export function UsageCard({ entitlements }: { entitlements: Entitlements }) {
           <dd>{usage.interviews_used}</dd>
           <dt className="text-muted-foreground">{t("plan.reserved")}</dt>
           <dd>{usage.interviews_reserved}</dd>
+          {workspace.kind === "organization" && (
+            <>
+              <dt className="text-muted-foreground">{t("plan.seats")}</dt>
+              <dd>
+                {t("plan.seatsTaken", seats)}
+                <span className="block text-muted-foreground">{t("plan.seatsHint")}</span>
+              </dd>
+            </>
+          )}
           {interviews.renews_at && (
             <>
               <dt className="text-muted-foreground">{t("plan.renews")}</dt>
