@@ -1,38 +1,19 @@
 "use client";
 
+import { LogOut, Plus, Shield, User, Wrench } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import type { LucideIcon } from "lucide-react";
-import {
-  BookOpen,
-  Briefcase,
-  ClipboardList,
-  Code2,
-  GraduationCap,
-  LayoutDashboard,
-  LogOut,
-  MessageSquare,
-  PenTool,
-  Settings,
-  Shield,
-  Upload,
-  User,
-  Wrench,
-} from "lucide-react";
+import { useParams, usePathname } from "next/navigation";
+import type { NavigationItem } from "@/components/layout/navigation";
+import { workspaceNavigation } from "@/components/layout/navigation";
+import { WorkspaceSwitcher } from "@/components/layout/workspace-switcher";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { cn } from "@/lib/utils";
+import { featureFlags } from "@/lib/feature-flags";
 import { useAuth } from "@/lib/hooks/use-auth";
-import { useCvReady } from "@/lib/hooks/use-cv-status";
 import { useI18n } from "@/lib/i18n/provider";
-
-type NavItem = {
-  href: string;
-  label: string;
-  icon: LucideIcon;
-  requiresCv?: boolean;
-  disabled?: boolean;
-};
+import { cn } from "@/lib/utils";
+import { findHomeWorkspace } from "@/lib/workspace/permissions";
+import { useWorkspaces } from "@/lib/workspace/queries";
 
 type SidebarProps = {
   className?: string;
@@ -41,96 +22,70 @@ type SidebarProps = {
 
 export function Sidebar({ className, onNavigate }: SidebarProps) {
   const pathname = usePathname();
+  const { workspaceId } = useParams<{ workspaceId?: string }>();
   const { user, logout, isAdmin } = useAuth();
-  const { isCvReady } = useCvReady();
-  const { t } = useI18n();
+  const { data: workspaces = [] } = useWorkspaces();
+  const { t, locale } = useI18n();
 
-  const navItems: NavItem[] = [
-    { href: "/dashboard", label: t("nav.dashboard"), icon: LayoutDashboard },
-    { href: "/onboarding", label: t("nav.onboarding"), icon: Upload },
-    { href: "/interview", label: t("nav.interview"), icon: MessageSquare, requiresCv: true },
-    { href: "/interview/coding", label: t("nav.coding"), icon: Code2, requiresCv: true },
-    { href: "/interview/system-design", label: t("nav.systemDesign"), icon: PenTool, requiresCv: true },
-    { href: "/sessions", label: t("nav.sessions"), icon: ClipboardList },
-    { href: "/practice", label: t("nav.practice"), icon: BookOpen },
-    { href: "/curriculum", label: t("nav.curriculum"), icon: GraduationCap },
-    { href: "/tools/jd-match", label: t("nav.jdMatch"), icon: Briefcase, requiresCv: true },
-    { href: "/profile", label: t("nav.profile"), icon: User },
-    { href: "/settings/team", label: t("nav.team"), icon: Settings },
-  ];
+  const current = workspaces.find(({ id }) => id === workspaceId);
+  // The account pages belong to no workspace, but the way back must stay visible.
+  const shown = current ?? (workspaceId ? undefined : findHomeWorkspace(workspaces));
 
-  const allNavItems: NavItem[] = [
-    ...navItems,
-    ...(isAdmin
-      ? [
-          { href: "/admin/users", label: t("nav.adminUsers"), icon: Shield },
-          { href: "/admin/ops", label: t("nav.adminOps"), icon: Wrench },
-        ]
+  const accountItems: NavigationItem[] = [
+    { href: "/organizations/new", label: "nav.newOrganization", icon: Plus },
+    { href: "/profile", label: "nav.profile", icon: User },
+    ...(isAdmin ? [{ href: "/admin/users", label: "nav.adminUsers", icon: Shield } as const] : []),
+    ...(isAdmin && featureFlags.adminOps()
+      ? [{ href: "/admin/ops", label: "nav.adminOps", icon: Wrench } as const]
       : []),
   ];
 
+  const renderItem = ({ href, label, icon: Icon, isExact }: NavigationItem) => {
+    const isActive = pathname === href || (!isExact && pathname.startsWith(`${href}/`));
+    return (
+      <Link
+        key={href}
+        href={href}
+        onClick={onNavigate}
+        aria-current={isActive ? "page" : undefined}
+        className={cn(
+          buttonVariants({ variant: isActive ? "secondary" : "ghost" }),
+          "w-full justify-start",
+          isActive && "font-medium",
+        )}
+      >
+        <Icon className="mr-2 size-4" />
+        {typeof label === "string" ? t(label) : label[locale]}
+      </Link>
+    );
+  };
+
   return (
     <aside className={cn("flex w-64 flex-col border-r bg-card", className)}>
-      <div className="p-6">
+      <div className="space-y-3 p-4">
         <Link
           href="/dashboard"
           onClick={onNavigate}
-          className="text-lg font-semibold tracking-tight"
+          className="px-2 text-lg font-semibold tracking-tight"
         >
           AI Interview Tutor
         </Link>
         {user && (
-          <p className="mt-1 truncate text-sm text-muted-foreground">
+          <p className="truncate px-2 text-sm text-muted-foreground">
             {user.first_name} {user.second_name}
           </p>
+        )}
+        {workspaces.length > 0 && (
+          <WorkspaceSwitcher workspaces={workspaces} current={shown} onNavigate={onNavigate} />
         )}
       </div>
 
       <Separator />
 
-      <nav className="flex-1 space-y-1 overflow-y-auto p-4">
-        {allNavItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
-          const isDisabled = item.disabled || (item.requiresCv && !isCvReady);
-
-          if (isDisabled) {
-            return (
-              <Button
-                key={item.href}
-                variant="ghost"
-                className="w-full justify-start text-muted-foreground"
-                disabled
-                title={
-                  item.requiresCv && !isCvReady
-                    ? "Upload and analyze your CV first"
-                    : undefined
-                }
-              >
-                <Icon className="mr-2 size-4" />
-                {item.label}
-              </Button>
-            );
-          }
-
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={onNavigate}
-              className={cn(
-                buttonVariants({
-                  variant: isActive ? "secondary" : "ghost",
-                }),
-                "w-full justify-start",
-                isActive && "font-medium",
-              )}
-            >
-              <Icon className="mr-2 size-4" />
-              {item.label}
-            </Link>
-          );
-        })}
+      <nav aria-label={t("nav.label")} className="flex-1 space-y-1 overflow-y-auto p-4">
+        {shown && workspaceNavigation(shown).map(renderItem)}
+        <Separator className="my-3" />
+        {accountItems.map(renderItem)}
       </nav>
 
       <div className="p-4">

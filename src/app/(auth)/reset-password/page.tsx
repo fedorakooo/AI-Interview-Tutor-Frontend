@@ -1,27 +1,22 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { AuthCard } from "@/components/auth/auth-card";
 import { ResetPasswordConfirmForm } from "@/components/auth/reset-password-confirm-form";
 import { ResetPasswordRequestForm } from "@/components/auth/reset-password-request-form";
 
-interface ResetPasswordPageProps {
-  searchParams: Promise<{ token?: string }>;
-}
+type Props = { searchParams: Promise<{ token?: string | string[] }> };
 
-export default async function ResetPasswordPage({ searchParams }: ResetPasswordPageProps) {
+export default async function ResetPasswordPage({ searchParams }: Props) {
   const { token } = await searchParams;
 
+  if (typeof token !== "string") {
+    return (
+      <AuthCard title="auth.resetPassword" description="auth.resetHint">
+        <ResetPasswordRequestForm />
+      </AuthCard>
+    );
+  }
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{token ? "Set new password" : "Reset password"}</CardTitle>
-        <CardDescription>
-          {token
-            ? "Enter your new password below."
-            : "Enter your email and we will send you a reset link."}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        {token ? <ResetPasswordConfirmForm token={token} /> : <ResetPasswordRequestForm />}
-      </CardContent>
-    </Card>
+    <AuthCard title="auth.newPasswordTitle" description="auth.newPasswordHint">
+      <ResetPasswordConfirmForm token={token} />
+    </AuthCard>
   );
 }

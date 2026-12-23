@@ -22,14 +22,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { ErrorState } from "@/components/common/states";
 import { EditUserDialog } from "@/components/admin/edit-user-dialog";
-import { userApi } from "@/lib/api/user";
+import { userApi, type SortOrder, type User, type UserSortField } from "@/lib/api/user";
 import { queryKeys } from "@/lib/query-keys";
-import type { UserResponse } from "@/lib/types/auth";
-import { handleApiError } from "@/lib/utils/handle-api-error";
-
-type SortField = "first_name" | "second_name" | "username" | "email" | "created_at";
-type SortOrder = "asc" | "desc";
 
 const PAGE_SIZE = 10;
 
@@ -41,9 +37,9 @@ export function UsersTable() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [sortBy, setSortBy] = useState<SortField>("created_at");
-  const [orderBy, setOrderBy] = useState<SortOrder>("desc");
-  const [selectedUser, setSelectedUser] = useState<UserResponse | null>(null);
+  const [sortBy, setSortBy] = useState<UserSortField>("created_at");
+  const [orderBy, setOrderBy] = useState<SortOrder>("DESC");
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [editOpen, setEditOpen] = useState(false);
 
   useEffect(() => {
@@ -62,20 +58,14 @@ export function UsersTable() {
     order_by: orderBy,
   };
 
-  const { data, isLoading, isError, error } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: queryKeys.admin.users(listParams),
     queryFn: () => userApi.listUsers(listParams),
   });
 
-  useEffect(() => {
-    if (isError) {
-      handleApiError(error);
-    }
-  }, [isError, error]);
-
   const totalPages = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1;
 
-  const openEdit = (user: UserResponse) => {
+  const openEdit = (user: User) => {
     setSelectedUser(user);
     setEditOpen(true);
   };
@@ -86,6 +76,7 @@ export function UsersTable() {
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
+            aria-label="Search by name"
             placeholder="Search by name..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -94,8 +85,8 @@ export function UsersTable() {
         </div>
 
         <div className="flex gap-2">
-          <Select value={sortBy} onValueChange={(v) => setSortBy(v as SortField)}>
-            <SelectTrigger className="w-[140px]">
+          <Select value={sortBy} onValueChange={(v) => setSortBy(v as UserSortField)}>
+            <SelectTrigger className="w-[140px]" aria-label="Sort by">
               <SelectValue placeholder="Sort by" />
             </SelectTrigger>
             <SelectContent>
@@ -103,17 +94,16 @@ export function UsersTable() {
               <SelectItem value="first_name">First name</SelectItem>
               <SelectItem value="second_name">Last name</SelectItem>
               <SelectItem value="username">Username</SelectItem>
-              <SelectItem value="email">Email</SelectItem>
             </SelectContent>
           </Select>
 
           <Select value={orderBy} onValueChange={(v) => setOrderBy(v as SortOrder)}>
-            <SelectTrigger className="w-[110px]">
+            <SelectTrigger className="w-[110px]" aria-label="Sort order">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="asc">Asc</SelectItem>
-              <SelectItem value="desc">Desc</SelectItem>
+              <SelectItem value="ASC">Asc</SelectItem>
+              <SelectItem value="DESC">Desc</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -125,6 +115,8 @@ export function UsersTable() {
           <Skeleton className="h-10 w-full" />
           <Skeleton className="h-10 w-full" />
         </div>
+      ) : isError ? (
+        <ErrorState error={error} onRetry={() => void refetch()} />
       ) : (
         <>
           <Table>

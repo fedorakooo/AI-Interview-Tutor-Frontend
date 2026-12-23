@@ -1,0 +1,93 @@
+import type { components, paths } from "@/lib/contracts/platform-core";
+import { apiRequest } from "./client";
+
+export type CoreSchemas = components["schemas"];
+
+type Method = "get" | "post" | "put" | "patch" | "delete";
+type PathsWith<M extends Method> = {
+  [P in keyof paths]: paths[P][M] extends object ? P : never;
+}[keyof paths];
+type Operation<P extends keyof paths, M extends Method> = NonNullable<paths[P][M]>;
+type Parameters<O, Kind extends string> = O extends { parameters: { [K in Kind]: infer V } }
+  ? V
+  : undefined;
+type JsonBody<O> = O extends { requestBody: { content: { "application/json": infer B } } }
+  ? B
+  : undefined;
+type Success<O> = O extends { responses: infer R }
+  ? {
+      [S in keyof R]: S extends 200 | 201 | 202
+        ? R[S] extends { content: { "application/json": infer B } }
+          ? B
+          : never
+        : never;
+    }[keyof R]
+  : never;
+
+type Result<O> = [Success<O>] extends [never] ? void : Success<O>;
+
+type WithRequired<Key extends string, Value> = [Value] extends [undefined]
+  ? { [K in Key]?: undefined }
+  : { [K in Key]: Value };
+
+type IdempotencyKey<O> = O extends { parameters: { header: { "Idempotency-Key": infer K } } }
+  ? K
+  : undefined;
+type FormBody<O> = O extends { requestBody: { content: { "multipart/form-data": unknown } } }
+  ? FormData
+  : undefined;
+
+type CoreOptions<O> = WithRequired<"path", Parameters<O, "path">> &
+  WithRequired<"body", JsonBody<O>> &
+  WithRequired<"idempotencyKey", IdempotencyKey<O>> &
+  WithRequired<"file", FormBody<O>> & {
+    query?: O extends { parameters: { query?: infer Q } } ? Q : undefined;
+    auth?: boolean;
+  };
+type Arguments<O> = object extends CoreOptions<O> ? [options?: CoreOptions<O>] : [options: CoreOptions<O>];
+
+function buildPath(
+  template: string,
+  path: Record<string, string> | undefined,
+  query: Record<string, unknown> | undefined,
+): string {
+  const filled = template.replace(/\{(\w+)\}/g, (_, name: string) =>
+    encodeURIComponent(path?.[name] ?? ""),
+  );
+  const search = new URLSearchParams();
+  for (const [name, value] of Object.entries(query ?? {})) {
+    if (value !== undefined && value !== null) search.set(name, String(value));
+  }
+  return search.size > 0 ? `${filled}?${search}` : filled;
+}
+
+function request<M extends Method>(method: M) {
+  return <P extends PathsWith<M>>(
+    template: P,
+    ...[options]: Arguments<Operation<P, M>>
+  ): Promise<Result<Operation<P, M>>> => {
+    const { path, query, body, file, idempotencyKey, auth } = (options ?? {}) as {
+      path?: Record<string, string>;
+      query?: Record<string, unknown>;
+      body?: unknown;
+      file?: FormData;
+      idempotencyKey?: string;
+      auth?: boolean;
+    };
+    return apiRequest(buildPath(template, path, query), {
+      method: method.toUpperCase(),
+      body: file ?? body,
+      auth,
+      headers: idempotencyKey ? { "Idempotency-Key": idempotencyKey } : undefined,
+    });
+  };
+}
+
+/** Requests to Platform Core. A route or a field that the contract does not have fails the type check. */
+export const core = {
+  get: request("get"),
+  post: request("post"),
+  put: request("put"),
+  patch: request("patch"),
+  delete: request("delete"),
+};

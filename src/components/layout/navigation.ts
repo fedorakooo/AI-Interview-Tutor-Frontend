@@ -1,0 +1,57 @@
+import {
+  Building2,
+  ChartLine,
+  CreditCard,
+  FileText,
+  History,
+  LayoutDashboard,
+  LayoutTemplate,
+  MessageSquare,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
+import { extensionNavigation } from "@/extension/navigation";
+import type { Locale, TranslationKey } from "@/lib/i18n/dictionaries";
+import { workspacePaths } from "@/lib/workspace/paths";
+import { getWorkspacePermissions, type Workspace } from "@/lib/workspace/permissions";
+
+export type NavigationItem = {
+  href: string;
+  /** The closed edition brings its own texts, which the dictionary of this repository does not have. */
+  label: TranslationKey | Record<Locale, string>;
+  icon: LucideIcon;
+  /** The address is a prefix of the other sections, so only the exact one is active. */
+  isExact?: boolean;
+};
+
+/** The sections of one workspace, together with those of the extension. */
+export function workspaceNavigation(workspace: Workspace): NavigationItem[] {
+  const paths = workspacePaths(workspace.id);
+  const permissions = getWorkspacePermissions(workspace);
+  return [
+    { href: paths.home, label: "nav.overview", icon: LayoutDashboard, isExact: true },
+    ...(permissions.canTrainAlone
+      ? [{ href: paths.newInterview, label: "nav.newInterview", icon: MessageSquare } as const]
+      : []),
+    { href: paths.interviews, label: "nav.history", icon: History, isExact: true },
+    { href: paths.progress, label: "nav.progress", icon: ChartLine },
+    // The CVs stay reachable after an organization turns self-training off, or nobody could delete them.
+    { href: paths.cvs, label: "nav.cvs", icon: FileText },
+    ...extensionNavigation(workspace).map(({ path, ...item }) => ({
+      ...item,
+      href: `${paths.home}/${path}`,
+    })),
+    ...(permissions.canManageTemplates
+      ? [{ href: paths.templates, label: "nav.templates", icon: LayoutTemplate } as const]
+      : []),
+    ...(permissions.canManageMembers
+      ? [{ href: paths.members, label: "nav.members", icon: Users } as const]
+      : []),
+    ...(permissions.canViewBilling
+      ? [{ href: paths.plan, label: "nav.plan", icon: CreditCard } as const]
+      : []),
+    ...(workspace.kind === "organization"
+      ? [{ href: paths.settings, label: "nav.organization", icon: Building2 } as const]
+      : []),
+  ];
+}
