@@ -1,6 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { workspaceNavigation } from "@/components/layout/navigation";
 import { canManageRole, getWorkspacePermissions, type Workspace } from "./permissions";
+
+vi.mock("@/extension/navigation", () => ({ extensionNavigation: () => [] }));
 
 const workspace = (changes: Partial<Workspace>): Workspace => ({
   id: "team",
