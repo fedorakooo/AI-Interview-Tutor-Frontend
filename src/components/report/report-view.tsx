@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { PageHeader } from "@/components/common/states";
+import { DeleteInterview } from "@/components/report/delete-interview";
 import { FeedbackForm } from "@/components/report/feedback-form";
 import { ReportSources } from "@/components/report/report-sources";
 import { TopicCard } from "@/components/report/topic-card";
@@ -14,11 +15,18 @@ import { formatDate } from "@/lib/i18n/format";
 import { useI18n } from "@/lib/i18n/provider";
 import { useWorkspace } from "@/lib/workspace/provider";
 
-export function ReportView({ interview, report }: { interview: Interview; report: Report }) {
+export function ReportView({
+  interview,
+  report,
+}: {
+  interview: Interview;
+  report: Report;
+}) {
   const { t, locale } = useI18n();
   const { paths, permissions } = useWorkspace();
   const hasScores = report.topics.length > 0;
-  const isFinal = report.status !== "collecting" && report.status !== "generating";
+  const isFinal =
+    report.status !== "collecting" && report.status !== "generating";
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -42,7 +50,9 @@ export function ReportView({ interview, report }: { interview: Interview; report
       {report.status === "not_assessed" || report.status === "failed" ? (
         <Alert>
           <AlertTitle>{t(`report.${report.status}Title`)}</AlertTitle>
-          <AlertDescription>{t(`report.${report.status}Body`)}</AlertDescription>
+          <AlertDescription>
+            {t(`report.${report.status}Body`)}
+          </AlertDescription>
         </Alert>
       ) : (
         <OverallResult report={report} />
@@ -54,7 +64,9 @@ export function ReportView({ interview, report }: { interview: Interview; report
         </p>
       )}
       {report.status === "ready_without_narrative" && (
-        <p className="text-sm text-muted-foreground">{t("report.noNarrative")}</p>
+        <p className="text-sm text-muted-foreground">
+          {t("report.noNarrative")}
+        </p>
       )}
 
       {hasScores && (
@@ -75,11 +87,14 @@ export function ReportView({ interview, report }: { interview: Interview; report
       {hasScores && <ReportSources sessionId={interview.id} />}
       {hasScores && isFinal && <FeedbackForm sessionId={interview.id} />}
 
-      {permissions.canTrainAlone && (
-        <Link href={paths.newInterview} className={buttonVariants()}>
-          {t("nav.newInterview")}
-        </Link>
-      )}
+      <div className="flex flex-wrap gap-3">
+        {permissions.canTrainAlone && (
+          <Link href={paths.newInterview} className={buttonVariants()}>
+            {t("nav.newInterview")}
+          </Link>
+        )}
+        <DeleteInterview sessionId={interview.id} />
+      </div>
     </div>
   );
 }
@@ -107,7 +122,9 @@ function OverallResult({ report }: { report: Report }) {
         ) : (
           <div className="space-y-2">
             <p className="font-medium">{t("report.partialTitle")}</p>
-            <p className="text-sm text-muted-foreground">{t("report.partialBody")}</p>
+            <p className="text-sm text-muted-foreground">
+              {t("report.partialBody")}
+            </p>
             {missing.length > 0 && (
               <ul className="list-disc pl-5 text-sm">
                 {missing.map(({ topic_id: id, title }) => (
@@ -117,7 +134,9 @@ function OverallResult({ report }: { report: Report }) {
             )}
           </div>
         )}
-        {report.summary && <p className="text-sm whitespace-pre-wrap">{report.summary}</p>}
+        {report.summary && (
+          <p className="text-sm whitespace-pre-wrap">{report.summary}</p>
+        )}
       </CardContent>
     </Card>
   );

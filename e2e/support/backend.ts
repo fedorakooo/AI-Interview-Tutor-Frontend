@@ -1,6 +1,17 @@
-import type { BrowserContext, Page, Route, WebSocketRoute } from "@playwright/test";
+import type {
+  BrowserContext,
+  Page,
+  Route,
+  WebSocketRoute,
+} from "@playwright/test";
 import type { components } from "../../src/lib/contracts/platform-core";
-import { FakeOrganization, ROBIN, TEAM, type Answer, type Person } from "./organization";
+import {
+  FakeOrganization,
+  ROBIN,
+  TEAM,
+  type Answer,
+  type Person,
+} from "./organization";
 
 type Schemas = components["schemas"];
 
@@ -10,13 +21,19 @@ export const SESSION = "33333333-3333-4333-8333-333333333333";
 const NOW = "2026-12-01T10:00:00Z";
 
 function accessToken({ id, username }: Person): string {
-  const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
+  const encode = (value: object) =>
+    Buffer.from(JSON.stringify(value)).toString("base64url");
   const claims = { id, username, role: "USER", is_blocked: false };
   return `${encode({ alg: "none" })}.${encode(claims)}.signature`;
 }
 
 type InterviewEvent =
-  | { seq: number; role: "interviewer" | "candidate"; text: string; turnId: string }
+  | {
+      seq: number;
+      role: "interviewer" | "candidate";
+      text: string;
+      turnId: string;
+    }
   | { seq: number; role: "completed" };
 
 /**
@@ -36,6 +53,7 @@ export class FakeBackend {
   /** Every address that the page has asked for, with the sockets. */
   urls: string[] = [];
   private status: Schemas["SessionStatus"] | null = null;
+  private dataExport: Schemas["DataExportResponse"] | null = null;
   private feedback: Schemas["FeedbackResponse"] | null = null;
   private preferredFormat: Schemas["SourceFormat"] | null = null;
   private events: InterviewEvent[] = [];
@@ -52,12 +70,19 @@ export class FakeBackend {
     page.on("request", (request) => this.urls.push(request.url()));
     await page.route("**/api/auth/**", (route) => this.handleAuth(route));
     await page.route("**/api/v1/**", (route) => this.handleCore(route));
-    await page.routeWebSocket("**/api/v1/interview/ws", (socket) => this.handleSocket(socket));
+    await page.routeWebSocket("**/api/v1/interview/ws", (socket) =>
+      this.handleSocket(socket),
+    );
   }
 
   async signIn(): Promise<void> {
     await this.context.addCookies([
-      { name: "ait_refresh", value: "refresh", url: "http://localhost:3000", httpOnly: true },
+      {
+        name: "ait_refresh",
+        value: "refresh",
+        url: "http://localhost:3000",
+        httpOnly: true,
+      },
     ]);
   }
 
@@ -81,12 +106,19 @@ export class FakeBackend {
       await this.signOut();
       return route.fulfill({ status: 204 });
     }
-    const isSignedIn = (await this.context.cookies()).some(({ name }) => name === "ait_refresh");
+    const isSignedIn = (await this.context.cookies()).some(
+      ({ name }) => name === "ait_refresh",
+    );
     if (url.endsWith("/refresh") && !isSignedIn) {
-      return route.fulfill({ status: 401, json: { detail: "Refresh session is missing" } });
+      return route.fulfill({
+        status: 401,
+        json: { detail: "Refresh session is missing" },
+      });
     }
     await this.signIn();
-    return route.fulfill({ json: { access_token: accessToken(this.person), auth_type: "BEARER" } });
+    return route.fulfill({
+      json: { access_token: accessToken(this.person), auth_type: "BEARER" },
+    });
   }
 
   private async handleCore(route: Route): Promise<void> {
@@ -94,18 +126,40 @@ export class FakeBackend {
     const path = new URL(request.url()).pathname;
     const method = request.method();
     const isJson = request.headers()["content-type"]?.includes("json");
-    this.requests.push({ method, path, body: isJson ? request.postDataJSON() : null });
-    const [status, json] = this.answer(method, path, isJson ? request.postDataJSON() : null);
-    return status === 204 ? route.fulfill({ status }) : route.fulfill({ status, json });
+    this.requests.push({
+      method,
+      path,
+      body: isJson ? request.postDataJSON() : null,
+    });
+    const [status, json] = this.answer(
+      method,
+      path,
+      isJson ? request.postDataJSON() : null,
+    );
+    return status === 204
+      ? route.fulfill({ status })
+      : route.fulfill({ status, json });
   }
 
   private answer(method: string, path: string, body: unknown): Answer {
-    const accepted = /^\/api\/v1\/workspace-invitations\/([^/]+)\/accept$/.exec(path);
+    const accepted = /^\/api\/v1\/workspace-invitations\/([^/]+)\/accept$/.exec(
+      path,
+    );
     if (accepted) {
-      return this.organization.accept(accepted[1] ?? "", this.person, this.isEmailVerified);
+      return this.organization.accept(
+        accepted[1] ?? "",
+        this.person,
+        this.isEmailVerified,
+      );
     }
     const scoped = /^\/api\/v1\/workspaces\/([^/]+)(\/.*)?$/.exec(path);
-    if (scoped) return this.answerWorkspace(method, scoped[1] ?? "", scoped[2] ?? "", body);
+    if (scoped)
+      return this.answerWorkspace(
+        method,
+        scoped[1] ?? "",
+        scoped[2] ?? "",
+        body,
+      );
     switch (`${method} ${path}`) {
       case "POST /api/v1/auth/signup":
       case "GET /api/v1/user/me/":
@@ -116,22 +170,40 @@ export class FakeBackend {
       case "GET /api/v1/workspaces":
         return [200, this.workspaces()];
       case "POST /api/v1/workspaces":
-        this.organization.name = (body as Schemas["OrganizationCreateRequest"]).name;
+        this.organization.name = (
+          body as Schemas["OrganizationCreateRequest"]
+        ).name;
         this.organization.plan = null;
         this.organization.members = [{ person: this.person, role: "owner" }];
         return [201, this.organization.workspace(this.person.id)];
+      case "GET /api/v1/user/me/data-export":
+        return this.dataExport
+          ? [200, this.dataExport]
+          : [404, { code: "DATA_EXPORT_NOT_FOUND", detail: "No copy" }];
+      case "POST /api/v1/user/me/data-export":
+        this.dataExport = {
+          status: "ready",
+          requested_at: NOW,
+          expires_at: NOW,
+        };
+        return [202, this.dataExport];
       case "GET /api/v1/user/me/consents":
         return [200, [this.consent()]];
       case "POST /api/v1/user/me/consents":
         this.hasConsent = true;
         return [201, this.consent()];
       case "PUT /api/v1/users/me/source-preferences":
-        this.preferredFormat = (body as Schemas["SourcePreferences"]).preferred_format;
+        this.preferredFormat = (
+          body as Schemas["SourcePreferences"]
+        ).preferred_format;
         return [200, { preferred_format: this.preferredFormat }];
       case "GET /api/v1/users/me/source-preferences":
         return [200, { preferred_format: this.preferredFormat }];
     }
-    return [404, { code: "NOT_FOUND", detail: `The fake has no ${method} ${path}` }];
+    return [
+      404,
+      { code: "NOT_FOUND", detail: `The fake has no ${method} ${path}` },
+    ];
   }
 
   private answerWorkspace(
@@ -170,23 +242,43 @@ export class FakeBackend {
       case "GET /training-progress":
         return [200, this.progress()];
       case "GET /interview-sessions":
-        return [200, { interviews: isStarted ? [this.interview()] : [], next_cursor: null }];
+        return [
+          200,
+          {
+            interviews: isStarted ? [this.interview()] : [],
+            next_cursor: null,
+          },
+        ];
       case "POST /interview-drafts":
         return [200, this.draft()];
       case "POST /interview-drafts/draft/interview-session":
       case "POST /interview-sessions":
         if (workspaceId === TEAM && !this.organization.isSelfTrainingOn) {
-          return [403, { code: "SELF_TRAINING_DISABLED", detail: "Self-training is off" }];
+          return [
+            403,
+            { code: "SELF_TRAINING_DISABLED", detail: "Self-training is off" },
+          ];
         }
         this.status = "created";
         this.interviewWorkspace = workspaceId;
         return [201, this.interview()];
       case `GET ${session}`:
-        return isStarted ? [200, this.interview()] : [404, { detail: "Not found" }];
+        return isStarted
+          ? [200, this.interview()]
+          : [404, { detail: "Not found" }];
+      case `DELETE ${session}`:
+        this.status = null;
+        return [204, null];
       case `POST ${session}/connection-token`: {
         const token = `connection-token-${this.connectionTokens.length + 1}`;
         this.connectionTokens.push(token);
-        return [200, { token, expires_at: NOW } satisfies Schemas["ConnectionTokenResponse"]];
+        return [
+          200,
+          {
+            token,
+            expires_at: NOW,
+          } satisfies Schemas["ConnectionTokenResponse"],
+        ];
       }
       case `GET ${session}/report`:
         return [200, this.report()];
@@ -197,7 +289,8 @@ export class FakeBackend {
           ? [200, this.feedback]
           : [404, { code: "REPORT_FEEDBACK_NOT_FOUND", detail: "No feedback" }];
       case `PUT ${session}/report-feedback`: {
-        const { comment, transcript_access_granted } = body as Schemas["FeedbackRequest"];
+        const { comment, transcript_access_granted } =
+          body as Schemas["FeedbackRequest"];
         this.feedback = {
           id: "feedback",
           comment,
@@ -207,7 +300,10 @@ export class FakeBackend {
         return [200, this.feedback];
       }
     }
-    return [404, { code: "NOT_FOUND", detail: `The fake has no ${method} ${path}` }];
+    return [
+      404,
+      { code: "NOT_FOUND", detail: `The fake has no ${method} ${path}` },
+    ];
   }
 
   private handleSocket(socket: WebSocketRoute): void {
@@ -220,7 +316,11 @@ export class FakeBackend {
       } else if (isLive) {
         const ids = { turn_id: event.turnId, message_id: eventId };
         send({ type: "interviewer_message_started", ...ids });
-        send({ type: "interviewer_message_delta", ...ids, delta: event.text.slice(0, 5) });
+        send({
+          type: "interviewer_message_delta",
+          ...ids,
+          delta: event.text.slice(0, 5),
+        });
         send({
           type: "interviewer_message_completed",
           ...ids,
@@ -230,7 +330,14 @@ export class FakeBackend {
         });
       } else {
         const { seq, role, text } = event;
-        send({ type: "transcript_entry", event_id: eventId, seq, role, text, occurred_at: NOW });
+        send({
+          type: "transcript_entry",
+          event_id: eventId,
+          seq,
+          role,
+          text,
+          occurred_at: NOW,
+        });
       }
     };
     const add = (event: InterviewEvent) => {
@@ -247,7 +354,10 @@ export class FakeBackend {
       const message = JSON.parse(String(raw));
       switch (message.type) {
         case "hello": {
-          this.hellos.push({ token: message.token, last_event_id: message.last_event_id });
+          this.hellos.push({
+            token: message.token,
+            last_event_id: message.last_event_id,
+          });
           send({
             type: "ready",
             protocol_version: 1,
@@ -257,11 +367,18 @@ export class FakeBackend {
             duration_minutes: 30,
             last_event_id: message.last_event_id,
           });
-          const last = this.events.findIndex(({ seq }) => `event-${seq}` === message.last_event_id);
-          this.events.slice(last + 1).forEach((event) => sendEvent(event, false));
+          const last = this.events.findIndex(
+            ({ seq }) => `event-${seq}` === message.last_event_id,
+          );
+          this.events
+            .slice(last + 1)
+            .forEach((event) => sendEvent(event, false));
           if (this.events.length === 0) {
             const text = "Tell me about yourself";
-            sendEvent(add({ seq: 1, role: "interviewer", text, turnId: "opening" }), true);
+            sendEvent(
+              add({ seq: 1, role: "interviewer", text, turnId: "opening" }),
+              true,
+            );
           }
           return;
         }
@@ -272,11 +389,17 @@ export class FakeBackend {
           this.status = "in_progress";
           const text = message.text ?? "I don't know, next question";
           const turnId = message.turn_id;
-          const answers = this.events.filter(({ role }) => role === "candidate").length;
+          const answers = this.events.filter(
+            ({ role }) => role === "candidate",
+          ).length;
           add({ seq: this.events.length + 1, role: "candidate", text, turnId });
-          const question = answers === 0 ? "What is a deadlock?" : "Thank you, that is all";
+          const question =
+            answers === 0 ? "What is a deadlock?" : "Thank you, that is all";
           const seq = this.events.length + 1;
-          sendEvent(add({ seq, role: "interviewer", text: question, turnId }), true);
+          sendEvent(
+            add({ seq, role: "interviewer", text: question, turnId }),
+            true,
+          );
           if (answers > 0) finish();
           return;
         }
@@ -323,7 +446,9 @@ export class FakeBackend {
       created_at: NOW,
     };
     const { id } = this.person;
-    return this.organization.roleOf(id) ? [personal, this.organization.workspace(id)] : [personal];
+    return this.organization.roleOf(id)
+      ? [personal, this.organization.workspace(id)]
+      : [personal];
   }
 
   private consent(): Schemas["ConsentResponse"] {
@@ -506,7 +631,12 @@ export class FakeBackend {
       is_recurring_weakness: false,
       change: "improved" as const,
       results: [
-        { ...result, session_id: "first", level: "junior" as const, verdict: "weak" as const },
+        {
+          ...result,
+          session_id: "first",
+          level: "junior" as const,
+          verdict: "weak" as const,
+        },
         { ...result, level: "middle" as const, verdict: "strong" as const },
       ],
     };

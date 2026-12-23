@@ -468,6 +468,23 @@ export interface paths {
         patch: operations["change_member_role_api_v1_orgs__organization_id__members__member_user_id__patch"];
         trace?: never;
     };
+    "/api/v1/user/data-export/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download Data */
+        get: operations["download_data_api_v1_user_data_export__token__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/user/me/": {
         parameters: {
             query?: never;
@@ -540,6 +557,47 @@ export interface paths {
         get: operations["get_status_api_v1_user_me_cv_status_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/user/me/data-export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get My Data Export */
+        get: operations["get_my_data_export_api_v1_user_me_data_export_get"];
+        put?: never;
+        /**
+         * Request My Data
+         * @description Make a copy of the personal data. It replaces the previous one.
+         */
+        post: operations["request_my_data_api_v1_user_me_data_export_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/user/me/data-export/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create My Data Link
+         * @description Return a link to the file for a few minutes. A new link replaces the previous one.
+         */
+        post: operations["create_my_data_link_api_v1_user_me_data_export_link_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -816,7 +874,11 @@ export interface paths {
         get: operations["get_one_interview_api_v1_workspaces__workspace_id__interview_sessions__session_id__get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete Session
+         * @description Delete an own interview of the personal workspace with its transcript and report. It still counts as used.
+         */
+        delete: operations["delete_session_api_v1_workspaces__workspace_id__interview_sessions__session_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1733,6 +1795,33 @@ export interface components {
          * @enum {string}
          */
         CvStatus: "pending" | "completed" | "failed";
+        /** DataExportLinkResponse */
+        DataExportLinkResponse: {
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /**
+             * Path
+             * @description The address of the file on this server. It works without a sign-in
+             */
+            path: string;
+        };
+        /** DataExportResponse */
+        DataExportResponse: {
+            /**
+             * Expires At
+             * @description The copy is deleted at this time. Empty while it is being made
+             */
+            expires_at: string | null;
+            /**
+             * Requested At
+             * Format: date-time
+             */
+            requested_at: string;
+            status: components["schemas"]["ExportStatus"];
+        };
         /** DraftResponse */
         DraftResponse: {
             content: components["schemas"]["TemplateContent"];
@@ -1837,6 +1926,11 @@ export interface components {
              */
             technologies?: string[];
         };
+        /**
+         * ExportStatus
+         * @enum {string}
+         */
+        ExportStatus: "pending" | "ready" | "failed";
         /** FeedbackEntryResponse */
         FeedbackEntryResponse: {
             /**
@@ -2883,6 +2977,29 @@ export interface components {
          * @enum {string}
          */
         TemplateStatus: "draft" | "published" | "archived";
+        /**
+         * TextTaskInput
+         * @description ``instructions`` are trusted. ``data`` can repeat the words of a person, so the model must not obey it.
+         */
+        TextTaskInput: {
+            /** Data */
+            data: string;
+            /** Instructions */
+            instructions: string;
+            /** Prompt Version */
+            prompt_version: string;
+            /**
+             * Task Id
+             * Format: uuid
+             */
+            task_id: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description The workspace that the cost of the model belongs to.
+             */
+            workspace_id: string;
+        };
         /** TokenResponse */
         TokenResponse: {
             /** Access Token */
@@ -4391,6 +4508,51 @@ export interface operations {
             };
         };
     };
+    download_data_api_v1_user_data_export__token__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A ZIP archive with data.json and the files of the CVs */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/zip": unknown;
+                };
+            };
+            /** @description The link is wrong or too old */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description The file storage did not answer (DATA_EXPORT_UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     get_me_api_v1_user_me__get: {
         parameters: {
             query?: never;
@@ -4674,6 +4836,87 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    get_my_data_export_api_v1_user_me_data_export_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataExportResponse"];
+                };
+            };
+            /** @description Nothing was requested, or it has expired */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    request_my_data_api_v1_user_me_data_export_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataExportResponse"];
+                };
+            };
+        };
+    };
+    create_my_data_link_api_v1_user_me_data_export_link_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataExportLinkResponse"];
+                };
+            };
+            /** @description Nothing was requested, or it has expired */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The copy is not ready (DATA_EXPORT_NOT_READY) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -5754,6 +5997,57 @@ export interface operations {
             };
             /** @description Not found, or the workspace belongs to other people */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_session_api_v1_workspaces__workspace_id__interview_sessions__session_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An organization keeps the results of its members (INTERVIEW_KEPT_BY_ORGANIZATION) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown workspace or interview */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The interview has not ended (INTERVIEW_SESSION_NOT_FINISHED) */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

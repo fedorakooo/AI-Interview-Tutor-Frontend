@@ -23,14 +23,17 @@ export const en = {
   "workspace.switch": "Choose a workspace",
   "workspace.openPersonal": "Open the personal workspace",
   "workspace.notFoundTitle": "This workspace is not available",
-  "workspace.notFoundBody": "It does not exist, or you are no longer a member of it.",
+  "workspace.notFoundBody":
+    "It does not exist, or you are no longer a member of it.",
   "workspace.noneTitle": "You have no workspace yet",
   "workspace.noneBody":
     "Reload the page in a minute. Your personal workspace may still be in preparation.",
   "invitation.title": "Workspace invitation",
-  "invitation.body": "Accept the invitation to join the workspace with this account.",
+  "invitation.body":
+    "Accept the invitation to join the workspace with this account.",
   "invitation.accept": "Accept the invitation",
-  "overview.description": "Train for technical interviews and follow your results.",
+  "overview.description":
+    "Train for technical interviews and follow your results.",
   "overview.recent": "Recent interviews",
   "overview.all": "All interviews",
   "blocked.title": "Account suspended",
@@ -57,7 +60,8 @@ export const en = {
   "auth.resetHint": "Enter your email, and we will send you a link.",
   "auth.sendReset": "Send reset link",
   "auth.sending": "Sending…",
-  "auth.resetSent": "If there is an account with this email, the link is on its way.",
+  "auth.resetSent":
+    "If there is an account with this email, the link is on its way.",
   "auth.newPasswordTitle": "New password",
   "auth.newPasswordHint": "Enter the new password twice.",
   "auth.newPassword": "New password",
@@ -71,7 +75,8 @@ export const en = {
   "verify.continue": "Continue",
   "verify.newLink": "Go to the app and request a new link",
   "verify.bannerTitle": "Confirm your email",
-  "verify.bannerBody": "The trial interviews open after you confirm your email.",
+  "verify.bannerBody":
+    "The trial interviews open after you confirm your email.",
   "verify.sent": "We sent a letter to {email}. Open the link in it.",
   "verify.send": "Send the letter",
   "verify.sendAgain": "Send again",
@@ -93,12 +98,21 @@ export const en = {
   "profile.preferences": "Learning sources",
   "profile.preferencesHint":
     "Links in the preferred format come first in the report. Other formats stay visible.",
+  "export.title": "Copy of your data",
+  "export.description":
+    "A file with your account, CVs, personal interviews and reports. It has nothing of your organizations.",
+  "export.request": "Prepare a copy",
+  "export.pending": "The copy is being prepared. You can leave this page.",
+  "export.ready": "The copy is ready. It will be deleted on {date}.",
+  "export.failed": "The copy could not be prepared. Try again.",
+  "export.download": "Download",
   "profile.dangerTitle": "Delete the account",
   "profile.dangerBody": "The account and its data will be deleted for good.",
   "profile.delete": "Delete account",
   "profile.deleteTitle": "Delete the account?",
   "profile.deleteBody": "This cannot be undone.",
-  "plan.description": "The plan of this workspace and the interviews that are left",
+  "plan.description":
+    "The plan of this workspace and the interviews that are left",
   "plan.trial": "Trial",
   "plan.pro": "Pro",
   "plan.teamPilot": "Team pilot",
@@ -111,15 +125,18 @@ export const en = {
   "plan.used": "Used",
   "plan.reserved": "Created, not started",
   "plan.renews": "Next period",
-  "plan.managersOnly": "Only the owner and the admins of the workspace see its plan",
+  "plan.managersOnly":
+    "Only the owner and the admins of the workspace see its plan",
   "plan.requestPro": "Request Pro",
-  "plan.requestSent": "Your request of {date} is open. Our team will review it.",
+  "plan.requestSent":
+    "Your request of {date} is open. Our team will review it.",
   "plan.proSummary":
     "Pro gives 30 interviews every month. The features are the same as in the trial. Our team turns it on after your request.",
   "limit.verifyTitle": "Confirm your email to start",
   "limit.verifyBody": "The trial interviews open after you confirm your email.",
   "limit.trialTitle": "The trial is over",
-  "limit.trialBody": "You have used all trial interviews. Your history and reports stay available.",
+  "limit.trialBody":
+    "You have used all trial interviews. Your history and reports stay available.",
   "limit.periodTitle": "No interviews left",
   "limit.periodBody":
     "You have used all interviews of this period. The next period starts on {date}.",
@@ -137,7 +154,8 @@ export const en = {
   "consent.optional":
     "This is optional. Without the consent, you can take an interview without a CV.",
   "consent.accept": "I agree to the processing of my CV",
-  "cv.description": "A CV makes the questions closer to your experience. It is optional.",
+  "cv.description":
+    "A CV makes the questions closer to your experience. It is optional.",
   "cv.upload": "Upload a CV",
   "cv.uploadHint": "PDF, up to 10 MB, 5 CVs at most",
   "cv.uploading": "Uploading…",
@@ -151,7 +169,8 @@ export const en = {
   "cv.delete": "Delete",
   "cv.deleteOne": "Delete {name}",
   "cv.deleteTitle": "Delete the CV?",
-  "cv.deleteBody": "The file and its analysis will be deleted. Past reports stay.",
+  "cv.deleteBody":
+    "The file and its analysis will be deleted. Past reports stay.",
   "language.en": "English",
   "language.ru": "Russian",
   "level.junior": "Junior",
@@ -169,19 +188,24 @@ export const en = {
   "setup.kind.technology": "Technologies",
   "setup.minutes": "{minutes} min",
   "setup.catalogueEmpty": "There are no topics in this language yet",
-  "setup.catalogueEmptyBody": "Choose another language or paste a job description.",
-  "setup.levelMissing": "This topic does not have the chosen level. Choose another level.",
+  "setup.catalogueEmptyBody":
+    "Choose another language or paste a job description.",
+  "setup.levelMissing":
+    "This topic does not have the chosen level. Choose another level.",
   "setup.cvTitle": "CV for this interview",
-  "setup.cvOptional": "The CV is optional. It makes the questions closer to your experience.",
+  "setup.cvOptional":
+    "The CV is optional. It makes the questions closer to your experience.",
   "setup.cvRequired": "This interview needs a CV.",
   "setup.noCv": "Without a CV",
   "setup.start": "Start the interview",
   "setup.starting": "Starting…",
   "setup.jobText": "Text of the job description",
-  "setup.jobTextHint": "Paste the requirements and the duties. We will propose the topics.",
+  "setup.jobTextHint":
+    "Paste the requirements and the duties. We will propose the topics.",
   "setup.makePlan": "Prepare the topics",
   "setup.planning": "Preparing…",
-  "setup.planWait": "We are reading the description. It can take up to a minute.",
+  "setup.planWait":
+    "We are reading the description. It can take up to a minute.",
   "setup.reviewTopics": "Topics of the interview",
   "setup.reviewHint": "Remove the topics that you do not need.",
   "setup.keepOne": "Keep at least one topic.",
@@ -190,13 +214,15 @@ export const en = {
   "setup.availableAt": "Try again after {date}.",
   "setup.openActive": "Open the current interview",
   "setup.disabledTitle": "Own training is off in this workspace",
-  "setup.disabledBody": "Switch to your personal workspace to train on your own.",
+  "setup.disabledBody":
+    "Switch to your personal workspace to train on your own.",
   "interview.plan": "{questions} questions, about {minutes} min",
   "interview.conversation": "Interview conversation",
   "interview.connecting": "Connecting to the interviewer…",
   "interview.lost": "The connection is lost. Reconnecting…",
   "interview.lostBody": "Your answers are saved. You can keep typing.",
-  "interview.replyFailed": "The interviewer could not reply. Your answer is not lost.",
+  "interview.replyFailed":
+    "The interviewer could not reply. Your answer is not lost.",
   "interview.answer": "Your answer",
   "interview.answerHint": "Ctrl+Enter sends the answer.",
   "interview.send": "Send",
@@ -221,7 +247,8 @@ export const en = {
   "interview.expiredTitle": "The time to start this interview is over",
   "interview.expiredBody":
     "It did not start in time, so there is no report. It is returned to your limit.",
-  "stopped.replaced": "The interview is open in another tab or on another device",
+  "stopped.replaced":
+    "The interview is open in another tab or on another device",
   "stopped.expired": "The time of this interview is over",
   "stopped.failed": "The interview stopped because of an error on our side",
   "stopped.abandoned": "The interview was closed after a long pause",
@@ -256,17 +283,26 @@ export const en = {
     "It usually takes a few minutes. You can close this page: the report stays in the history.",
   "report.backToInterview": "Back to the interview",
   "report.noneTitle": "There is no report for this interview",
+  "report.delete": "Delete the interview",
+  "report.deleteTitle": "Delete this interview?",
+  "report.deleteBody":
+    "The transcript, the report and its scores will be deleted for good. The interview still counts as used.",
   "report.transcript": "Transcript",
   "report.overall": "Overall result",
-  "report.partialTitle": "There is no overall percentage: the report is partial",
+  "report.partialTitle":
+    "There is no overall percentage: the report is partial",
   "report.partialBody":
     "The interview did not give enough answers on the required topics below, so a percentage would be misleading.",
   "report.not_assessedTitle": "There is nothing to assess",
-  "report.not_assessedBody": "The interview ended before the first answer that can be assessed.",
+  "report.not_assessedBody":
+    "The interview ended before the first answer that can be assessed.",
   "report.failedTitle": "The report could not be prepared",
-  "report.failedBody": "This is a failure on our side. The transcript stays available.",
-  "report.textsPending": "The scores are ready. The explanations will appear here soon.",
-  "report.noNarrative": "The scores are final, but the explanations could not be prepared.",
+  "report.failedBody":
+    "This is a failure on our side. The transcript stays available.",
+  "report.textsPending":
+    "The scores are ready. The explanations will appear here soon.",
+  "report.noNarrative":
+    "The scores are final, but the explanations could not be prepared.",
   "report.topics": "Results by topic",
   "report.required": "Required",
   "report.withHint": "With a hint",
@@ -288,7 +324,8 @@ export const en = {
   "sources.format.documentation": "Documentation",
   "sources.noWeakTopics": "There are no weak topics in this report.",
   "sources.none": "There are no links for this topic yet.",
-  "sources.approximate": "There are no exact links. These are for a close topic: {title}.",
+  "sources.approximate":
+    "There are no exact links. These are for a close topic: {title}.",
   "sources.newTab": "(opens in a new tab)",
   "feedback.open": "The score is wrong",
   "feedback.change": "Change the complaint",
@@ -297,7 +334,8 @@ export const en = {
   "feedback.access":
     "Let the platform team read the transcript of this interview. Without it, the team sees only the comment and the overall result.",
   "feedback.send": "Send the complaint",
-  "feedback.sent": "Your complaint is sent. The team has no access to the transcript.",
+  "feedback.sent":
+    "Your complaint is sent. The team has no access to the transcript.",
   "feedback.sentWithAccess":
     "Your complaint is sent. The team can read the transcript of this interview.",
   "transcript.toReport": "Back to the report",
@@ -305,7 +343,8 @@ export const en = {
   "progress.description": "How your results change by topic",
   "progress.emptyTitle": "There is no progress to show yet",
   "progress.emptyBody": "Finish an interview, and its topics will appear here.",
-  "progress.needMore": "A chart appears after two assessed interviews with this topic.",
+  "progress.needMore":
+    "A chart appears after two assessed interviews with this topic.",
   "progress.improved": "Improved",
   "progress.declined": "Declined",
   "progress.unchanged": "No change",
@@ -327,7 +366,8 @@ export const en = {
     "Create a workspace for your team. You become its owner. Your personal workspace stays separate.",
   "organization.name": "Name of the organization",
   "organization.create": "Create the organization",
-  "organization.managersOnly": "Only the owner and the admins of the organization see this page",
+  "organization.managersOnly":
+    "Only the owner and the admins of the organization see this page",
   "organization.personal": "A personal workspace has no such settings",
   "organization.yourRole": "Your role: {role}",
   "organization.rename": "Name",
@@ -338,11 +378,13 @@ export const en = {
   "organization.leaveTitle": "Leave the organization",
   "organization.leaveMember":
     "You cannot leave on your own yet. Ask the owner or an admin to remove you.",
-  "organization.leaveAdmin": "You cannot leave on your own yet. Ask the owner to remove you.",
+  "organization.leaveAdmin":
+    "You cannot leave on your own yet. Ask the owner to remove you.",
   "organization.transferTitle": "Transfer the ownership",
   "organization.transferBody":
     "An organization has exactly one owner. To leave it, transfer the ownership first.",
-  "organization.transferNobody": "There is nobody to transfer it to. Invite a member first.",
+  "organization.transferNobody":
+    "There is nobody to transfer it to. Invite a member first.",
   "organization.newOwner": "New owner",
   "organization.transfer": "Transfer",
   "organization.transferConfirm": "Make {name} the owner?",
@@ -358,25 +400,29 @@ export const en = {
   "organization.closeWarning":
     "Nobody can open the organization after this, and you cannot undo it here. The data is deleted in 30 days.",
   "organization.closeType": "Type the name to confirm: {name}",
-  "members.description": "People of the organization, their roles and invitations",
+  "members.description":
+    "People of the organization, their roles and invitations",
   "members.active": "Members",
   "members.you": "you",
   "members.joined": "Joined {date}",
   "members.role": "Role",
   "members.roleOf": "Role of {name}",
-  "members.adminHint": "An admin invites members, edits templates and sees the plan.",
+  "members.adminHint":
+    "An admin invites members, edits templates and sees the plan.",
   "members.inviteTitle": "Invite a person",
   "members.inviteBody":
     "We send a link that works for 7 days. The invitation takes a seat until it expires or is cancelled.",
   "members.invite": "Send the invitation",
   "members.invited": "The invitation is on its way to {email}.",
-  "members.alreadyMember": "This person is already a member of the organization.",
+  "members.alreadyMember":
+    "This person is already a member of the organization.",
   "members.invitations": "Pending invitations",
   "members.noInvitations": "There are no pending invitations.",
   "members.expires": "Works until {date}",
   "members.cancelOne": "Cancel the invitation of {email}",
   "members.cancelTitle": "Cancel the invitation?",
-  "members.cancelBody": "The link sent to {email} stops working, and the seat becomes free.",
+  "members.cancelBody":
+    "The link sent to {email} stops working, and the seat becomes free.",
   "members.cancelInvitation": "Cancel the invitation",
   "members.remove": "Remove",
   "members.removeOne": "Remove {name}",
@@ -385,7 +431,8 @@ export const en = {
     "The person loses access at once, and the seat becomes free. Their CVs are deleted immediately, the transcripts and reports in 30 days. The scores stay for the retention period of the organization.",
   "seats.taken": "Seats taken: {taken} of {total}",
   "seats.noPlanTitle": "Invitations need an active plan",
-  "seats.noPlanBody": "The organization has no active plan, so it has no seats for new people.",
+  "seats.noPlanBody":
+    "The organization has no active plan, so it has no seats for new people.",
   "seats.fullTitle": "There are no free seats",
   "seats.fullBody":
     "{taken} of {total} seats are taken by members and pending invitations. Remove a member, cancel an invitation or get more seats.",
@@ -402,7 +449,8 @@ export const en = {
     "Team gives 20 interviews a month for every seat, in one pool. The number of seats is agreed with our team.",
   "plan.requestTeam": "Request Team",
   "plan.moreSeatsTitle": "More seats",
-  "plan.moreSeatsBody": "Send a request, and our team will agree the new number of seats with you.",
+  "plan.moreSeatsBody":
+    "Send a request, and our team will agree the new number of seats with you.",
   "plan.requestSeats": "Request more seats",
   "setup.openSettings": "Open the settings",
   "invitation.signedInAs": "You are signed in as {email}.",
@@ -415,13 +463,15 @@ export const en = {
   "validation.organizationName": "2 to 120 characters",
   "template.description": "What the organization trains for",
   "template.new": "New template",
-  "template.newBody": "Paste a text and let AI prepare a draft, or fill the template in yourself",
+  "template.newBody":
+    "Paste a text and let AI prepare a draft, or fill the template in yourself",
   "template.own": "Templates of the organization",
   "template.showArchive": "Show the archive",
   "template.emptyTitle": "No templates yet",
   "template.emptyBody": "Create one from a text or from scratch.",
   "template.system": "System catalogue",
-  "template.systemBody": "These templates are ready to use and cannot be edited.",
+  "template.systemBody":
+    "These templates are ready to use and cannot be edited.",
   "template.status.draft": "Draft",
   "template.status.published": "Published",
   "template.status.archived": "In the archive",
@@ -430,7 +480,8 @@ export const en = {
   "template.fromText": "From a text",
   "template.manual": "From scratch",
   "template.text": "Text for the draft",
-  "template.textHint": "A job description, a competency matrix or a list of topics.",
+  "template.textHint":
+    "A job description, a competency matrix or a list of topics.",
   "template.wait": "AI is preparing the draft. It can take up to a minute.",
   "template.makeDraft": "Prepare a draft",
   "template.duration": "Duration",
@@ -469,12 +520,15 @@ export const en = {
   "template.save": "Save the draft",
   "template.fix": "The draft is not saved. Fix this first:",
   "template.problem.title": "The template has no title.",
-  "template.problem.questionCount": "The number of questions must be a whole number from 1 to 30.",
+  "template.problem.questionCount":
+    "The number of questions must be a whole number from 1 to 30.",
   "template.problem.topicName": "A topic has no name.",
-  "template.problem.weight": "Every weight must be a whole number from 1 to 100.",
+  "template.problem.weight":
+    "Every weight must be a whole number from 1 to 100.",
   "template.problem.total": "The weights must total 100.",
   "template.problem.required": "At least one topic must be required.",
-  "template.problem.lines": "A list has more than 10 lines or a line longer than 300 characters.",
+  "template.problem.lines":
+    "A list has more than 10 lines or a line longer than 300 characters.",
   "template.problem.question": "One of the own questions is empty.",
   "template.back": "All templates",
   "template.reviewTitle": "AI wrote this draft",
@@ -496,66 +550,96 @@ export const en = {
     "Members will no longer see it, and it cannot be brought back. Past interviews and reports stay.",
   "error.WORKSPACE_ACCESS_DENIED":
     "Your role in this workspace does not allow this. It may have changed.",
-  "error.WORKSPACE_NOT_FOUND": "This workspace is closed, or you are no longer a member of it.",
-  "error.PERSONAL_WORKSPACE_SETTING": "A personal workspace does not have this setting.",
-  "error.MEMBER_NOT_FOUND": "This person is no longer a member of the organization.",
+  "error.WORKSPACE_NOT_FOUND":
+    "This workspace is closed, or you are no longer a member of it.",
+  "error.PERSONAL_WORKSPACE_SETTING":
+    "A personal workspace does not have this setting.",
+  "error.MEMBER_NOT_FOUND":
+    "This person is no longer a member of the organization.",
   "error.INVITATION_ALREADY_EXISTS":
     "This address already has an active invitation. Cancel it to send a new one.",
-  "error.TRAINING_TEMPLATE_NOT_FOUND": "There is no such template in this organization.",
-  "error.TRAINING_TEMPLATE_VERSION_NOT_FOUND": "This version of the template does not exist.",
-  "error.TRAINING_TEMPLATE_DRAFT_NOT_FOUND": "Everything is already published. Reload the page.",
+  "error.TRAINING_TEMPLATE_NOT_FOUND":
+    "There is no such template in this organization.",
+  "error.TRAINING_TEMPLATE_VERSION_NOT_FOUND":
+    "This version of the template does not exist.",
+  "error.TRAINING_TEMPLATE_DRAFT_NOT_FOUND":
+    "Everything is already published. Reload the page.",
   "error.TRAINING_TEMPLATE_DRAFT_NOT_REVIEWED":
     "Check the draft and save it before the publication.",
   "error.unknown": "Something went wrong. Try again in a minute.",
   "error.tooManyRequests": "Too many requests. Try again in a minute.",
   "error.NETWORK_ERROR": "The server is not reachable. Check your connection.",
-  "error.VALIDATION_ERROR": "The server did not accept these values. Check the form.",
+  "error.VALIDATION_ERROR":
+    "The server did not accept these values. Check the form.",
   "error.INVALID_CREDENTIALS": "Wrong username or password.",
   "error.USER_BLOCKED": "Your account is blocked.",
-  "error.USER_ALREADY_EXISTS": "This username, email or phone number is already taken.",
+  "error.USER_ALREADY_EXISTS":
+    "This username, email or phone number is already taken.",
   "error.USER_DELETION_CONFLICT":
     "The account still owns a workspace with data. Contact support to delete it.",
   "error.INVALID_LINK": "This link is wrong, expired or already used.",
   "error.EMAIL_NOT_VERIFIED": "Confirm your email first.",
-  "error.CONSENT_VERSION_OUTDATED": "The text of the consent has changed. Read it again.",
+  "error.CONSENT_VERSION_OUTDATED":
+    "The text of the consent has changed. Read it again.",
   "error.CV_CONSENT_REQUIRED":
     "The CV needs your consent to the processing. You can also continue without a CV.",
-  "error.CV_LIMIT_REACHED": "You already have 5 CVs. Delete one to upload another.",
+  "error.CV_LIMIT_REACHED":
+    "You already have 5 CVs. Delete one to upload another.",
   "error.CV_NOT_FOUND": "This CV no longer exists.",
   "error.CV_NOT_READY": "The CV is still in analysis.",
   "error.FILE_EMPTY": "The file is empty.",
   "error.FILE_TOO_LARGE": "The file is larger than 10 MB.",
   "error.INVALID_PDF": "This file is not a readable PDF.",
   "error.UNSUPPORTED_MEDIA_TYPE": "Only PDF files are accepted.",
-  "error.S3_UPLOAD_FAILED": "The file storage is not available. Try again later.",
+  "error.S3_UPLOAD_FAILED":
+    "The file storage is not available. Try again later.",
   "error.SELF_TRAINING_DISABLED": "Own training is off in this workspace.",
-  "error.INTERVIEW_SESSION_ACTIVE": "You already have an open interview. Finish it first.",
-  "error.INTERVIEW_SESSION_NOT_FOUND": "There is no such interview in this workspace.",
+  "error.INTERVIEW_SESSION_ACTIVE":
+    "You already have an open interview. Finish it first.",
+  "error.INTERVIEW_KEPT_BY_ORGANIZATION":
+    "The organization keeps this interview.",
+  "error.INTERVIEW_SESSION_NOT_FINISHED":
+    "Finish the interview before you delete it.",
+  "error.DATA_EXPORT_NOT_FOUND":
+    "This copy is no longer available. Prepare a new one.",
+  "error.DATA_EXPORT_NOT_READY": "The copy is not ready yet.",
+  "error.INTERVIEW_SESSION_NOT_FOUND":
+    "There is no such interview in this workspace.",
   "error.INTERVIEW_CV_REQUIRED": "This interview needs a CV.",
   "error.INTERVIEW_CV_NOT_ACCEPTED": "This interview does not use a CV.",
   "error.INTERVIEW_TEXT_EMPTY": "Paste the text of the job description.",
   "error.INTERVIEW_TEXT_TOO_LONG": "The text is longer than 20,000 characters.",
-  "error.INTERVIEW_DRAFT_NOT_FOUND": "These topics are no longer available. Prepare them again.",
-  "error.INTERVIEW_DRAFT_TOPIC_UNKNOWN": "These topics have changed. Prepare them again.",
+  "error.INTERVIEW_DRAFT_NOT_FOUND":
+    "These topics are no longer available. Prepare them again.",
+  "error.INTERVIEW_DRAFT_TOPIC_UNKNOWN":
+    "These topics have changed. Prepare them again.",
   "error.TRAINING_TEMPLATE_TEXT_UNSUITABLE":
     "We could not find interview topics in this text. Paste the requirements of the job.",
   "error.TRAINING_TEMPLATE_DRAFT_UNAVAILABLE":
     "The topics cannot be prepared right now. Try again later.",
-  "error.TRAINING_TEMPLATE_ARCHIVED": "This template is in the archive. Reload the page.",
+  "error.TRAINING_TEMPLATE_ARCHIVED":
+    "This template is in the archive. Reload the page.",
   "error.DRAFT_LIMIT_REACHED": "You have prepared too many plans today.",
   "error.USAGE_LIMIT_EXCEEDED": "No interviews are left in this period.",
   "error.PLAN_REQUIRED": "New interviews need an active plan.",
   "error.PLAN_NOT_AVAILABLE": "This plan is not available for this workspace.",
-  "error.OWNER_REQUIRED": "The owner cannot be changed or removed. Transfer the ownership first.",
-  "error.IDEMPOTENCY_KEY_REUSED": "The request was changed while it was sent. Try again.",
+  "error.OWNER_REQUIRED":
+    "The owner cannot be changed or removed. Transfer the ownership first.",
+  "error.IDEMPOTENCY_KEY_REUSED":
+    "The request was changed while it was sent. Try again.",
   "error.REPORT_NOT_FOUND": "There is no report yet.",
   "error.REPORT_NOT_READY": "The report is not ready yet.",
-  "error.TRANSCRIPT_NOT_READY": "The transcript appears after the end of the interview.",
-  "error.TRANSCRIPT_NOT_FOUND": "There is no transcript. It may have been deleted.",
-  "error.TRANSCRIPT_UNAVAILABLE": "The transcript is not available right now. Try again later.",
-  "error.INVITATION_NOT_FOUND": "The invitation does not exist or was cancelled.",
+  "error.TRANSCRIPT_NOT_READY":
+    "The transcript appears after the end of the interview.",
+  "error.TRANSCRIPT_NOT_FOUND":
+    "There is no transcript. It may have been deleted.",
+  "error.TRANSCRIPT_UNAVAILABLE":
+    "The transcript is not available right now. Try again later.",
+  "error.INVITATION_NOT_FOUND":
+    "The invitation does not exist or was cancelled.",
   "error.INVITATION_EXPIRED": "The invitation has expired. Ask for a new one.",
-  "error.INVITATION_NOT_PENDING": "This invitation was already used or cancelled.",
+  "error.INVITATION_NOT_PENDING":
+    "This invitation was already used or cancelled.",
   "error.INVITATION_EMAIL_MISMATCH":
     "The invitation was sent to another email. Sign in with that account.",
   "error.ALREADY_MEMBER": "You are already a member of this workspace.",
@@ -581,7 +665,8 @@ export const en = {
   "landing.feature1Body":
     "Every verdict refers to your own words in the transcript. If a score looks wrong, tell us.",
   "landing.feature2Title": "Progress by topic",
-  "landing.feature2Body": "Repeat a topic and see on a chart how the result changes.",
+  "landing.feature2Body":
+    "Repeat a topic and see on a chart how the result changes.",
   "landing.feature3Title": "CV only if you want",
   "landing.feature3Body":
     "A CV makes the questions closer to your experience. The interview works without it.",
@@ -597,7 +682,8 @@ export const en = {
     "Open the interview again. The conversation continues from the last answer.",
   "landing.footer": "Training for technical interviews",
   "pricing.title": "Plans",
-  "pricing.description": "Start with the trial. Our team turns on Pro and Team on request.",
+  "pricing.description":
+    "Start with the trial. Our team turns on Pro and Team on request.",
   "pricing.trialBody": "To try the service on your own.",
   "pricing.trial1": "3 interviews, given once",
   "pricing.trial2": "All features for personal training",

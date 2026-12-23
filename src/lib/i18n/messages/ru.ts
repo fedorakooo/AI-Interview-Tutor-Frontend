@@ -25,14 +25,17 @@ export const ru: Record<keyof typeof en, string> = {
   "workspace.switch": "Выберите пространство",
   "workspace.openPersonal": "Открыть личное пространство",
   "workspace.notFoundTitle": "Это пространство недоступно",
-  "workspace.notFoundBody": "Его не существует, или вы в нём больше не состоите.",
+  "workspace.notFoundBody":
+    "Его не существует, или вы в нём больше не состоите.",
   "workspace.noneTitle": "У вас пока нет пространства",
   "workspace.noneBody":
     "Обновите страницу через минуту. Возможно, личное пространство ещё создаётся.",
   "invitation.title": "Приглашение в пространство",
-  "invitation.body": "Примите приглашение, чтобы вступить в пространство с этим аккаунтом.",
+  "invitation.body":
+    "Примите приглашение, чтобы вступить в пространство с этим аккаунтом.",
   "invitation.accept": "Принять приглашение",
-  "overview.description": "Готовьтесь к техническим интервью и следите за результатами.",
+  "overview.description":
+    "Готовьтесь к техническим интервью и следите за результатами.",
   "overview.recent": "Последние интервью",
   "overview.all": "Все интервью",
   "blocked.title": "Аккаунт заблокирован",
@@ -59,7 +62,8 @@ export const ru: Record<keyof typeof en, string> = {
   "auth.resetHint": "Введите email, и мы отправим вам ссылку.",
   "auth.sendReset": "Отправить ссылку",
   "auth.sending": "Отправляем…",
-  "auth.resetSent": "Если аккаунт с таким email существует, ссылка уже отправлена.",
+  "auth.resetSent":
+    "Если аккаунт с таким email существует, ссылка уже отправлена.",
   "auth.newPasswordTitle": "Новый пароль",
   "auth.newPasswordHint": "Введите новый пароль дважды.",
   "auth.newPassword": "Новый пароль",
@@ -95,6 +99,14 @@ export const ru: Record<keyof typeof en, string> = {
   "profile.preferences": "Источники для подготовки",
   "profile.preferencesHint":
     "Ссылки в предпочитаемом формате идут в отчёте первыми. Остальные форматы тоже видны.",
+  "export.title": "Копия ваших данных",
+  "export.description":
+    "Файл с данными аккаунта, резюме, личными интервью и отчётами. В нём нет ничего из ваших организаций.",
+  "export.request": "Подготовить копию",
+  "export.pending": "Копия готовится. Страницу можно закрыть.",
+  "export.ready": "Копия готова. Она будет удалена {date}.",
+  "export.failed": "Не удалось подготовить копию. Попробуйте ещё раз.",
+  "export.download": "Скачать",
   "profile.dangerTitle": "Удаление аккаунта",
   "profile.dangerBody": "Аккаунт и его данные будут удалены навсегда.",
   "profile.delete": "Удалить аккаунт",
@@ -113,30 +125,37 @@ export const ru: Record<keyof typeof en, string> = {
   "plan.used": "Использовано",
   "plan.reserved": "Создано, но не начато",
   "plan.renews": "Следующий период",
-  "plan.managersOnly": "Тариф пространства видят только владелец и администраторы",
+  "plan.managersOnly":
+    "Тариф пространства видят только владелец и администраторы",
   "plan.requestPro": "Запросить Pro",
-  "plan.requestSent": "Ваша заявка от {date} открыта. Наша команда её рассмотрит.",
+  "plan.requestSent":
+    "Ваша заявка от {date} открыта. Наша команда её рассмотрит.",
   "plan.proSummary":
     "Pro даёт 30 интервью каждый месяц. Функции те же, что в пробном периоде. Его включает наша команда по вашей заявке.",
   "limit.verifyTitle": "Подтвердите email, чтобы начать",
   "limit.verifyBody": "Пробные интервью откроются после подтверждения email.",
   "limit.trialTitle": "Пробный период закончился",
-  "limit.trialBody": "Вы использовали все пробные интервью. История и отчёты остаются доступны.",
+  "limit.trialBody":
+    "Вы использовали все пробные интервью. История и отчёты остаются доступны.",
   "limit.periodTitle": "Интервью закончились",
   "limit.periodBody":
     "Вы использовали все интервью этого периода. Следующий период начнётся {date}.",
-  "limit.usedBody": "Вы использовали все интервью тарифа. История и отчёты остаются доступны.",
+  "limit.usedBody":
+    "Вы использовали все интервью тарифа. История и отчёты остаются доступны.",
   "limit.noPlanTitle": "Нет действующего тарифа",
   "limit.noPlanBody":
     "Для новых интервью нужен действующий тариф. История и отчёты остаются доступны.",
-  "limit.reserved": "Одно из интервью создано, но не начато. Его можно открыть из истории.",
+  "limit.reserved":
+    "Одно из интервью создано, но не начато. Его можно открыть из истории.",
   "limit.openHistory": "Открыть историю",
   "consent.title": "Ваше резюме обработает внешний AI-провайдер",
   "consent.body":
     "Мы отправляем текст резюме внешнему AI-провайдеру, чтобы определить ваши навыки и опыт, и используем результат для подготовки вопросов.",
-  "consent.optional": "Это необязательно. Без согласия можно пройти интервью без резюме.",
+  "consent.optional":
+    "Это необязательно. Без согласия можно пройти интервью без резюме.",
   "consent.accept": "Я согласен(на) на обработку резюме",
-  "cv.description": "С резюме вопросы ближе к вашему опыту. Загружать его необязательно.",
+  "cv.description":
+    "С резюме вопросы ближе к вашему опыту. Загружать его необязательно.",
   "cv.upload": "Загрузить резюме",
   "cv.uploadHint": "PDF до 10 МБ, не больше 5 резюме",
   "cv.uploading": "Загружаем…",
@@ -144,13 +163,15 @@ export const ru: Record<keyof typeof en, string> = {
   "cv.status.pending": "Анализируется",
   "cv.status.completed": "Готово",
   "cv.status.failed": "Ошибка",
-  "cv.failed": "Не удалось проанализировать файл. Удалите его и загрузите снова.",
+  "cv.failed":
+    "Не удалось проанализировать файл. Удалите его и загрузите снова.",
   "cv.emptyTitle": "Резюме пока нет",
   "cv.emptyBody": "Загрузите его здесь или пройдите интервью без него.",
   "cv.delete": "Удалить",
   "cv.deleteOne": "Удалить {name}",
   "cv.deleteTitle": "Удалить резюме?",
-  "cv.deleteBody": "Файл и результат анализа будут удалены. Прошлые отчёты останутся.",
+  "cv.deleteBody":
+    "Файл и результат анализа будут удалены. Прошлые отчёты останутся.",
   "language.en": "Английский",
   "language.ru": "Русский",
   "level.junior": "Junior",
@@ -168,10 +189,12 @@ export const ru: Record<keyof typeof en, string> = {
   "setup.kind.technology": "Технологии",
   "setup.minutes": "{minutes} мин",
   "setup.catalogueEmpty": "На этом языке пока нет тем",
-  "setup.catalogueEmptyBody": "Выберите другой язык или вставьте текст вакансии.",
+  "setup.catalogueEmptyBody":
+    "Выберите другой язык или вставьте текст вакансии.",
   "setup.levelMissing": "У этой темы нет выбранного уровня. Выберите другой.",
   "setup.cvTitle": "Резюме для этого интервью",
-  "setup.cvOptional": "Резюме необязательно. С ним вопросы ближе к вашему опыту.",
+  "setup.cvOptional":
+    "Резюме необязательно. С ним вопросы ближе к вашему опыту.",
   "setup.cvRequired": "Для этого интервью нужно резюме.",
   "setup.noCv": "Без резюме",
   "setup.start": "Начать интервью",
@@ -188,8 +211,10 @@ export const ru: Record<keyof typeof en, string> = {
   "setup.changeText": "Изменить текст",
   "setup.availableAt": "Повторите после {date}.",
   "setup.openActive": "Открыть текущее интервью",
-  "setup.disabledTitle": "Самостоятельные тренировки в этом пространстве отключены",
-  "setup.disabledBody": "Перейдите в личное пространство, чтобы тренироваться самостоятельно.",
+  "setup.disabledTitle":
+    "Самостоятельные тренировки в этом пространстве отключены",
+  "setup.disabledBody":
+    "Перейдите в личное пространство, чтобы тренироваться самостоятельно.",
   "interview.plan": "Вопросов: {questions}, около {minutes} мин",
   "interview.conversation": "Диалог интервью",
   "interview.connecting": "Подключаемся к интервьюеру…",
@@ -220,13 +245,15 @@ export const ru: Record<keyof typeof en, string> = {
   "interview.expiredTitle": "Время на начало этого интервью вышло",
   "interview.expiredBody":
     "Оно не началось вовремя, поэтому отчёта нет. Оно вернулось в ваш лимит.",
-  "stopped.replaced": "Интервью открыто в другой вкладке или на другом устройстве",
+  "stopped.replaced":
+    "Интервью открыто в другой вкладке или на другом устройстве",
   "stopped.expired": "Время этого интервью вышло",
   "stopped.failed": "Интервью прервалось из-за сбоя на нашей стороне",
   "stopped.abandoned": "Интервью закрыто после долгого перерыва",
   "stopped.finished": "Интервью завершено",
   "stopped.forbidden": "Это интервью вам недоступно",
-  "stopped.outdated": "Приложение обновилось. Обновите страницу, чтобы продолжить",
+  "stopped.outdated":
+    "Приложение обновилось. Обновите страницу, чтобы продолжить",
   "stopped.unreachable": "Не удалось восстановить связь",
   "notice.hint_unavailable": "Для этого вопроса подсказки нет.",
   "notice.hint_failed": "Не удалось подготовить подсказку. Повторите попытку.",
@@ -255,6 +282,10 @@ export const ru: Record<keyof typeof en, string> = {
     "Обычно это занимает несколько минут. Страницу можно закрыть: отчёт останется в истории.",
   "report.backToInterview": "Вернуться к интервью",
   "report.noneTitle": "У этого интервью нет отчёта",
+  "report.delete": "Удалить интервью",
+  "report.deleteTitle": "Удалить это интервью?",
+  "report.deleteBody":
+    "Расшифровка, отчёт и оценки будут удалены навсегда. Интервью останется учтённым как использованное.",
   "report.transcript": "Расшифровка",
   "report.overall": "Общий результат",
   "report.partialTitle": "Общего процента нет: отчёт частичный",
@@ -264,9 +295,11 @@ export const ru: Record<keyof typeof en, string> = {
   "report.not_assessedBody":
     "Интервью закончилось раньше, чем появился ответ, который можно оценить.",
   "report.failedTitle": "Не удалось подготовить отчёт",
-  "report.failedBody": "Это сбой на нашей стороне. Расшифровка остаётся доступной.",
+  "report.failedBody":
+    "Это сбой на нашей стороне. Расшифровка остаётся доступной.",
   "report.textsPending": "Оценки готовы. Пояснения скоро появятся здесь.",
-  "report.noNarrative": "Оценки окончательные, но подготовить пояснения не удалось.",
+  "report.noNarrative":
+    "Оценки окончательные, но подготовить пояснения не удалось.",
   "report.topics": "Результаты по темам",
   "report.required": "Обязательная",
   "report.withHint": "С подсказкой",
@@ -288,7 +321,8 @@ export const ru: Record<keyof typeof en, string> = {
   "sources.format.documentation": "Документация",
   "sources.noWeakTopics": "В этом отчёте нет слабых тем.",
   "sources.none": "Для этой темы пока нет ссылок.",
-  "sources.approximate": "Точных ссылок нет. Эти относятся к близкой теме: {title}.",
+  "sources.approximate":
+    "Точных ссылок нет. Эти относятся к близкой теме: {title}.",
   "sources.newTab": "(откроется в новой вкладке)",
   "feedback.open": "Оценка неверна",
   "feedback.change": "Изменить жалобу",
@@ -305,7 +339,8 @@ export const ru: Record<keyof typeof en, string> = {
   "progress.description": "Как меняются ваши результаты по темам",
   "progress.emptyTitle": "Прогресса пока нет",
   "progress.emptyBody": "Завершите интервью, и его темы появятся здесь.",
-  "progress.needMore": "График появится после двух оценённых интервью по этой теме.",
+  "progress.needMore":
+    "График появится после двух оценённых интервью по этой теме.",
   "progress.improved": "Лучше",
   "progress.declined": "Хуже",
   "progress.unchanged": "Без изменений",
@@ -327,22 +362,26 @@ export const ru: Record<keyof typeof en, string> = {
     "Создайте пространство для команды. Вы станете его владельцем. Личное пространство останется отдельным.",
   "organization.name": "Название организации",
   "organization.create": "Создать организацию",
-  "organization.managersOnly": "Эту страницу видят только владелец и администраторы организации",
+  "organization.managersOnly":
+    "Эту страницу видят только владелец и администраторы организации",
   "organization.personal": "У личного пространства нет таких настроек",
   "organization.yourRole": "Ваша роль: {role}",
   "organization.rename": "Название",
   "organization.selfTraining": "Самостоятельные тренировки",
   "organization.selfTrainingBody":
     "Участники могут сами начинать интервью. Эти интервью расходуют общий пул организации.",
-  "organization.selfTrainingAllow": "Разрешить участникам тренироваться самостоятельно",
+  "organization.selfTrainingAllow":
+    "Разрешить участникам тренироваться самостоятельно",
   "organization.leaveTitle": "Выход из организации",
   "organization.leaveMember":
     "Выйти самостоятельно пока нельзя. Попросите владельца или администратора удалить вас.",
-  "organization.leaveAdmin": "Выйти самостоятельно пока нельзя. Попросите владельца удалить вас.",
+  "organization.leaveAdmin":
+    "Выйти самостоятельно пока нельзя. Попросите владельца удалить вас.",
   "organization.transferTitle": "Передача владения",
   "organization.transferBody":
     "У организации ровно один владелец. Чтобы выйти из неё, сначала передайте владение.",
-  "organization.transferNobody": "Передать владение некому. Сначала пригласите участника.",
+  "organization.transferNobody":
+    "Передать владение некому. Сначала пригласите участника.",
   "organization.newOwner": "Новый владелец",
   "organization.transfer": "Передать",
   "organization.transferConfirm": "Сделать владельцем {name}?",
@@ -364,7 +403,8 @@ export const ru: Record<keyof typeof en, string> = {
   "members.joined": "В организации с {date}",
   "members.role": "Роль",
   "members.roleOf": "Роль: {name}",
-  "members.adminHint": "Администратор приглашает участников, правит шаблоны и видит тариф.",
+  "members.adminHint":
+    "Администратор приглашает участников, правит шаблоны и видит тариф.",
   "members.inviteTitle": "Пригласить человека",
   "members.inviteBody":
     "Мы отправим ссылку, которая действует 7 дней. Приглашение занимает место, пока не истечёт или не будет отменено.",
@@ -386,7 +426,8 @@ export const ru: Record<keyof typeof en, string> = {
     "Человек сразу потеряет доступ, а место освободится. Его резюме удаляются сразу, расшифровки и отчёты через 30 дней. Оценки хранятся в течение срока, заданного для организации.",
   "seats.taken": "Занято мест: {taken} из {total}",
   "seats.noPlanTitle": "Для приглашений нужен действующий тариф",
-  "seats.noPlanBody": "У организации нет действующего тарифа, поэтому мест для новых людей нет.",
+  "seats.noPlanBody":
+    "У организации нет действующего тарифа, поэтому мест для новых людей нет.",
   "seats.fullTitle": "Свободных мест нет",
   "seats.fullBody":
     "Занято мест: {taken} из {total}. Их занимают участники и ожидающие приглашения. Удалите участника, отмените приглашение или увеличьте число мест.",
@@ -403,7 +444,8 @@ export const ru: Record<keyof typeof en, string> = {
     "Team даёт 20 интервью в месяц на каждое место, общим пулом. Число мест согласуется с нашей командой.",
   "plan.requestTeam": "Запросить Team",
   "plan.moreSeatsTitle": "Больше мест",
-  "plan.moreSeatsBody": "Отправьте заявку, и наша команда согласует с вами новое число мест.",
+  "plan.moreSeatsBody":
+    "Отправьте заявку, и наша команда согласует с вами новое число мест.",
   "plan.requestSeats": "Запросить больше мест",
   "setup.openSettings": "Открыть настройки",
   "invitation.signedInAs": "Вы вошли как {email}.",
@@ -416,13 +458,15 @@ export const ru: Record<keyof typeof en, string> = {
   "validation.organizationName": "От 2 до 120 символов",
   "template.description": "К чему готовит организация",
   "template.new": "Новый шаблон",
-  "template.newBody": "Вставьте текст, и AI подготовит черновик, или заполните шаблон сами",
+  "template.newBody":
+    "Вставьте текст, и AI подготовит черновик, или заполните шаблон сами",
   "template.own": "Шаблоны организации",
   "template.showArchive": "Показать архив",
   "template.emptyTitle": "Шаблонов пока нет",
   "template.emptyBody": "Создайте шаблон из текста или с нуля.",
   "template.system": "Системный каталог",
-  "template.systemBody": "Эти шаблоны готовы к использованию, изменить их нельзя.",
+  "template.systemBody":
+    "Эти шаблоны готовы к использованию, изменить их нельзя.",
   "template.status.draft": "Черновик",
   "template.status.published": "Опубликован",
   "template.status.archived": "В архиве",
@@ -441,7 +485,8 @@ export const ru: Record<keyof typeof en, string> = {
   "template.descriptionField": "Описание",
   "template.questionCount": "Число вопросов",
   "template.topics": "Темы",
-  "template.topicsHint": "До 10 тем. Сумма весов равна 100, хотя бы одна тема обязательная.",
+  "template.topicsHint":
+    "До 10 тем. Сумма весов равна 100, хотя бы одна тема обязательная.",
   "template.topicNumber": "Тема {number}",
   "template.topicName": "Название темы",
   "template.weight": "Вес, %",
@@ -458,7 +503,8 @@ export const ru: Record<keyof typeof en, string> = {
   "template.strongSignals": "Признаки сильного ответа",
   "template.weakSignals": "Признаки слабого ответа",
   "template.questions": "Свои вопросы",
-  "template.questionsHint": "До 20 вопросов, которые интервьюер может задать в дополнение к своим.",
+  "template.questionsHint":
+    "До 20 вопросов, которые интервьюер может задать в дополнение к своим.",
   "template.questionNumber": "Вопрос {number}",
   "template.referenceAnswer": "Ожидаемый ответ, необязательно",
   "template.questionTopic": "Тема вопроса {number}",
@@ -468,7 +514,8 @@ export const ru: Record<keyof typeof en, string> = {
   "template.save": "Сохранить черновик",
   "template.fix": "Черновик не сохранён. Сначала исправьте:",
   "template.problem.title": "У шаблона нет названия.",
-  "template.problem.questionCount": "Число вопросов должно быть целым, от 1 до 30.",
+  "template.problem.questionCount":
+    "Число вопросов должно быть целым, от 1 до 30.",
   "template.problem.topicName": "У одной из тем нет названия.",
   "template.problem.weight": "Каждый вес должен быть целым числом от 1 до 100.",
   "template.problem.total": "Сумма весов должна быть равна 100.",
@@ -496,14 +543,17 @@ export const ru: Record<keyof typeof en, string> = {
     "Участники больше не увидят его, и вернуть его нельзя. Прошлые интервью и отчёты останутся.",
   "error.WORKSPACE_ACCESS_DENIED":
     "Ваша роль в этом пространстве этого не позволяет. Возможно, она изменилась.",
-  "error.WORKSPACE_NOT_FOUND": "Это пространство закрыто, или вы в нём больше не состоите.",
-  "error.PERSONAL_WORKSPACE_SETTING": "У личного пространства нет такой настройки.",
+  "error.WORKSPACE_NOT_FOUND":
+    "Это пространство закрыто, или вы в нём больше не состоите.",
+  "error.PERSONAL_WORKSPACE_SETTING":
+    "У личного пространства нет такой настройки.",
   "error.MEMBER_NOT_FOUND": "Этот человек больше не состоит в организации.",
   "error.INVITATION_ALREADY_EXISTS":
     "На этот адрес уже есть действующее приглашение. Отмените его, чтобы отправить новое.",
   "error.TRAINING_TEMPLATE_NOT_FOUND": "В этой организации нет такого шаблона.",
   "error.TRAINING_TEMPLATE_VERSION_NOT_FOUND": "Такой версии шаблона нет.",
-  "error.TRAINING_TEMPLATE_DRAFT_NOT_FOUND": "Всё уже опубликовано. Обновите страницу.",
+  "error.TRAINING_TEMPLATE_DRAFT_NOT_FOUND":
+    "Всё уже опубликовано. Обновите страницу.",
   "error.TRAINING_TEMPLATE_DRAFT_NOT_REVIEWED":
     "Проверьте черновик и сохраните его перед публикацией.",
   "error.unknown": "Что-то пошло не так. Повторите через минуту.",
@@ -512,15 +562,18 @@ export const ru: Record<keyof typeof en, string> = {
   "error.VALIDATION_ERROR": "Сервер не принял эти значения. Проверьте форму.",
   "error.INVALID_CREDENTIALS": "Неверное имя пользователя или пароль.",
   "error.USER_BLOCKED": "Ваш аккаунт заблокирован.",
-  "error.USER_ALREADY_EXISTS": "Это имя пользователя, email или телефон уже заняты.",
+  "error.USER_ALREADY_EXISTS":
+    "Это имя пользователя, email или телефон уже заняты.",
   "error.USER_DELETION_CONFLICT":
     "Аккаунт ещё владеет пространством с данными. Напишите в поддержку, чтобы его удалить.",
   "error.INVALID_LINK": "Ссылка неверна, устарела или уже использована.",
   "error.EMAIL_NOT_VERIFIED": "Сначала подтвердите email.",
-  "error.CONSENT_VERSION_OUTDATED": "Текст согласия изменился. Прочитайте его ещё раз.",
+  "error.CONSENT_VERSION_OUTDATED":
+    "Текст согласия изменился. Прочитайте его ещё раз.",
   "error.CV_CONSENT_REQUIRED":
     "Для резюме нужно ваше согласие на обработку. Можно продолжить и без резюме.",
-  "error.CV_LIMIT_REACHED": "У вас уже 5 резюме. Удалите одно, чтобы загрузить другое.",
+  "error.CV_LIMIT_REACHED":
+    "У вас уже 5 резюме. Удалите одно, чтобы загрузить другое.",
   "error.CV_NOT_FOUND": "Этого резюме больше нет.",
   "error.CV_NOT_READY": "Резюме ещё анализируется.",
   "error.FILE_EMPTY": "Файл пуст.",
@@ -528,34 +581,50 @@ export const ru: Record<keyof typeof en, string> = {
   "error.INVALID_PDF": "Этот файл не читается как PDF.",
   "error.UNSUPPORTED_MEDIA_TYPE": "Принимаются только файлы PDF.",
   "error.S3_UPLOAD_FAILED": "Хранилище файлов недоступно. Повторите позже.",
-  "error.SELF_TRAINING_DISABLED": "Самостоятельные тренировки в этом пространстве отключены.",
-  "error.INTERVIEW_SESSION_ACTIVE": "У вас уже есть открытое интервью. Сначала завершите его.",
-  "error.INTERVIEW_SESSION_NOT_FOUND": "В этом пространстве нет такого интервью.",
+  "error.SELF_TRAINING_DISABLED":
+    "Самостоятельные тренировки в этом пространстве отключены.",
+  "error.INTERVIEW_SESSION_ACTIVE":
+    "У вас уже есть открытое интервью. Сначала завершите его.",
+  "error.INTERVIEW_KEPT_BY_ORGANIZATION": "Это интервью хранит организация.",
+  "error.INTERVIEW_SESSION_NOT_FINISHED": "Сначала завершите интервью.",
+  "error.DATA_EXPORT_NOT_FOUND":
+    "Эта копия больше недоступна. Подготовьте новую.",
+  "error.DATA_EXPORT_NOT_READY": "Копия ещё не готова.",
+  "error.INTERVIEW_SESSION_NOT_FOUND":
+    "В этом пространстве нет такого интервью.",
   "error.INTERVIEW_CV_REQUIRED": "Для этого интервью нужно резюме.",
   "error.INTERVIEW_CV_NOT_ACCEPTED": "В этом интервью резюме не используется.",
   "error.INTERVIEW_TEXT_EMPTY": "Вставьте текст вакансии.",
   "error.INTERVIEW_TEXT_TOO_LONG": "Текст длиннее 20 000 символов.",
-  "error.INTERVIEW_DRAFT_NOT_FOUND": "Эти темы больше недоступны. Подготовьте их заново.",
-  "error.INTERVIEW_DRAFT_TOPIC_UNKNOWN": "Темы изменились. Подготовьте их заново.",
+  "error.INTERVIEW_DRAFT_NOT_FOUND":
+    "Эти темы больше недоступны. Подготовьте их заново.",
+  "error.INTERVIEW_DRAFT_TOPIC_UNKNOWN":
+    "Темы изменились. Подготовьте их заново.",
   "error.TRAINING_TEMPLATE_TEXT_UNSUITABLE":
     "Мы не нашли в этом тексте тем для интервью. Вставьте требования вакансии.",
   "error.TRAINING_TEMPLATE_DRAFT_UNAVAILABLE":
     "Сейчас не получается подготовить темы. Повторите позже.",
-  "error.TRAINING_TEMPLATE_ARCHIVED": "Этот шаблон в архиве. Обновите страницу.",
+  "error.TRAINING_TEMPLATE_ARCHIVED":
+    "Этот шаблон в архиве. Обновите страницу.",
   "error.DRAFT_LIMIT_REACHED": "Сегодня вы подготовили слишком много планов.",
   "error.USAGE_LIMIT_EXCEEDED": "В этом периоде не осталось интервью.",
   "error.PLAN_REQUIRED": "Для новых интервью нужен действующий тариф.",
   "error.PLAN_NOT_AVAILABLE": "Этот тариф недоступен для этого пространства.",
-  "error.OWNER_REQUIRED": "Владельца нельзя изменить или удалить. Сначала передайте владение.",
-  "error.IDEMPOTENCY_KEY_REUSED": "Запрос изменился во время отправки. Повторите попытку.",
+  "error.OWNER_REQUIRED":
+    "Владельца нельзя изменить или удалить. Сначала передайте владение.",
+  "error.IDEMPOTENCY_KEY_REUSED":
+    "Запрос изменился во время отправки. Повторите попытку.",
   "error.REPORT_NOT_FOUND": "Отчёта пока нет.",
   "error.REPORT_NOT_READY": "Отчёт ещё не готов.",
-  "error.TRANSCRIPT_NOT_READY": "Расшифровка появится после завершения интервью.",
+  "error.TRANSCRIPT_NOT_READY":
+    "Расшифровка появится после завершения интервью.",
   "error.TRANSCRIPT_NOT_FOUND": "Расшифровки нет. Возможно, она удалена.",
-  "error.TRANSCRIPT_UNAVAILABLE": "Расшифровка сейчас недоступна. Повторите позже.",
+  "error.TRANSCRIPT_UNAVAILABLE":
+    "Расшифровка сейчас недоступна. Повторите позже.",
   "error.INVITATION_NOT_FOUND": "Приглашения не существует, или оно отменено.",
   "error.INVITATION_EXPIRED": "Срок приглашения истёк. Попросите новое.",
-  "error.INVITATION_NOT_PENDING": "Это приглашение уже использовано или отменено.",
+  "error.INVITATION_NOT_PENDING":
+    "Это приглашение уже использовано или отменено.",
   "error.INVITATION_EMAIL_MISMATCH":
     "Приглашение отправлено на другой email. Войдите с тем аккаунтом.",
   "error.ALREADY_MEMBER": "Вы уже состоите в этом пространстве.",
@@ -581,9 +650,11 @@ export const ru: Record<keyof typeof en, string> = {
   "landing.feature1Body":
     "Каждая оценка ссылается на ваши слова в расшифровке. Если оценка кажется неверной, сообщите нам.",
   "landing.feature2Title": "Прогресс по темам",
-  "landing.feature2Body": "Повторите тему и посмотрите на графике, как меняется результат.",
+  "landing.feature2Body":
+    "Повторите тему и посмотрите на графике, как меняется результат.",
   "landing.feature3Title": "Резюме только по желанию",
-  "landing.feature3Body": "С резюме вопросы ближе к вашему опыту. Интервью работает и без него.",
+  "landing.feature3Body":
+    "С резюме вопросы ближе к вашему опыту. Интервью работает и без него.",
   "landing.plansTitle": "Тарифы",
   "landing.faqTitle": "Вопросы и ответы",
   "landing.faq1Question": "Нужно ли резюме?",
@@ -592,10 +663,12 @@ export const ru: Record<keyof typeof en, string> = {
   "landing.faq2Question": "Какие языки поддерживаются?",
   "landing.faq2Answer": "Интервью и отчёты на английском или русском.",
   "landing.faq3Question": "Что если пропадёт связь?",
-  "landing.faq3Answer": "Откройте интервью снова. Диалог продолжится с последнего ответа.",
+  "landing.faq3Answer":
+    "Откройте интервью снова. Диалог продолжится с последнего ответа.",
   "landing.footer": "Тренировка технических интервью",
   "pricing.title": "Тарифы",
-  "pricing.description": "Начните с пробного периода. Pro и Team включает наша команда по заявке.",
+  "pricing.description":
+    "Начните с пробного периода. Pro и Team включает наша команда по заявке.",
   "pricing.trialBody": "Чтобы попробовать сервис самостоятельно.",
   "pricing.trial1": "3 интервью, один раз",
   "pricing.trial2": "Все функции личных тренировок",

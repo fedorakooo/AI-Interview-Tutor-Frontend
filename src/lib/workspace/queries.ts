@@ -10,7 +10,11 @@ import {
 import { AppError } from "@/lib/api/client";
 import type { CoreSchemas } from "@/lib/api/core";
 import { interviewsApi, type InterviewLanguage } from "@/lib/api/interviews";
-import { accountApi, workspacesApi, type RequestedPlan } from "@/lib/api/workspaces";
+import {
+  accountApi,
+  workspacesApi,
+  type RequestedPlan,
+} from "@/lib/api/workspaces";
 import { isInterviewOpen, isReportPending } from "@/lib/interview/status";
 import { queryKeys } from "@/lib/query-keys";
 import { useRefreshLostAccess } from "./organization";
@@ -22,7 +26,10 @@ const REPORT_POLL_MS = 4_000;
 const keys = queryKeys.workspace;
 
 export function useWorkspaces() {
-  return useQuery({ queryKey: queryKeys.workspaces, queryFn: workspacesApi.list });
+  return useQuery({
+    queryKey: queryKeys.workspaces,
+    queryFn: workspacesApi.list,
+  });
 }
 
 export function useEntitlements() {
@@ -66,7 +73,8 @@ export function useUploadCv() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (file: File) => workspacesApi.uploadCv(workspace.id, file),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: keys.cvs(workspace.id) }),
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: keys.cvs(workspace.id) }),
   });
 }
 
@@ -75,7 +83,8 @@ export function useDeleteCv() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (cvId: string) => workspacesApi.deleteCv(workspace.id, cvId),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: keys.cvs(workspace.id) }),
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: keys.cvs(workspace.id) }),
   });
 }
 
@@ -83,7 +92,8 @@ export function useCvConsent() {
   return useQuery({
     queryKey: queryKeys.user.consents,
     queryFn: accountApi.consents,
-    select: (consents) => consents.find(({ kind }) => kind === "cv_ai_provider"),
+    select: (consents) =>
+      consents.find(({ kind }) => kind === "cv_ai_provider"),
   });
 }
 
@@ -92,7 +102,8 @@ export function useAcceptConsent() {
   return useMutation({
     mutationFn: accountApi.acceptConsent,
     // An outdated version is answered with an error, and the refresh brings the current one.
-    onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.user.consents }),
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: queryKeys.user.consents }),
   });
 }
 
@@ -107,7 +118,10 @@ export function useInterviews() {
   });
 }
 
-export function useInterview(sessionId: string, options: { isWaiting?: boolean } = {}) {
+export function useInterview(
+  sessionId: string,
+  options: { isWaiting?: boolean } = {},
+) {
   const { workspace } = useWorkspace();
   return useQuery({
     queryKey: keys.interview(workspace.id, sessionId),
@@ -115,13 +129,34 @@ export function useInterview(sessionId: string, options: { isWaiting?: boolean }
     staleTime: 0,
     refetchInterval: ({ state }) => {
       if (!options.isWaiting || !state.data) return false;
-      const isUnfinished = isInterviewOpen(state.data) || isReportPending(state.data);
+      const isUnfinished =
+        isInterviewOpen(state.data) || isReportPending(state.data);
       return isUnfinished ? REPORT_POLL_MS : false;
     },
   });
 }
 
-export function useReport(sessionId: string, state: CoreSchemas["AssessmentStatus"] | undefined) {
+/** The keys of the interview itself stay, because its screen is still open and would ask for it again. */
+export function useDeleteInterview(sessionId: string) {
+  const { workspace } = useWorkspace();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => interviewsApi.remove(workspace.id, sessionId),
+    onSuccess: () => {
+      for (const queryKey of [
+        keys.interviewList(workspace.id),
+        keys.progress(workspace.id),
+      ]) {
+        void queryClient.invalidateQueries({ queryKey });
+      }
+    },
+  });
+}
+
+export function useReport(
+  sessionId: string,
+  state: CoreSchemas["AssessmentStatus"] | undefined,
+) {
   const { workspace } = useWorkspace();
   return useQuery({
     // The texts come after the scores, so every status has a report of its own.
@@ -147,7 +182,9 @@ export function useSources(sessionId: string) {
     queryFn: () => interviewsApi.sources(workspace.id, sessionId),
     // The links of a close topic can appear a little later than the report.
     refetchInterval: ({ state }) => {
-      const isIncomplete = state.data?.topics.some(({ sources }) => sources.length === 0);
+      const isIncomplete = state.data?.topics.some(
+        ({ sources }) => sources.length === 0,
+      );
       return isIncomplete && state.dataUpdateCount < 6 ? 5_000 : false;
     },
   });
@@ -181,7 +218,11 @@ export function useFeedback(sessionId: string) {
       try {
         return await interviewsApi.feedback(workspace.id, sessionId);
       } catch (error) {
-        if (error instanceof AppError && error.errorCode === "REPORT_FEEDBACK_NOT_FOUND") return null;
+        if (
+          error instanceof AppError &&
+          error.errorCode === "REPORT_FEEDBACK_NOT_FOUND"
+        )
+          return null;
         throw error;
       }
     },
@@ -195,7 +236,9 @@ export function useSendFeedback(sessionId: string) {
     mutationFn: (body: CoreSchemas["FeedbackRequest"]) =>
       interviewsApi.sendFeedback(workspace.id, sessionId, body),
     onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: keys.feedback(workspace.id, sessionId) }),
+      queryClient.invalidateQueries({
+        queryKey: keys.feedback(workspace.id, sessionId),
+      }),
   });
 }
 
@@ -209,10 +252,15 @@ export function useTrainingProgress() {
 }
 
 /** After an interview starts or ends, its state, the history, the usage and the progress are out of date. */
-export function invalidateInterviews(queryClient: QueryClient, workspaceId: string): Promise<void[]> {
+export function invalidateInterviews(
+  queryClient: QueryClient,
+  workspaceId: string,
+): Promise<void[]> {
   return Promise.all(
-    [keys.interviews(workspaceId), keys.entitlements(workspaceId), keys.progress(workspaceId)].map(
-      (queryKey) => queryClient.invalidateQueries({ queryKey }),
-    ),
+    [
+      keys.interviews(workspaceId),
+      keys.entitlements(workspaceId),
+      keys.progress(workspaceId),
+    ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
   );
 }

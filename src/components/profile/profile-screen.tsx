@@ -2,9 +2,16 @@
 
 import { PageHeader } from "@/components/common/states";
 import { AccountForm } from "@/components/profile/account-form";
+import { DataExport } from "@/components/profile/data-export";
 import { DeleteAccount } from "@/components/profile/delete-account";
 import { SourceFormatSelect } from "@/components/report/source-format-select";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { useAuth } from "@/lib/hooks/use-auth";
 import { useI18n } from "@/lib/i18n/provider";
 
@@ -15,7 +22,10 @@ export function ProfileScreen() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <PageHeader title={t("profile.title")} description={t("profile.description")} />
+      <PageHeader
+        title={t("profile.title")}
+        description={t("profile.description")}
+      />
       <Card>
         <CardHeader>
           <CardTitle>
@@ -37,6 +47,7 @@ export function ProfileScreen() {
           <SourceFormatSelect />
         </CardContent>
       </Card>
+      <DataExport />
       <DeleteAccount onDeleted={logout} />
     </div>
   );
