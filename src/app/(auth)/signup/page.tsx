@@ -1,22 +1,14 @@
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Suspense } from "react";
+import { AuthCard } from "@/components/auth/auth-card";
 import { SignupForm } from "@/components/auth/signup-form";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function SignupPage() {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Create account</CardTitle>
-        <CardDescription>Register to start practicing interviews</CardDescription>
-      </CardHeader>
-      <CardContent>
+    <AuthCard title="auth.create" description="auth.createHint">
+      <Suspense fallback={<Skeleton className="h-80 w-full" />}>
         <SignupForm />
-      </CardContent>
-    </Card>
+      </Suspense>
+    </AuthCard>
   );
 }

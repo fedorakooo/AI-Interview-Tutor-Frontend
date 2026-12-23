@@ -36,7 +36,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
       <main className="flex-1">{children}</main>
       <footer className="border-t border-slate-300/60 bg-[#f7f3ec] text-slate-700">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm">{t("landing.footerTagline")}</p>
+          <p className="text-sm">{t("landing.footer")}</p>
           <div className="flex gap-4 text-sm">
             <Link href="/pricing" className="hover:text-teal-800">
               {t("nav.pricing")}

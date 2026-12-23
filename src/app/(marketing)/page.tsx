@@ -1,45 +1,29 @@
 "use client";
 
 import Link from "next/link";
-import { CheckCircle2, Sparkles, Target, Workflow } from "lucide-react";
+import { ChartLine, FileText, Target } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { CheckoutButton } from "@/components/billing/checkout-button";
-import { WaitlistForm } from "@/components/marketing/waitlist-form";
+import { PlanCards } from "@/components/marketing/plan-cards";
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useI18n } from "@/lib/i18n/provider";
 import { cn } from "@/lib/utils";
 
+const STEPS = [
+  ["landing.step1Title", "landing.step1Body"],
+  ["landing.step2Title", "landing.step2Body"],
+  ["landing.step3Title", "landing.step3Body"],
+] as const;
+
 const FEATURES = [
-  {
-    icon: Target,
-    title: "CV-aware interviews",
-    body: "Sessions adapt to your experience, stack, and gaps instead of generic scripts.",
-  },
-  {
-    icon: Workflow,
-    title: "Practice that closes gaps",
-    body: "Weaknesses become streak-friendly plans with MCQs, scenarios, and open questions.",
-  },
-  {
-    icon: Sparkles,
-    title: "Reports you can act on",
-    body: "Skill scores, strengths, and recommendations after every completed interview.",
-  },
+  { icon: Target, title: "landing.feature1Title", body: "landing.feature1Body" },
+  { icon: ChartLine, title: "landing.feature2Title", body: "landing.feature2Body" },
+  { icon: FileText, title: "landing.feature3Title", body: "landing.feature3Body" },
 ] as const;
 
 const FAQ = [
-  {
-    q: "Do I need a CV to start?",
-    a: "Yes for live interviews and JD matching. Upload once during onboarding and we reuse the analysis.",
-  },
-  {
-    q: "What interview modes are supported?",
-    a: "Behavioral, technical, system design, and mixed. Coding interview UI is available as a preview.",
-  },
-  {
-    q: "Can teams collaborate?",
-    a: "Team plan unlocks shared seats and admin tooling. Checkout is handled via Stripe when billing is enabled.",
-  },
+  ["landing.faq1Question", "landing.faq1Answer"],
+  ["landing.faq2Question", "landing.faq2Answer"],
+  ["landing.faq3Question", "landing.faq3Answer"],
 ] as const;
 
 export default function LandingPage() {
@@ -54,9 +38,9 @@ export default function LandingPage() {
           AI Interview Tutor
         </p>
         <h1 className="max-w-3xl text-4xl font-semibold tracking-tight sm:text-6xl">
-          {t("landing.heroTitle")}
+          {t("landing.title")}
         </h1>
-        <p className="max-w-2xl text-lg text-teal-100/80">{t("landing.heroSubtitle")}</p>
+        <p className="max-w-2xl text-lg text-teal-100/80">{t("landing.subtitle")}</p>
         <div className="flex flex-wrap gap-3">
           <Link
             href="/signup"
@@ -80,11 +64,7 @@ export default function LandingPage() {
         <div className="mx-auto max-w-6xl space-y-10 px-4">
           <h2 className="text-3xl font-semibold tracking-tight">{t("landing.howTitle")}</h2>
           <div className="grid gap-4 md:grid-cols-3">
-            {[
-              [t("landing.step1Title"), t("landing.step1Body")],
-              [t("landing.step2Title"), t("landing.step2Body")],
-              [t("landing.step3Title"), t("landing.step3Body")],
-            ].map(([title, body], index) => (
+            {STEPS.map(([title, body], index) => (
               <Card
                 key={title}
                 className="marketing-card border-teal-900/10 bg-white/80 shadow-sm"
@@ -95,9 +75,9 @@ export default function LandingPage() {
                     <span className="mr-2 inline-flex size-7 items-center justify-center rounded-full bg-teal-900 text-sm text-amber-200">
                       {index + 1}
                     </span>
-                    {title}
+                    {t(title)}
                   </CardTitle>
-                  <CardDescription className="text-slate-600">{body}</CardDescription>
+                  <CardDescription className="text-slate-600">{t(body)}</CardDescription>
                 </CardHeader>
               </Card>
             ))}
@@ -116,9 +96,9 @@ export default function LandingPage() {
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2 text-lg">
                       <Icon className="size-5 text-teal-800" />
-                      {feature.title}
+                      {t(feature.title)}
                     </CardTitle>
-                    <CardDescription className="text-slate-600">{feature.body}</CardDescription>
+                    <CardDescription className="text-slate-600">{t(feature.body)}</CardDescription>
                   </CardHeader>
                 </Card>
               );
@@ -129,72 +109,8 @@ export default function LandingPage() {
 
       <section className="bg-[#f7f3ec] py-20 text-slate-900">
         <div className="mx-auto max-w-6xl space-y-10 px-4">
-          <h2 className="text-3xl font-semibold tracking-tight">{t("landing.pricingTitle")}</h2>
-          <div className="grid gap-4 lg:grid-cols-3">
-            <Card className="border-teal-900/10">
-              <CardHeader>
-                <CardTitle>Free</CardTitle>
-                <CardDescription>Core interview loop for individuals getting started.</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <p className="text-3xl font-semibold">$0</p>
-                <ul className="space-y-2 text-sm text-slate-600">
-                  <li className="flex gap-2"><CheckCircle2 className="mt-0.5 size-4 text-teal-700" /> CV upload + analysis</li>
-                  <li className="flex gap-2"><CheckCircle2 className="mt-0.5 size-4 text-teal-700" /> Limited live interviews</li>
-                  <li className="flex gap-2"><CheckCircle2 className="mt-0.5 size-4 text-teal-700" /> Basic practice plans</li>
-                </ul>
-                <Link href="/signup" className={cn(buttonVariants({ variant: "outline" }), "w-full")}>
-                  Create account
-                </Link>
-              </CardContent>
-            </Card>
-
-            <Card className="border-amber-400/60 shadow-md shadow-amber-200/40">
-              <CardHeader>
-                <CardTitle>Pro</CardTitle>
-                <CardDescription>Unlimited focused prep with JD matching and deeper reports.</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <p className="text-3xl font-semibold">
-                  $29<span className="text-base font-normal text-muted-foreground">/mo</span>
-                </p>
-                <ul className="space-y-2 text-sm text-slate-600">
-                  <li className="flex gap-2"><CheckCircle2 className="mt-0.5 size-4 text-teal-700" /> Unlimited interviews</li>
-                  <li className="flex gap-2"><CheckCircle2 className="mt-0.5 size-4 text-teal-700" /> JD matcher</li>
-                  <li className="flex gap-2"><CheckCircle2 className="mt-0.5 size-4 text-teal-700" /> Priority practice generation</li>
-                </ul>
-                <CheckoutButton plan="pro" label="Upgrade to Pro" className="w-full bg-amber-400 text-slate-950 hover:bg-amber-300" />
-              </CardContent>
-            </Card>
-
-            <Card className="border-teal-900/10">
-              <CardHeader>
-                <CardTitle>Team</CardTitle>
-                <CardDescription>Shared seats, admin ops, and coaching workflows.</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <p className="text-3xl font-semibold">
-                  $79<span className="text-base font-normal text-muted-foreground">/seat</span>
-                </p>
-                <ul className="space-y-2 text-sm text-slate-600">
-                  <li className="flex gap-2"><CheckCircle2 className="mt-0.5 size-4 text-teal-700" /> Everything in Pro</li>
-                  <li className="flex gap-2"><CheckCircle2 className="mt-0.5 size-4 text-teal-700" /> Admin users + ops views</li>
-                  <li className="flex gap-2"><CheckCircle2 className="mt-0.5 size-4 text-teal-700" /> Shared reporting</li>
-                </ul>
-                <CheckoutButton plan="team" label="Start Team plan" className="w-full" variant="outline" />
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-[#102027] py-20 text-teal-50">
-        <div className="mx-auto max-w-3xl space-y-6 px-4 text-center">
-          <h2 className="text-3xl font-semibold tracking-tight">Join the waitlist</h2>
-          <p className="text-teal-100/80">
-            Early access, referral codes, and team onboarding — leave your email and we&apos;ll reach out.
-          </p>
-          <WaitlistForm />
+          <h2 className="text-3xl font-semibold tracking-tight">{t("landing.plansTitle")}</h2>
+          <PlanCards />
         </div>
       </section>
 
@@ -202,11 +118,11 @@ export default function LandingPage() {
         <div className="mx-auto max-w-6xl space-y-8 px-4">
           <h2 className="text-3xl font-semibold tracking-tight">{t("landing.faqTitle")}</h2>
           <div className="grid gap-4 md:grid-cols-3">
-            {FAQ.map((item) => (
-              <Card key={item.q} className="border-teal-900/10 bg-white">
+            {FAQ.map(([question, answer]) => (
+              <Card key={question} className="border-teal-900/10 bg-white">
                 <CardHeader>
-                  <CardTitle className="text-base">{item.q}</CardTitle>
-                  <CardDescription className="text-slate-600">{item.a}</CardDescription>
+                  <CardTitle className="text-base">{t(question)}</CardTitle>
+                  <CardDescription className="text-slate-600">{t(answer)}</CardDescription>
                 </CardHeader>
               </Card>
             ))}

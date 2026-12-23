@@ -1,58 +1,63 @@
 import { z } from "zod";
+import type { TranslationKey } from "@/lib/i18n/dictionaries";
+
+/** A message of a schema is a key of the dictionary. `FormField` translates it. */
+const message = (key: TranslationKey) => key;
 
 const nameSchema = z
   .string()
   .trim()
-  .min(3, "Name must be between 3 and 30 characters")
-  .max(30)
-  .regex(/^[a-zA-Zа-яА-ЯёЁ\-'\s]+$/, "Name contains invalid characters");
+  .regex(/^[a-zA-Zа-яА-ЯёЁ\-'\s]{3,30}$/, message("validation.name"));
 
-export const signupSchema = z.object({
+const usernameSchema = z
+  .string()
+  .trim()
+  .regex(/^[a-zA-Z0-9_.]{4,30}$/, message("validation.username"))
+  .refine((v) => !/^[._]|[._]$|[._]{2,}/.test(v), message("validation.username"));
+
+const phoneSchema = z
+  .string()
+  .transform((v) => v.replace(/[^\d+]/g, ""))
+  .refine((v) => /^\+?\d{10,15}$/.test(v), message("validation.phone"));
+
+const passwordSchema = z
+  .string()
+  .min(8, message("validation.password"))
+  .max(128, message("validation.password"))
+  .regex(/\d/, message("validation.password"));
+
+const emailSchema = z.email(message("validation.email"));
+
+export const profileSchema = z.object({
   first_name: nameSchema,
   second_name: nameSchema,
-  username: z
-    .string()
-    .trim()
-    .min(4)
-    .max(30)
-    .regex(/^[a-zA-Z0-9_.]+$/, "Invalid username characters")
-    .refine((v) => !/^[._]|[._]$/.test(v), "Cannot start/end with . or _")
-    .refine((v) => !/[._]{2,}/.test(v), "No consecutive . or _"),
-  phone_number: z
-    .string()
-    .transform((v) => v.replace(/[^\d+]/g, ""))
-    .refine((v) => /^\+?\d{10,15}$/.test(v), "Invalid phone number"),
-  password: z
-    .string()
-    .min(8)
-    .max(128)
-    .regex(/\d/, "Password must contain at least one digit"),
-  email: z.email(),
+  phone_number: phoneSchema,
+  email: emailSchema,
+});
+
+export const signupSchema = profileSchema.extend({
+  username: usernameSchema,
+  password: passwordSchema,
 });
 
 export const loginSchema = z.object({
-  username: z.string().min(1, "Username is required"),
-  password: z.string().min(1, "Password is required"),
+  username: z.string().min(1, message("validation.required")),
+  password: z.string().min(1, message("validation.required")),
 });
 
-export const resetPasswordRequestSchema = z.object({
-  email: z.email("Enter a valid email address"),
-});
+export const resetPasswordRequestSchema = z.object({ email: emailSchema });
 
 export const resetPasswordConfirmSchema = z
   .object({
-    new_password: z
-      .string()
-      .min(8, "Password must be at least 8 characters")
-      .max(128)
-      .regex(/\d/, "Password must contain at least one digit"),
+    new_password: passwordSchema,
     confirm_password: z.string(),
   })
   .refine((data) => data.new_password === data.confirm_password, {
-    message: "Passwords do not match",
+    message: message("validation.passwordMismatch"),
     path: ["confirm_password"],
   });
 
+export type ProfileFormValues = z.infer<typeof profileSchema>;
 export type SignupFormValues = z.infer<typeof signupSchema>;
 export type LoginFormValues = z.infer<typeof loginSchema>;
 export type ResetPasswordRequestValues = z.infer<typeof resetPasswordRequestSchema>;

@@ -1,21 +1,27 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { InvitationNotice } from "@/components/auth/invitation-notice";
+import { FormField } from "@/components/common/form-field";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { safeRedirect } from "@/lib/auth/redirect";
 import { useAuth } from "@/lib/hooks/use-auth";
+import { useRedirectSignedIn } from "@/lib/hooks/use-redirect-signed-in";
+import { useI18n } from "@/lib/i18n/provider";
+import { errorMessage } from "@/lib/utils/error-message";
 import { loginSchema, type LoginFormValues } from "@/lib/validations/auth";
-import { handleApiError } from "@/lib/utils/handle-api-error";
 
 export function LoginForm() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const { login, logout, isAuthenticated, isLoading } = useAuth();
+  const target = safeRedirect(useSearchParams().get("redirect"));
+  const { login } = useAuth();
+  const { t } = useI18n();
+  const [failure, setFailure] = useState<unknown>(null);
+  useRedirectSignedIn(target);
 
   const {
     register,
@@ -26,53 +32,42 @@ export function LoginForm() {
     defaultValues: { username: "", password: "" },
   });
 
-  useEffect(() => {
-    if (!isLoading && isAuthenticated) {
-      const redirect = searchParams.get("redirect") ?? "/dashboard";
-      router.replace(redirect);
-    }
-  }, [isAuthenticated, isLoading, router, searchParams]);
-
   const onSubmit = async (values: LoginFormValues) => {
+    setFailure(null);
     try {
       await login(values);
-      const redirect = searchParams.get("redirect") ?? "/dashboard";
-      router.push(redirect);
+      router.push(target);
     } catch (error) {
-      handleApiError(error, {
-        onBlocked: logout,
-        onUnauthorized: () => {
-          // Login failed — error toast is enough
-        },
-      });
+      setFailure(error);
     }
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-      <div className="space-y-2">
-        <Label htmlFor="username">Username</Label>
-        <Input id="username" autoComplete="username" {...register("username")} />
-        {errors.username && (
-          <p className="text-sm text-destructive">{errors.username.message}</p>
-        )}
-      </div>
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+      <InvitationNotice target={target} />
+      <FormField
+        id="username"
+        label="auth.username"
+        autoComplete="username"
+        error={errors.username}
+        {...register("username")}
+      />
+      <FormField
+        id="password"
+        label="auth.password"
+        type="password"
+        autoComplete="current-password"
+        error={errors.password}
+        {...register("password")}
+      />
 
-      <div className="space-y-2">
-        <Label htmlFor="password">Password</Label>
-        <Input
-          id="password"
-          type="password"
-          autoComplete="current-password"
-          {...register("password")}
-        />
-        {errors.password && (
-          <p className="text-sm text-destructive">{errors.password.message}</p>
-        )}
-      </div>
-
-      <Button type="submit" className="w-full" disabled={isSubmitting || isLoading}>
-        {isSubmitting ? "Signing in..." : "Sign in"}
+      {failure !== null && (
+        <p role="alert" className="text-sm text-destructive">
+          {errorMessage(failure, t)}
+        </p>
+      )}
+      <Button type="submit" className="w-full" disabled={isSubmitting}>
+        {t(isSubmitting ? "auth.signingIn" : "auth.signIn")}
       </Button>
 
       <p className="text-center text-sm">
@@ -80,14 +75,16 @@ export function LoginForm() {
           href="/reset-password"
           className="text-muted-foreground underline-offset-4 hover:underline"
         >
-          Forgot password?
+          {t("auth.forgot")}
         </Link>
       </p>
-
       <p className="text-center text-sm text-muted-foreground">
-        Don&apos;t have an account?{" "}
-        <Link href="/signup" className="text-primary underline-offset-4 hover:underline">
-          Sign up
+        {t("auth.noAccount")}{" "}
+        <Link
+          href={`/signup?${new URLSearchParams({ redirect: target })}`}
+          className="text-primary underline-offset-4 hover:underline"
+        >
+          {t("auth.signUp")}
         </Link>
       </p>
     </form>
