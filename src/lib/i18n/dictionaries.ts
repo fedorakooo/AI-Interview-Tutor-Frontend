@@ -26,7 +26,13 @@ export function translate(
   key: TranslationKey,
   params: TranslationParams = {},
 ): string {
-  return dictionaries[locale][key].replace(/\{(\w+)\}/g, (match, name: string) =>
-    name in params ? String(params[name]) : match,
+  return dictionaries[locale][key].replace(
+    /\{(\w+)\}(\.?)/g,
+    (match, name: string, stop: string) => {
+      if (!(name in params)) return match;
+      const value = String(params[name]);
+      // A Russian date already ends with a full stop: "1 янв. 2027 г."
+      return value.endsWith(".") ? value : value + stop;
+    },
   );
 }

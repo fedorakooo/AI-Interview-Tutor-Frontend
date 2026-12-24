@@ -121,7 +121,9 @@ function ReadyQuiz({ quiz }: { quiz: Quiz }) {
         />
       )}
       {question && next !== null && questionState(question) !== "open" && (
-        <Button onClick={() => setIndex(next)}>{t("quiz.next")}</Button>
+        <div>
+          <Button onClick={() => setIndex(next)}>{t("quiz.next")}</Button>
+        </div>
       )}
     </>
   );

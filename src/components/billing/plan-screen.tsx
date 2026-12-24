@@ -3,7 +3,7 @@
 import { LimitReached } from "@/components/billing/limit-reached";
 import { PacksCard } from "@/components/billing/packs-card";
 import { PaymentCard } from "@/components/billing/payment-card";
-import { PaymentReturn } from "@/components/billing/payment-return";
+import { PaymentReturn, usePaymentReturn } from "@/components/billing/payment-return";
 import { PlanOffers } from "@/components/billing/plan-offers";
 import { RequestPlan } from "@/components/billing/request-plan";
 import { RequestTeam } from "@/components/billing/request-team";
@@ -24,11 +24,14 @@ export function PlanScreen({ paymentResult = null }: { paymentResult?: PaymentRe
   const { permissions } = useWorkspace();
   const { data, isPending, error, refetch } = useEntitlements();
   const offers = useOffers();
+  const payment = usePaymentReturn(permissions.canViewBilling ? paymentResult : null);
 
   if (!permissions.canViewBilling) return <EmptyState title={t("plan.managersOnly")} />;
 
   // A plan that the platform team gave is changed by that team, so there is nothing to ask for.
   const isOnTrial = data?.plan === "trial" && getInterviewLimit(data).kind !== "trial_used";
+  // Nobody pays twice while the first payment is being checked.
+  const isPaying = payment.status === "waiting";
   const plans = data && canBuyPlan(data) ? (offers.data?.plans ?? []) : [];
   const canRequestPro =
     permissions.canRequestPro && isOnTrial && !offers.isPending && plans.length === 0;
@@ -36,7 +39,7 @@ export function PlanScreen({ paymentResult = null }: { paymentResult?: PaymentRe
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <PageHeader title={t("nav.plan")} description={t("plan.description")} />
-      {paymentResult && <PaymentReturn result={paymentResult} />}
+      {paymentResult && <PaymentReturn status={payment.status} onCheckAgain={payment.waitAgain} />}
       {isPending ? (
         <LoadingState />
       ) : data ? (
@@ -52,8 +55,8 @@ export function PlanScreen({ paymentResult = null }: { paymentResult?: PaymentRe
               </Button>
             </div>
           )}
-          <PlanOffers offers={plans} entitlements={data} />
-          <PacksCard offers={offers.data?.packs ?? []} entitlements={data} />
+          <PlanOffers offers={plans} entitlements={data} isPaying={isPaying} />
+          <PacksCard offers={offers.data?.packs ?? []} entitlements={data} isPaying={isPaying} />
           {/* The seats of a plan that is paid online are changed above. */}
           {permissions.canRequestTeam && !isPaidOnline(data) && <RequestTeam entitlements={data} />}
           {canRequestPro && (

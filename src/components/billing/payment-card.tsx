@@ -146,7 +146,7 @@ function ConfirmationNotice({
 }) {
   const { t } = useI18n();
   return (
-    <div role="status" className="space-y-2 text-sm">
+    <div role="status" className="space-y-2 text-sm empty:-mt-4">
       {status === "waiting" && <p>{t("pay.waiting")}</p>}
       {status === "confirmed" && <p>{t("pay.confirmed")}</p>}
       {status === "late" && (

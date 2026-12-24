@@ -9,21 +9,30 @@ import {
   isPurchaseVisible,
   type PaymentResult,
 } from "@/lib/billing/checkout-return";
-import { useConfirmation } from "@/lib/billing/queries";
+import { useConfirmation, type Confirmation } from "@/lib/billing/queries";
 import type { TranslationKey } from "@/lib/i18n/dictionaries";
 import { useI18n } from "@/lib/i18n/provider";
 import { useWorkspace } from "@/lib/workspace/provider";
 
 /** After the payment page. The address proves nothing, so this only waits until the entitlements change. */
-export function PaymentReturn({ result }: { result: PaymentResult }) {
-  const { t } = useI18n();
+export function usePaymentReturn(result: PaymentResult | null) {
   const { workspace } = useWorkspace();
   const [purchase] = useState(() => {
     const saved = checkoutReturn.read();
     return saved?.workspaceId === workspace.id ? saved : null;
   });
   const isVisible = (entitlements: Entitlements) => isPurchaseVisible(purchase, entitlements);
-  const { status, waitAgain } = useConfirmation(result === "success" ? isVisible : null);
+  return useConfirmation(result === "success" ? isVisible : null);
+}
+
+export function PaymentReturn({
+  status,
+  onCheckAgain,
+}: {
+  status: Confirmation;
+  onCheckAgain: () => void;
+}) {
+  const { t } = useI18n();
 
   const texts: Record<typeof status, [TranslationKey, TranslationKey]> = {
     idle: ["pay.returnCancelledTitle", "pay.returnCancelledBody"],
@@ -39,7 +48,7 @@ export function PaymentReturn({ result }: { result: PaymentResult }) {
       <AlertDescription className="space-y-3">
         <p>{t(body)}</p>
         {status === "late" && (
-          <Button variant="outline" size="sm" onClick={waitAgain}>
+          <Button variant="outline" size="sm" onClick={onCheckAgain}>
             {t("pay.checkAgain")}
           </Button>
         )}

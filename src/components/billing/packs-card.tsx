@@ -14,9 +14,11 @@ import { useI18n } from "@/lib/i18n/provider";
 export function PacksCard({
   offers,
   entitlements,
+  isPaying,
 }: {
   offers: PackOffer[];
   entitlements: Entitlements;
+  isPaying: boolean;
 }) {
   const { t } = useI18n();
   const { packs, status } = entitlements;
@@ -47,7 +49,7 @@ export function PacksCard({
           (isPlanActive ? (
             <ul className="grid gap-3 sm:grid-cols-2">
               {offers.map((offer) => (
-                <PackToBuy key={offer.code} offer={offer} />
+                <PackToBuy key={offer.code} offer={offer} isPaying={isPaying} />
               ))}
             </ul>
           ) : (
@@ -72,15 +74,13 @@ function PackBalance({ pack }: { pack: Pack }) {
         })}
       </p>
       {pack.reserved > 0 && (
-        <p className="text-muted-foreground">
-          {t("pay.packReserved", { count: pack.reserved })}
-        </p>
+        <p className="text-muted-foreground">{t("pay.packReserved", { count: pack.reserved })}</p>
       )}
     </li>
   );
 }
 
-function PackToBuy({ offer }: { offer: PackOffer }) {
+function PackToBuy({ offer, isPaying }: { offer: PackOffer; isPaying: boolean }) {
   const { t, locale } = useI18n();
   const checkout = usePackCheckout();
   const buy = () => checkout.mutate(offer.code);
@@ -94,7 +94,7 @@ function PackToBuy({ offer }: { offer: PackOffer }) {
         </p>
       </div>
       <PaymentError error={checkout.error} onRetry={buy} />
-      <Button variant="outline" disabled={checkout.isOpening} onClick={buy}>
+      <Button variant="outline" disabled={isPaying || checkout.isOpening} onClick={buy}>
         {checkout.isOpening ? t("pay.opening") : t("pay.packBuy", { count: offer.interviews })}
       </Button>
     </li>

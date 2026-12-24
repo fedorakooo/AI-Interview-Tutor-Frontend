@@ -41,7 +41,7 @@ export function UsageCard({ entitlements }: { entitlements: Entitlements }) {
           <dd>{usage.interviews_used}</dd>
           <dt className="text-muted-foreground">{t("plan.reserved")}</dt>
           <dd>{usage.interviews_reserved}</dd>
-          {entitlements.packs.length > 0 && (
+          {status === "active" && entitlements.packs.length > 0 && (
             <>
               <dt className="text-muted-foreground">{t("plan.fromPacks")}</dt>
               <dd>{getPackInterviews(entitlements)}</dd>

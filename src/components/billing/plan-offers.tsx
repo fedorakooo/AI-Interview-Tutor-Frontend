@@ -17,9 +17,11 @@ import { useI18n } from "@/lib/i18n/provider";
 export function PlanOffers({
   offers,
   entitlements,
+  isPaying,
 }: {
   offers: PlanOffer[];
   entitlements: Entitlements;
+  isPaying: boolean;
 }) {
   const { t } = useI18n();
   if (offers.length === 0) return null;
@@ -33,14 +35,19 @@ export function PlanOffers({
       </CardHeader>
       <CardContent className="space-y-6">
         {offers.map((offer) => (
-          <Offer key={offer.plan} offer={offer} taken={entitlements.seats.taken} />
+          <Offer
+            key={offer.plan}
+            offer={offer}
+            taken={entitlements.seats.taken}
+            isPaying={isPaying}
+          />
         ))}
       </CardContent>
     </Card>
   );
 }
 
-function Offer({ offer, taken }: { offer: PlanOffer; taken: number }) {
+function Offer({ offer, taken, isPaying }: { offer: PlanOffer; taken: number; isPaying: boolean }) {
   const { t, locale } = useI18n();
   const id = useId();
   const checkout = usePlanCheckout();
@@ -75,7 +82,10 @@ function Offer({ offer, taken }: { offer: PlanOffer; taken: number }) {
         </>
       )}
       <PaymentError error={checkout.error} onRetry={pay} />
-      <Button disabled={checkout.isOpening || (isPerSeat && seats === null)} onClick={pay}>
+      <Button
+        disabled={isPaying || checkout.isOpening || (isPerSeat && seats === null)}
+        onClick={pay}
+      >
         {checkout.isOpening ? t("pay.opening") : t("pay.buy", { plan: name })}
       </Button>
     </section>
