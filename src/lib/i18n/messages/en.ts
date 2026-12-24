@@ -903,6 +903,7 @@ export const en = {
   "error.QUIZ_KEPT_BY_ORGANIZATION":
     "The organization keeps its quizzes, so it cannot be deleted here.",
   "error.QUIZ_LIMIT_EXCEEDED": "No quizzes are left in this period.",
+  "error.QUIZ_GENERATING": "This quiz is still being written. You can delete it when it is ready.",
   "error.PLAN_TERMS_INVALID": "The number of seats does not fit this plan.",
   "error.SEATS_TAKEN":
     "The organization already uses more seats. Remove members or cancel invitations first.",

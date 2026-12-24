@@ -1264,7 +1264,7 @@ export interface paths {
         post?: never;
         /**
          * Delete Own Quiz
-         * @description Delete a quiz with its answers. It still counts in the limit.
+         * @description Delete a ready or failed quiz with its answers. A ready one still counts in the limit.
          */
         delete: operations["delete_own_quiz_api_v1_workspaces__workspace_id__quizzes__quiz_id__delete"];
         options?: never;
@@ -8299,6 +8299,13 @@ export interface operations {
             };
             /** @description Not found, or the workspace belongs to other people */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The questions are not written yet (QUIZ_GENERATING) */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
