@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { PageHeader } from "@/components/common/states";
+import { SessionTopicReasons } from "@/components/knowledge/topic-reasons";
 import { DeleteInterview } from "@/components/report/delete-interview";
 import { FeedbackForm } from "@/components/report/feedback-form";
 import { ReportSources } from "@/components/report/report-sources";
@@ -13,6 +14,7 @@ import { Progress } from "@/components/ui/progress";
 import type { Interview, Report } from "@/lib/api/interviews";
 import { formatDate } from "@/lib/i18n/format";
 import { useI18n } from "@/lib/i18n/provider";
+import { useFeatures } from "@/lib/workspace/features";
 import { useWorkspace } from "@/lib/workspace/provider";
 
 export function ReportView({
@@ -23,7 +25,9 @@ export function ReportView({
   report: Report;
 }) {
   const { t, locale } = useI18n();
-  const { paths, permissions } = useWorkspace();
+  const { workspace, paths, permissions } = useWorkspace();
+  const { quizzes } = useFeatures(workspace.id);
+  const canPractise = quizzes && permissions.canTrainAlone;
   const hasScores = report.topics.length > 0;
   const isFinal =
     report.status !== "collecting" && report.status !== "generating";
@@ -69,6 +73,8 @@ export function ReportView({
         </p>
       )}
 
+      <SessionTopicReasons sessionId={interview.id} />
+
       {hasScores && (
         <section aria-labelledby="report-topics" className="space-y-4">
           <h2 id="report-topics" className="text-xl font-semibold">
@@ -79,6 +85,7 @@ export function ReportView({
               key={topic.topic_id}
               topic={topic}
               transcriptPath={paths.transcript(interview.id)}
+              quizPath={canPractise ? paths.newQuiz(interview.id, topic.topic_id) : undefined}
             />
           ))}
         </section>
