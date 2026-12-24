@@ -1,37 +1,62 @@
 "use client";
 
 import { LimitReached } from "@/components/billing/limit-reached";
+import { PacksCard } from "@/components/billing/packs-card";
+import { PaymentCard } from "@/components/billing/payment-card";
+import { PaymentReturn } from "@/components/billing/payment-return";
+import { PlanOffers } from "@/components/billing/plan-offers";
 import { RequestPlan } from "@/components/billing/request-plan";
 import { RequestTeam } from "@/components/billing/request-team";
 import { UsageCard } from "@/components/billing/usage-card";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/common/states";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import type { PaymentResult } from "@/lib/billing/checkout-return";
+import { canBuyPlan, isPaidOnline } from "@/lib/billing/plans";
+import { useOffers } from "@/lib/billing/queries";
 import { useI18n } from "@/lib/i18n/provider";
 import { getInterviewLimit } from "@/lib/workspace/limits";
 import { useWorkspace } from "@/lib/workspace/provider";
 import { useEntitlements } from "@/lib/workspace/queries";
 
-export function PlanScreen() {
+export function PlanScreen({ paymentResult = null }: { paymentResult?: PaymentResult | null }) {
   const { t } = useI18n();
   const { permissions } = useWorkspace();
   const { data, isPending, error, refetch } = useEntitlements();
+  const offers = useOffers();
 
   if (!permissions.canViewBilling) return <EmptyState title={t("plan.managersOnly")} />;
 
-  // A plan that runs is changed by the team of the platform, so there is nothing to ask for.
+  // A plan that the platform team gave is changed by that team, so there is nothing to ask for.
   const isOnTrial = data?.plan === "trial" && getInterviewLimit(data).kind !== "trial_used";
+  const plans = data && canBuyPlan(data) ? (offers.data?.plans ?? []) : [];
+  const canRequestPro =
+    permissions.canRequestPro && isOnTrial && !offers.isPending && plans.length === 0;
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <PageHeader title={t("nav.plan")} description={t("plan.description")} />
+      {paymentResult && <PaymentReturn result={paymentResult} />}
       {isPending ? (
         <LoadingState />
       ) : data ? (
         <>
           <UsageCard entitlements={data} />
+          <PaymentCard entitlements={data} />
           <LimitReached entitlements={data} isOnPlanPage />
-          {permissions.canRequestTeam && <RequestTeam entitlements={data} />}
-          {permissions.canRequestPro && isOnTrial && (
+          {offers.isError && (
+            <div role="alert" className="flex flex-wrap items-center gap-3 text-sm">
+              <p>{t("pay.offersFailed")}</p>
+              <Button variant="outline" size="sm" onClick={() => void offers.refetch()}>
+                {t("common.retry")}
+              </Button>
+            </div>
+          )}
+          <PlanOffers offers={plans} entitlements={data} />
+          <PacksCard offers={offers.data?.packs ?? []} entitlements={data} />
+          {/* The seats of a plan that is paid online are changed above. */}
+          {permissions.canRequestTeam && !isPaidOnline(data) && <RequestTeam entitlements={data} />}
+          {canRequestPro && (
             <Card>
               <CardHeader>
                 <CardTitle>

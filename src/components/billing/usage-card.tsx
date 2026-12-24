@@ -2,25 +2,20 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Entitlements } from "@/lib/api/workspaces";
-import type { TranslationKey } from "@/lib/i18n/dictionaries";
+import { isPaidOnline, PLAN_NAMES } from "@/lib/billing/plans";
 import { formatDate } from "@/lib/i18n/format";
 import { useI18n } from "@/lib/i18n/provider";
-import { getInterviewLimit } from "@/lib/workspace/limits";
+import { getInterviewLimit, getPackInterviews, getPeriodInterviews } from "@/lib/workspace/limits";
 import { useWorkspace } from "@/lib/workspace/provider";
-
-const PLAN_NAMES: Record<NonNullable<Entitlements["plan"]>, TranslationKey> = {
-  trial: "plan.trial",
-  pro: "plan.pro",
-  team_pilot: "plan.teamPilot",
-  team: "plan.team",
-};
 
 export function UsageCard({ entitlements }: { entitlements: Entitlements }) {
   const { t, locale } = useI18n();
   const { workspace } = useWorkspace();
-  const { plan, status, period_end: periodEnd, interviews, usage, seats } = entitlements;
+  const { plan, status, interviews, usage, seats, quizzes } = entitlements;
+  // The card of the online subscription says until when it is paid.
+  const periodEnd = isPaidOnline(entitlements) ? null : entitlements.period_end;
   const limit = getInterviewLimit(entitlements);
-  const remaining = limit.kind === "available" ? limit.remaining : 0;
+  const remaining = limit.kind === "available" ? getPeriodInterviews(entitlements) : 0;
 
   return (
     <Card>
@@ -46,6 +41,18 @@ export function UsageCard({ entitlements }: { entitlements: Entitlements }) {
           <dd>{usage.interviews_used}</dd>
           <dt className="text-muted-foreground">{t("plan.reserved")}</dt>
           <dd>{usage.interviews_reserved}</dd>
+          {entitlements.packs.length > 0 && (
+            <>
+              <dt className="text-muted-foreground">{t("plan.fromPacks")}</dt>
+              <dd>{getPackInterviews(entitlements)}</dd>
+            </>
+          )}
+          {quizzes && (
+            <>
+              <dt className="text-muted-foreground">{t("plan.quizzes")}</dt>
+              <dd>{t("plan.quizzesOf", quizzes)}</dd>
+            </>
+          )}
           {workspace.kind === "organization" && (
             <>
               <dt className="text-muted-foreground">{t("plan.seats")}</dt>

@@ -5,6 +5,8 @@ import { RequestPlan } from "@/components/billing/request-plan";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Entitlements } from "@/lib/api/workspaces";
+import { canBuyPlan } from "@/lib/billing/plans";
+import { useOffers } from "@/lib/billing/queries";
 import type { TranslationKey } from "@/lib/i18n/dictionaries";
 import { formatDate } from "@/lib/i18n/format";
 import { useI18n } from "@/lib/i18n/provider";
@@ -31,13 +33,17 @@ export function LimitReached({
 }) {
   const { t, locale } = useI18n();
   const { workspace, paths, permissions } = useWorkspace();
+  const { data: offers, isPending } = useOffers();
   const limit = getInterviewLimit(entitlements);
   if (limit.kind === "available") return null;
 
   const texts = TEXTS[limit.kind];
   const date = limit.kind === "period_used" ? formatDate(limit.renewsAt, locale) : "";
-  const canRequest =
-    permissions.canRequestPro && (limit.kind === "trial_used" || limit.kind === "no_plan");
+  const needsPlan = limit.kind === "trial_used" || limit.kind === "no_plan";
+  const plans = canBuyPlan(entitlements) ? (offers?.plans.length ?? 0) : 0;
+  const packs = entitlements.status === "active" ? (offers?.packs.length ?? 0) : 0;
+  const canRequest = permissions.canRequestPro && needsPlan && !isPending && plans === 0;
+  const canBuy = (needsPlan && plans > 0) || (!needsPlan && packs > 0);
 
   return (
     <Card>
@@ -57,13 +63,13 @@ export function LimitReached({
             <RequestPlan plan="pro" label="plan.requestPro" />
           </>
         )}
-        {workspace.kind === "organization" && !permissions.canRequestTeam && (
+        {workspace.kind === "organization" && !permissions.canRequestTeam && !canBuy && (
           <p className="text-sm text-muted-foreground">{t("plan.askOwner")}</p>
         )}
         <div className="flex flex-wrap gap-2">
-          {permissions.canRequestTeam && !isOnPlanPage && (
+          {(permissions.canRequestTeam || canBuy) && !isOnPlanPage && (
             <Link href={paths.plan} className={buttonVariants()}>
-              {t("nav.plan")}
+              {t(!canBuy ? "nav.plan" : needsPlan ? "plan.see" : "plan.seePacks")}
             </Link>
           )}
           <Link href={paths.interviews} className={buttonVariants({ variant: "outline" })}>
