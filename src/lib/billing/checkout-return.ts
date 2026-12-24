@@ -3,8 +3,8 @@ import type { Entitlements } from "@/lib/api/workspaces";
 const STORAGE_KEY = "ait_checkout";
 
 /**
- * What this tab left the site for. The payment provider always returns to one address that names no workspace, so the
- * way back is remembered here. It gives no rights: only the Backend knows whether something was paid.
+ * What this tab left the site for. The address of the return names the workspace, and it wins over this. Here is only
+ * what the address does not say: what was bought. It gives no rights: only the Backend knows whether something was paid.
  */
 export type CheckoutReturn = {
   workspaceId: string;
@@ -28,7 +28,7 @@ export const checkoutReturn = {
     try {
       sessionStorage.setItem(STORAGE_KEY, JSON.stringify(value));
     } catch {
-      // Without the storage the person comes back to the personal workspace.
+      // Without the storage the page only notices what changes while it waits.
     }
   },
 
@@ -51,6 +51,18 @@ export function isPurchaseVisible(
     return packs.some(({ purchased_at: moment }) => !purchase.knownPacks.includes(moment));
   }
   return purchase?.kind === "plan" && payment?.status === "active";
+}
+
+/**
+ * For a return to another tab or browser, which does not know what was bought: whether something was paid after the page
+ * was opened. What was there before can be an older purchase, so it proves nothing.
+ */
+export function isNewPurchase(before: Entitlements, now: Entitlements): boolean {
+  const known = before.packs.map(({ purchased_at: moment }) => moment);
+  return (
+    now.packs.some(({ purchased_at: moment }) => !known.includes(moment)) ||
+    (now.payment?.status === "active" && before.payment?.status !== "active")
+  );
 }
 
 export type PaymentResult = "success" | "cancelled";

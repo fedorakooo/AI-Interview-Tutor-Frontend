@@ -4,15 +4,20 @@ import { FakeBilling, PAYMENT_SITE } from "./support/billing";
 import { SAM } from "./support/organization";
 import { expect, test } from "./support/test";
 
-/** The site of the payment provider. It always returns to the address that names no workspace. */
-async function installPaymentSite(page: Page, baseURL: string | undefined): Promise<void> {
+/** The site of the payment provider. It returns to the address that names the workspace. */
+async function installPaymentSite(
+  page: Page,
+  baseURL: string | undefined,
+  workspaceId: string,
+): Promise<void> {
+  const address = `${baseURL}/workspace-plan?workspace_id=${workspaceId}`;
   await page.route(`${PAYMENT_SITE}/**`, (route) =>
     route.fulfill({
       contentType: "text/html",
       body: `<h1>Payment page</h1>
-        <a href="${baseURL}/workspace-plan?payment=success">Pay</a>
-        <a href="${baseURL}/workspace-plan?payment=cancelled">Back</a>
-        <a href="${baseURL}/workspace-plan">Return</a>`,
+        <a href="${address}&payment=success">Pay</a>
+        <a href="${address}&payment=cancelled">Back</a>
+        <a href="${address}">Return</a>`,
     }),
   );
 }
@@ -24,7 +29,7 @@ test.describe("a personal workspace", () => {
   test.beforeEach(async ({ page, backend, baseURL }) => {
     billing = new FakeBilling("personal");
     backend.billing = billing;
-    await installPaymentSite(page, baseURL);
+    await installPaymentSite(page, baseURL, PERSONAL);
     await backend.signIn();
   });
 
@@ -121,7 +126,7 @@ test.describe("an organization", () => {
     billing = new FakeBilling("organization");
     backend.billing = billing;
     backend.person = SAM;
-    await installPaymentSite(page, baseURL);
+    await installPaymentSite(page, baseURL, TEAM);
     await backend.signIn();
   });
 
@@ -139,6 +144,54 @@ test.describe("an organization", () => {
     });
     billing.confirm();
     await expect(page.getByText("Paid seats: 4, taken: 2")).toBeVisible();
+  });
+
+  test("a return to another browser opens the organization and waits there", async ({
+    page,
+    backend,
+  }) => {
+    const back = `/workspace-plan?workspace_id=${TEAM}&payment=success`;
+    await backend.signOut();
+    await page.goto(back);
+    await expect(page).toHaveURL(`/login?redirect=${encodeURIComponent(back)}`);
+    await backend.signIn();
+    await page.goto(back);
+    await expect(page).toHaveURL(`${PLAN}?payment=success`);
+    await expect(page.getByText("We are checking the payment")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Pay for Team" })).toBeDisabled();
+    expect(await page.evaluate(() => sessionStorage.getItem("ait_checkout"))).toBeNull();
+    billing.activate({}, 4);
+    await expect(page.getByText("The payment is confirmed")).toBeVisible();
+    await expect(page.getByText("Paid seats: 4, taken: 2")).toBeVisible();
+  });
+
+  test("a return never takes an older purchase for a new one", async ({ page }) => {
+    await page.clock.install();
+    billing.activate({}, 5);
+    billing.addPack();
+    await page.goto(`/workspace-plan?workspace_id=${TEAM}&payment=success`);
+    await expect(page.getByText("10 of 10 left")).toBeVisible();
+    await expect(page.getByText("We are checking the payment")).toBeVisible();
+    await page.clock.runFor(125_000);
+    await expect(page.getByText("There is no new confirmation yet")).toBeVisible();
+    await expect(page.getByText("The payment is confirmed")).toHaveCount(0);
+  });
+
+  test("the address wins over the memory of the tab", async ({ page }) => {
+    await page.goto(PLAN);
+    await page.evaluate(
+      (workspaceId) =>
+        sessionStorage.setItem(
+          "ait_checkout",
+          JSON.stringify({ workspaceId, kind: "plan", knownPacks: [] }),
+        ),
+      PERSONAL,
+    );
+    await page.goto(`/workspace-plan?workspace_id=${TEAM}`);
+    await expect(page).toHaveURL(PLAN);
+    // The older links name no workspace.
+    await page.goto("/workspace-plan");
+    await expect(page).toHaveURL(`/w/${PERSONAL}/plan`);
   });
 
   test("added seats wait for the bank and can be given up", async ({ page, backend }) => {

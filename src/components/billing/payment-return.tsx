@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import type { Entitlements } from "@/lib/api/workspaces";
 import {
   checkoutReturn,
+  isNewPurchase,
   isPurchaseVisible,
   type PaymentResult,
 } from "@/lib/billing/checkout-return";
@@ -13,6 +14,7 @@ import { useConfirmation, type Confirmation } from "@/lib/billing/queries";
 import type { TranslationKey } from "@/lib/i18n/dictionaries";
 import { useI18n } from "@/lib/i18n/provider";
 import { useWorkspace } from "@/lib/workspace/provider";
+import { useEntitlements } from "@/lib/workspace/queries";
 
 /** After the payment page. The address proves nothing, so this only waits until the entitlements change. */
 export function usePaymentReturn(result: PaymentResult | null) {
@@ -21,7 +23,11 @@ export function usePaymentReturn(result: PaymentResult | null) {
     const saved = checkoutReturn.read();
     return saved?.workspaceId === workspace.id ? saved : null;
   });
-  const isVisible = (entitlements: Entitlements) => isPurchaseVisible(purchase, entitlements);
+  const { data } = useEntitlements();
+  const [before, setBefore] = useState<Entitlements | null>(null);
+  if (data && !before) setBefore(data);
+  const isVisible = (now: Entitlements) =>
+    purchase ? isPurchaseVisible(purchase, now) : !!before && isNewPurchase(before, now);
   return useConfirmation(result === "success" ? isVisible : null);
 }
 

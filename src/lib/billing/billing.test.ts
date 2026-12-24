@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Payment } from "@/lib/api/payments";
 import type { Entitlements } from "@/lib/api/workspaces";
 import { isChangeVisible, parseSeats } from "./changes";
-import { checkoutReturn, isPurchaseVisible, readPaymentResult } from "./checkout-return";
+import { checkoutReturn, isNewPurchase, isPurchaseVisible, readPaymentResult } from "./checkout-return";
 import { checkPaymentPage } from "./payment-page";
 import { canBuyPlan } from "./plans";
 import { formatPrice } from "./price";
@@ -26,6 +26,7 @@ const team: Entitlements = {
   packs: [],
   payment,
   quizzes: null,
+  is_unlimited: false,
 };
 const pack = {
   interviews: 10,
@@ -101,6 +102,16 @@ describe("the return from the payment page", () => {
     expect(isPurchaseVisible(plan, team)).toBe(true);
     expect(isPurchaseVisible(plan, { ...team, payment: null })).toBe(false);
     expect(isPurchaseVisible(null, team)).toBe(false);
+  });
+
+  it("without the memory of the tab believes only what changes later", () => {
+    const next = { ...pack, purchased_at: "2026-12-05T10:00:00Z" };
+    const trial = { ...team, payment: null };
+    expect(isNewPurchase(team, team)).toBe(false);
+    expect(isNewPurchase({ ...team, packs: [pack] }, { ...team, packs: [pack] })).toBe(false);
+    expect(isNewPurchase(team, trial)).toBe(false);
+    expect(isNewPurchase({ ...team, packs: [pack] }, { ...team, packs: [pack, next] })).toBe(true);
+    expect(isNewPurchase(trial, team)).toBe(true);
   });
 });
 
