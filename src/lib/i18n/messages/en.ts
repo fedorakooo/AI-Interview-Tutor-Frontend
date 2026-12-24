@@ -608,7 +608,7 @@ export const en = {
   "error.INTERVIEW_DRAFT_TOPIC_UNKNOWN":
     "These topics have changed. Prepare them again.",
   "error.TRAINING_TEMPLATE_TEXT_UNSUITABLE":
-    "We could not find interview topics in this text. Paste the requirements of the job.",
+    "We found no topics for a technical interview in this text. Paste the requirements of a technical job.",
   "error.TRAINING_TEMPLATE_DRAFT_UNAVAILABLE":
     "The topics cannot be prepared right now. Try again later.",
   "error.TRAINING_TEMPLATE_ARCHIVED":

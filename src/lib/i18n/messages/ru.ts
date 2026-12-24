@@ -600,7 +600,7 @@ export const ru: Record<keyof typeof en, string> = {
   "error.INTERVIEW_DRAFT_TOPIC_UNKNOWN":
     "Темы изменились. Подготовьте их заново.",
   "error.TRAINING_TEMPLATE_TEXT_UNSUITABLE":
-    "Мы не нашли в этом тексте тем для интервью. Вставьте требования вакансии.",
+    "Мы не нашли в этом тексте тем для технического интервью. Вставьте требования технической вакансии.",
   "error.TRAINING_TEMPLATE_DRAFT_UNAVAILABLE":
     "Сейчас не получается подготовить темы. Повторите позже.",
   "error.TRAINING_TEMPLATE_ARCHIVED":
