@@ -1308,6 +1308,11 @@
           "interviews": {
             "$ref": "#/components/schemas/InterviewLimitResponse"
           },
+          "is_unlimited": {
+            "description": "True in an installation without Billing. The usage is counted, but no limit is in force, so the plan, the limits of the interviews and the quizzes and the total of the seats mean nothing",
+            "title": "Is Unlimited",
+            "type": "boolean"
+          },
           "packs": {
             "description": "The packs that have not expired, from the nearest end. They work only while a plan is in force",
             "items": {
@@ -1381,6 +1386,7 @@
         "required": [
           "plan",
           "status",
+          "is_unlimited",
           "period_start",
           "period_end",
           "seats",
@@ -8396,6 +8402,9 @@
               }
             },
             "description": "Successful Response"
+          },
+          "409": {
+            "description": "The installation is for one organization and has it already"
           },
           "422": {
             "content": {

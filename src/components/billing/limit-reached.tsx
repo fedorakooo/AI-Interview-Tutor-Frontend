@@ -13,7 +13,7 @@ import { useI18n } from "@/lib/i18n/provider";
 import { getInterviewLimit, type InterviewLimitState } from "@/lib/workspace/limits";
 import { useWorkspace } from "@/lib/workspace/provider";
 
-type LimitKind = Exclude<InterviewLimitState["kind"], "available">;
+type LimitKind = Exclude<InterviewLimitState["kind"], "available" | "unlimited">;
 
 const TEXTS: Record<LimitKind, { title: TranslationKey; body: TranslationKey }> = {
   needs_verified_email: { title: "limit.verifyTitle", body: "limit.verifyBody" },
@@ -35,7 +35,7 @@ export function LimitReached({
   const { workspace, paths, permissions } = useWorkspace();
   const { data: offers, isPending } = useOffers();
   const limit = getInterviewLimit(entitlements);
-  if (limit.kind === "available") return null;
+  if (limit.kind === "available" || limit.kind === "unlimited") return null;
 
   const texts = TEXTS[limit.kind];
   const date = limit.kind === "period_used" ? formatDate(limit.renewsAt, locale) : "";

@@ -23,6 +23,8 @@ export { TEAM };
 export const SESSION = "33333333-3333-4333-8333-333333333333";
 export const BASE_URL = `http://localhost:${process.env.E2E_PORT ?? 3000}`;
 const NOW = "2026-12-01T10:00:00Z";
+/** What the Backend writes instead of a limit that is not in force. Nobody may see it. */
+export const UNLIMITED = 2147483647;
 
 function accessToken({ id, username }: Person): string {
   const encode = (value: object) =>
@@ -53,6 +55,8 @@ export class FakeBackend {
   /** Null for the Backend that has no such routes and fields yet. */
   learning: FakeLearning | null = null;
   billing: FakeBilling | null = null;
+  /** A self-hosted installation of one organization without the payments. */
+  isSelfHosted = false;
   cvUploads = 0;
   connectionTokens: string[] = [];
   hellos: { token: string; last_event_id: string | null }[] = [];
@@ -177,6 +181,9 @@ export class FakeBackend {
       case "GET /api/v1/workspaces":
         return [200, this.workspaces()];
       case "POST /api/v1/workspaces":
+        if (this.isSelfHosted) {
+          return [409, { code: "ORGANIZATION_EXISTS", detail: "It already has one" }];
+        }
         this.organization.name = (
           body as Schemas["OrganizationCreateRequest"]
         ).name;
@@ -220,6 +227,9 @@ export class FakeBackend {
     body: unknown,
   ): Answer {
     if (path === "/billing/entitlements") return this.answerEntitlements(workspaceId);
+    if (this.isSelfHosted && /^\/(billing|plan-requests)/.test(path)) {
+      return [404, { detail: "Not Found" }];
+    }
     const added =
       this.learning?.answer(method, path, body) ??
       (this.isPaying(workspaceId) ? this.billing?.answer(method, path, body) : null);
@@ -325,12 +335,38 @@ export class FakeBackend {
       workspaceId === TEAM
         ? this.organization.answer("GET", "/billing/entitlements", null, this.person)
         : ([200, this.entitlements()] satisfies Answer);
-    if (found?.[0] !== 200 || (!this.learning && !this.billing)) return found ?? [404, {}];
+    if (found?.[0] !== 200 || (!this.learning && !this.billing && !this.isSelfHosted)) {
+      return found ?? [404, {}];
+    }
     const { usedQuizzes: used = 0, quizLimit: limit = 0 } = this.learning ?? {};
+    const entitlements = found[1] as DeployedEntitlements;
+    if (this.isSelfHosted) {
+      return [
+        200,
+        {
+          ...entitlements,
+          plan: workspaceId === TEAM ? "team" : "pro",
+          status: "active",
+          is_unlimited: true,
+          period_end: null,
+          seats: { total: UNLIMITED, taken: entitlements.seats.taken },
+          interviews: {
+            limit: UNLIMITED,
+            is_monthly: true,
+            needs_verified_email: false,
+            renews_at: "2027-01-01T00:00:00Z",
+          },
+          packs: [],
+          payment: null,
+          quizzes: { limit: UNLIMITED, used },
+        } satisfies Schemas["EntitlementsResponse"],
+      ];
+    }
     return [
       200,
       {
-        ...(found[1] as DeployedEntitlements),
+        ...entitlements,
+        is_unlimited: false,
         packs: [],
         payment: null,
         quizzes: { limit, used },

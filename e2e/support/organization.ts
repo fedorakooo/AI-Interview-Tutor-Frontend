@@ -5,7 +5,7 @@ type Role = Schemas["WorkspaceRole"];
 /** The Backend that is deployed today does not have these fields. */
 export type DeployedEntitlements = Omit<
   Schemas["EntitlementsResponse"],
-  "packs" | "payment" | "quizzes"
+  "is_unlimited" | "packs" | "payment" | "quizzes"
 >;
 export type Answer = [status: number, json: unknown];
 

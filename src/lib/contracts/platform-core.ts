@@ -2102,6 +2102,11 @@ export interface components {
         EntitlementsResponse: {
             interviews: components["schemas"]["InterviewLimitResponse"];
             /**
+             * Is Unlimited
+             * @description True in an installation without Billing. The usage is counted, but no limit is in force, so the plan, the limits of the interviews and the quizzes and the total of the seats mean nothing
+             */
+            is_unlimited: boolean;
+            /**
              * Packs
              * @description The packs that have not expired, from the nearest end. They work only while a plan is in force
              */
@@ -5831,6 +5836,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["WorkspaceResponse"];
                 };
+            };
+            /** @description The installation is for one organization and has it already */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

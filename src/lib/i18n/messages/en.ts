@@ -69,14 +69,13 @@ export const en = {
   "auth.saving": "Saving…",
   "auth.resetDone": "The password is changed. Sign in with the new one.",
   "verify.title": "Email confirmation",
-  "verify.hint": "The confirmation opens the trial interviews.",
+  "verify.hint": "We send reports and invitations only to a confirmed address.",
   "verify.confirm": "Confirm my email",
   "verify.done": "Your email is confirmed.",
   "verify.continue": "Continue",
   "verify.newLink": "Go to the app and request a new link",
   "verify.bannerTitle": "Confirm your email",
-  "verify.bannerBody":
-    "The trial interviews open after you confirm your email.",
+  "verify.bannerBody": "We send reports and invitations only to a confirmed address.",
   "verify.sent": "We sent a letter to {email}. Open the link in it.",
   "verify.send": "Send the letter",
   "verify.sendAgain": "Send again",
@@ -125,8 +124,7 @@ export const en = {
   "plan.used": "Used",
   "plan.reserved": "Created, not started",
   "plan.renews": "Next period",
-  "plan.managersOnly":
-    "Only the owner and the admins of the workspace see its plan",
+  "plan.managersOnly": "Only the owner and the admins of the workspace see this page",
   "plan.requestPro": "Request Pro",
   "plan.requestSent":
     "Your request of {date} is open. Our team will review it.",
@@ -242,11 +240,9 @@ export const en = {
   "interview.openReport": "Open the report",
   "interview.continueHere": "Continue here",
   "interview.failedTitle": "The interview stopped because of an error",
-  "interview.failedBody":
-    "This was a failure on our side, and there is no report. The interview is returned to your limit.",
+  "interview.failedBody": "This was a failure on our side, and there is no report. The interview does not count as used.",
   "interview.expiredTitle": "The time to start this interview is over",
-  "interview.expiredBody":
-    "It did not start in time, so there is no report. It is returned to your limit.",
+  "interview.expiredBody": "It did not start in time, so there is no report. It does not count as used.",
   "stopped.replaced":
     "The interview is open in another tab or on another device",
   "stopped.expired": "The time of this interview is over",
@@ -391,8 +387,7 @@ export const en = {
   "organization.transferWarning":
     "You become an admin. Only the new owner can give the ownership back.",
   "organization.closeTitle": "Close the organization",
-  "organization.closeNow":
-    "The organization closes at once for everybody. Pending invitations and plan requests are cancelled.",
+  "organization.closeNow": "The organization closes at once for everybody. Pending invitations and requests are cancelled.",
   "organization.closeLater":
     "In 30 days its data is deleted: CVs, transcripts, reports, scores and templates. Personal workspaces of the members stay.",
   "organization.close": "Close the organization",
@@ -407,8 +402,7 @@ export const en = {
   "members.joined": "Joined {date}",
   "members.role": "Role",
   "members.roleOf": "Role of {name}",
-  "members.adminHint":
-    "An admin invites members, edits templates and sees the plan.",
+  "members.adminHint": "An admin invites members, edits templates and sees the usage.",
   "members.inviteTitle": "Invite a person",
   "members.inviteBody":
     "We send a link that works for 7 days. The invitation takes a seat until it expires or is cancelled.",
@@ -771,10 +765,8 @@ export const en = {
   "quiz.waitBody":
     "It can take a few minutes. You can leave this page, and the quiz will be in your list.",
   "quiz.failedTitle": "The quiz could not be prepared",
-  "quiz.failed.malformed":
-    "The questions did not pass our check. The quiz is returned to your limit.",
-  "quiz.failed.unavailable":
-    "The service that writes the questions did not answer. The quiz is returned to your limit.",
+  "quiz.failed.malformed": "The questions did not pass our check. The quiz does not count as used.",
+  "quiz.failed.unavailable": "The service that writes the questions did not answer. The quiz does not count as used.",
   "quiz.tryAgain": "Create another quiz",
   "quiz.back": "All quizzes",
   "quiz.questions": "Questions",
@@ -815,8 +807,7 @@ export const en = {
     "Do you want to know how you do now? Check “{title}” in an interview. Only an interview changes your results.",
   "quiz.recheck": "Check in an interview",
   "quiz.delete": "Delete the quiz",
-  "quiz.deleteBody":
-    "The questions, your answers and the cards of this quiz will be deleted. The quiz still counts in your limit.",
+  "quiz.deleteBody": "The questions, your answers and the cards of this quiz will be deleted. The quiz still counts as used.",
   "quiz.reviewTitle": "Repeat the cards",
   "quiz.reviewDescription": "The cards that are due today",
   "quiz.reviewProgress": "Card {number} of {total}",
@@ -899,9 +890,8 @@ export const en = {
     "The payment provider confirms it in a moment. This page updates itself.",
   "pay.returnConfirmedTitle": "The payment is confirmed",
   "pay.returnConfirmedBody": "Everything below is up to date.",
-  "pay.returnLateTitle": "There is no confirmation yet",
-  "pay.returnLateBody":
-    "If you have paid, the purchase will appear here after the confirmation. Do not pay twice.",
+  "pay.returnLateTitle": "There is no new confirmation yet",
+  "pay.returnLateBody": "This page shows only confirmed payments. If you have paid and do not see the purchase below, it will appear after the confirmation. Do not pay twice.",
   "pay.returnCancelledTitle": "The payment was not finished",
   "pay.returnCancelledBody": "Nothing has changed. You can choose again.",
   "error.ADAPTIVE_INTERVIEW_UNAVAILABLE": "There are no topics for such an interview now.",
@@ -927,4 +917,11 @@ export const en = {
   "error.PAYMENT_OVERDUE": "Pay the last invoice first.",
   "error.SEATS_NOT_PAID":
     "The payment for the added seats failed, so the number of seats has not changed.",
+  "usage.title": "Usage",
+  "usage.description": "What was used in this workspace",
+  "usage.noLimit": "There is no limit.",
+  "usage.restarts": "The count starts again on {date}.",
+  "usage.interviews": "Interviews used",
+  "seats.count": "Members and pending invitations: {taken}",
+  "error.ORGANIZATION_EXISTS": "This installation is for one organization, and it already exists. Ask its owner or an admin for an invitation.",
 };

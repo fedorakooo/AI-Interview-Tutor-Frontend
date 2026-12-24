@@ -157,7 +157,7 @@ test.describe("with the new Backend", () => {
     learning.failure = "malformed";
     await page.goto(`${HOME}/quizzes`);
     await page.getByRole("button", { name: "Create the quiz" }).click();
-    await expect(page.getByText(/returned to your limit/)).toBeVisible();
+    await expect(page.getByText(/does not count as used/)).toBeVisible();
     await page.getByRole("link", { name: "All quizzes" }).click();
     await expect(page.getByRole("heading", { name: /No quizzes are left/ })).toBeVisible();
     await expect(page.getByRole("button", { name: "Create the quiz" })).toHaveCount(0);

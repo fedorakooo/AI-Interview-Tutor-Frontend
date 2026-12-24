@@ -9,9 +9,9 @@ export type RequestedPlan = CoreSchemas["PlanRequestCreateRequest"]["plan"];
 export type Entitlements = Omit<CoreSchemas["EntitlementsResponse"], "quizzes"> & {
   quizzes: CoreSchemas["QuizAllowanceResponse"] | null;
 };
+type NewField = "is_unlimited" | "packs" | "payment" | "quizzes";
 /** A Backend without the packs, the online payments and the quizzes leaves their fields out. */
-type AnyEntitlements = Omit<Entitlements, "packs" | "payment" | "quizzes"> &
-  Partial<Pick<Entitlements, "packs" | "payment" | "quizzes">>;
+type AnyEntitlements = Omit<Entitlements, NewField> & Partial<Pick<Entitlements, NewField>>;
 
 export const MAX_CV_BYTES = 10 * 1024 * 1024;
 
@@ -26,6 +26,7 @@ export const workspacesApi = {
     });
     return {
       ...found,
+      is_unlimited: found.is_unlimited ?? false,
       packs: found.packs ?? [],
       payment: found.payment ?? null,
       quizzes: found.quizzes ?? null,

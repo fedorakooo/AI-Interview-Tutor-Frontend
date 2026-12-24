@@ -9,6 +9,55 @@ import { getInterviewLimit, getPackInterviews, getPeriodInterviews } from "@/lib
 import { useWorkspace } from "@/lib/workspace/provider";
 
 export function UsageCard({ entitlements }: { entitlements: Entitlements }) {
+  return entitlements.is_unlimited ? (
+    <UnlimitedUsage entitlements={entitlements} />
+  ) : (
+    <PlanUsage entitlements={entitlements} />
+  );
+}
+
+/** A self-hosted installation counts the usage, but has no plan, and its limits are only technical numbers. */
+function UnlimitedUsage({ entitlements }: { entitlements: Entitlements }) {
+  const { t, locale } = useI18n();
+  const { workspace } = useWorkspace();
+  const { interviews, usage, seats, quizzes } = entitlements;
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>
+          <h2>{t("usage.title")}</h2>
+        </CardTitle>
+        <CardDescription>
+          {t("usage.noLimit")}
+          {interviews.renews_at &&
+            ` ${t("usage.restarts", { date: formatDate(interviews.renews_at, locale) })}`}
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+          <dt className="text-muted-foreground">{t("usage.interviews")}</dt>
+          <dd>{usage.interviews_used}</dd>
+          <dt className="text-muted-foreground">{t("plan.reserved")}</dt>
+          <dd>{usage.interviews_reserved}</dd>
+          {quizzes && (
+            <>
+              <dt className="text-muted-foreground">{t("plan.quizzes")}</dt>
+              <dd>{quizzes.used}</dd>
+            </>
+          )}
+          {workspace.kind === "organization" && (
+            <>
+              <dt className="text-muted-foreground">{t("plan.seatsHint")}</dt>
+              <dd>{seats.taken}</dd>
+            </>
+          )}
+        </dl>
+      </CardContent>
+    </Card>
+  );
+}
+
+function PlanUsage({ entitlements }: { entitlements: Entitlements }) {
   const { t, locale } = useI18n();
   const { workspace } = useWorkspace();
   const { plan, status, interviews, usage, seats, quizzes } = entitlements;

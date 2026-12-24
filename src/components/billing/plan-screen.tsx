@@ -28,6 +28,15 @@ export function PlanScreen({ paymentResult = null }: { paymentResult?: PaymentRe
 
   if (!permissions.canViewBilling) return <EmptyState title={t("plan.managersOnly")} />;
 
+  if (data?.is_unlimited) {
+    return (
+      <div className="mx-auto max-w-3xl space-y-6">
+        <PageHeader title={t("usage.title")} description={t("usage.description")} />
+        <UsageCard entitlements={data} />
+      </div>
+    );
+  }
+
   // A plan that the platform team gave is changed by that team, so there is nothing to ask for.
   const isOnTrial = data?.plan === "trial" && getInterviewLimit(data).kind !== "trial_used";
   // Nobody pays twice while the first payment is being checked.
@@ -38,7 +47,8 @@ export function PlanScreen({ paymentResult = null }: { paymentResult?: PaymentRe
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <PageHeader title={t("nav.plan")} description={t("plan.description")} />
+      {/* An installation without plans must not flash their name. */}
+      {!isPending && <PageHeader title={t("nav.plan")} description={t("plan.description")} />}
       {paymentResult && <PaymentReturn status={payment.status} onCheckAgain={payment.waitAgain} />}
       {isPending ? (
         <LoadingState />

@@ -28,7 +28,7 @@ const deployed = {
   interviews: { limit: 3, is_monthly: false, needs_verified_email: false, renews_at: null },
   usage: { interviews_used: 1, interviews_reserved: 0 },
 };
-const trial = { ...deployed, packs: [], payment: null, quizzes: { limit: 1, used: 0 } } as Entitlements;
+const trial = { ...deployed, is_unlimited: false, packs: [], payment: null, quizzes: { limit: 1, used: 0 } } as Entitlements;
 const team: Entitlements = {
   ...trial,
   plan: "team",
@@ -122,6 +122,27 @@ describe("the plan of a personal workspace", () => {
     expect(await screen.findByText("8 of 10 left")).toBeInTheDocument();
     expect(screen.getByText("The packs work only while a plan is active.")).toBeInTheDocument();
     expect(await screen.findByText(/only with an active plan/)).toBeInTheDocument();
+  });
+});
+
+describe("an installation without limits", () => {
+  it("shows only the usage and asks for no offers", async () => {
+    const max = 2147483647;
+    const { requests } = renderInWorkspace(<PlanScreen paymentResult="success" />, {
+      ...show({
+        ...team,
+        is_unlimited: true,
+        payment: null,
+        seats: { total: max, taken: 3 },
+        interviews: { ...team.interviews, limit: max, renews_at: "2027-01-01T00:00:00Z" },
+        quizzes: { limit: max, used: 4 },
+      }),
+      workspace: { ...organization, role: "owner" },
+    });
+    expect(await screen.findByText(/There is no limit/)).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/2147483|Team|Plan|Trial|payment/i);
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(requests.filter((request) => request !== "GET /billing/entitlements")).toEqual([]);
   });
 });
 

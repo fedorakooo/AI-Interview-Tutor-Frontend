@@ -31,6 +31,7 @@ export type NavigationItem = {
 export function workspaceNavigation(
   workspace: Workspace,
   features: Features = NO_FEATURES,
+  planLabel: TranslationKey | null = "nav.plan",
 ): NavigationItem[] {
   const paths = workspacePaths(workspace.id);
   const permissions = getWorkspacePermissions(workspace);
@@ -59,8 +60,8 @@ export function workspaceNavigation(
     ...(permissions.canManageMembers
       ? [{ href: paths.members, label: "nav.members", icon: Users } as const]
       : []),
-    ...(permissions.canViewBilling
-      ? [{ href: paths.plan, label: "nav.plan", icon: CreditCard } as const]
+    ...(permissions.canViewBilling && planLabel
+      ? [{ href: paths.plan, label: planLabel, icon: CreditCard } as const]
       : []),
     ...(workspace.kind === "organization"
       ? [{ href: paths.settings, label: "nav.organization", icon: Building2 } as const]

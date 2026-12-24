@@ -49,7 +49,7 @@ export function QuizForm({ initialTopic }: { initialTopic?: InterviewTopic }) {
         <Fields
           weakTopics={options.data.weak_topics}
           initialTopic={initialTopic}
-          allowance={entitlements?.quizzes ?? null}
+          allowance={entitlements?.is_unlimited ? null : (entitlements?.quizzes ?? null)}
         />
       ) : (
         <Unavailable entitlements={entitlements} />
@@ -72,7 +72,8 @@ function Unavailable({ entitlements }: { entitlements: Entitlements | undefined 
       title={t(isUsedUp ? "quiz.limitTitle" : "quiz.unavailableTitle")}
       description={t(isUsedUp ? "quiz.limitBody" : "quiz.unavailableBody")}
       action={
-        entitlements && (
+        entitlements &&
+        !entitlements.is_unlimited && (
           <Link href={paths.plan} className={buttonVariants({ variant: "outline" })}>
             {t("nav.plan")}
           </Link>

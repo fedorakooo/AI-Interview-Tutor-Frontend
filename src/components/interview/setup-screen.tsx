@@ -12,7 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useI18n } from "@/lib/i18n/provider";
 import type { SetupRequest, SetupSource } from "@/lib/interview/setup-request";
 import { useFeatures } from "@/lib/workspace/features";
-import { getInterviewLimit } from "@/lib/workspace/limits";
+import { canStartInterview, getInterviewLimit } from "@/lib/workspace/limits";
 import { useWorkspace } from "@/lib/workspace/provider";
 import { useEntitlements } from "@/lib/workspace/queries";
 
@@ -45,7 +45,7 @@ export function SetupScreen({ request = {} }: { request?: SetupRequest }) {
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <PageHeader title={t("setup.title")} description={t("setup.description")} />
-      {data && limit && limit.kind !== "available" ? (
+      {data && limit && !canStartInterview(limit) ? (
         <LimitReached entitlements={data} />
       ) : (
         <>

@@ -16,10 +16,11 @@ const MAX_WAIT_MS = 2 * 60_000;
 
 export function useOffers() {
   const { workspace, permissions } = useWorkspace();
+  const { data: entitlements } = useEntitlements();
   return useQuery({
     queryKey: keys.offers(workspace.id),
     queryFn: () => paymentsApi.offers(workspace.id),
-    enabled: permissions.canManagePayments,
+    enabled: permissions.canManagePayments && entitlements?.is_unlimited === false,
   });
 }
 

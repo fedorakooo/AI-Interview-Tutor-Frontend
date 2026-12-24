@@ -16,9 +16,11 @@ import {
   type Entitlements,
   type RequestedPlan,
 } from "@/lib/api/workspaces";
+import type { TranslationKey } from "@/lib/i18n/dictionaries";
 import { isInterviewOpen, isReportPending } from "@/lib/interview/status";
 import { queryKeys } from "@/lib/query-keys";
 import { useRefreshLostAccess } from "./organization";
+import { getWorkspacePermissions, type Workspace } from "./permissions";
 import { useWorkspace } from "./provider";
 
 const CV_POLL_MS = 3_000;
@@ -47,6 +49,19 @@ export function useEntitlements({
     refetchInterval: ({ state }) =>
       until && !(state.data && until(state.data)) ? PAYMENT_POLL_MS : false,
   });
+}
+
+/** The name of the page about the plan. Null while it is unknown whether this installation has plans at all. */
+export function usePlanLabel(workspace: Workspace | undefined): TranslationKey | null {
+  const canView = !!workspace && getWorkspacePermissions(workspace).canViewBilling;
+  const { data, isError } = useQuery({
+    queryKey: keys.entitlements(workspace?.id ?? ""),
+    queryFn: () => workspacesApi.entitlements(workspace?.id ?? ""),
+    enabled: canView,
+    staleTime: Infinity,
+  });
+  if (!data) return isError ? "nav.plan" : null;
+  return data.is_unlimited ? "usage.title" : "nav.plan";
 }
 
 export function useRequestPlan(plan: RequestedPlan) {
