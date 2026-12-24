@@ -20,9 +20,11 @@ Every screen of a workspace lives under `/w/{workspaceId}`, so the address names
 
 | Section | Address |
 | --- | --- |
-| Overview, trial and limits | `/w/{id}`, `/w/{id}/plan` |
+| Overview, plan, limits, payment and packs | `/w/{id}`, `/w/{id}/plan` |
 | New interview from the catalogue or a job description | `/w/{id}/interviews/new` |
 | Interview, report, transcript | `/w/{id}/interviews/{sessionId}`, `…/report`, `…/transcript` |
+| Skills with their evidence, adaptive interview | `/w/{id}/knowledge` |
+| Quizzes and cards to repeat | `/w/{id}/quizzes`, `/w/{id}/quizzes/{quizId}`, `/w/{id}/quizzes/review` |
 | History and progress by topic | `/w/{id}/interviews`, `/w/{id}/progress` |
 | CVs | `/w/{id}/cvs` |
 | Create an organization | `/organizations/new` |
@@ -58,7 +60,7 @@ Open [localhost:3000](http://localhost:3000) and not `127.0.0.1`, because the Ba
 | `NEXT_PUBLIC_WS_BASE_URL` | Base URL for WebSocket connections |
 | `NEXT_PUBLIC_FEATURE_ADMIN_OPS` | Shows the operations page to platform admins |
 
-See the [environment template](.env.local.example) for the defaults.
+See the [environment template](.env.local.example) for the defaults. The plan page follows the Backend: it offers a payment only when the Backend has a payment provider, and it shows no limits for a self-hosted installation.
 
 ## Development
 
@@ -70,7 +72,13 @@ npm test -- --run
 npm run test:e2e
 ```
 
-The browser tests replace the Backend with a fake in [e2e/support](e2e/support/), so they need no running services.
+The browser tests replace the Backend with a fake in [e2e/support](e2e/support/), so they need no running services. These variables are optional:
+
+| Variable | Purpose |
+| --- | --- |
+| `E2E_PORT` | Port of the tested app, 3000 by default |
+| `E2E_CHANNEL` | An installed browser instead of the one of Playwright, for example `msedge` |
+| `NEXT_DIST_DIR` | Another build folder, so a build does not disturb a running dev server. Next.js then adds it to `tsconfig.json`, so restore that file |
 
 ### Contracts with the Backend
 
