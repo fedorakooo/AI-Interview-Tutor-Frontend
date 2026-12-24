@@ -5,11 +5,14 @@ import type {
   WebSocketRoute,
 } from "@playwright/test";
 import type { components } from "../../src/lib/contracts/platform-core";
+import type { FakeBilling } from "./billing";
+import type { FakeLearning } from "./learning";
 import {
   FakeOrganization,
   ROBIN,
   TEAM,
   type Answer,
+  type DeployedEntitlements,
   type Person,
 } from "./organization";
 
@@ -18,6 +21,7 @@ type Schemas = components["schemas"];
 export const PERSONAL = "11111111-1111-4111-8111-111111111111";
 export { TEAM };
 export const SESSION = "33333333-3333-4333-8333-333333333333";
+export const BASE_URL = `http://localhost:${process.env.E2E_PORT ?? 3000}`;
 const NOW = "2026-12-01T10:00:00Z";
 
 function accessToken({ id, username }: Person): string {
@@ -46,6 +50,9 @@ export class FakeBackend {
   isReportReady = true;
   isPartial = false;
   usedInterviews = 0;
+  /** Null for the Backend that has no such routes and fields yet. */
+  learning: FakeLearning | null = null;
+  billing: FakeBilling | null = null;
   cvUploads = 0;
   connectionTokens: string[] = [];
   hellos: { token: string; last_event_id: string | null }[] = [];
@@ -80,7 +87,7 @@ export class FakeBackend {
       {
         name: "ait_refresh",
         value: "refresh",
-        url: "http://localhost:3000",
+        url: BASE_URL,
         httpOnly: true,
       },
     ]);
@@ -212,6 +219,11 @@ export class FakeBackend {
     path: string,
     body: unknown,
   ): Answer {
+    if (path === "/billing/entitlements") return this.answerEntitlements(workspaceId);
+    const added =
+      this.learning?.answer(method, path, body) ??
+      (this.isPaying(workspaceId) ? this.billing?.answer(method, path, body) : null);
+    if (added) return added;
     if (workspaceId === TEAM) {
       const answer = this.organization.answer(method, path, body, this.person);
       if (answer) return answer;
@@ -219,8 +231,6 @@ export class FakeBackend {
     const session = `/interview-sessions/${SESSION}`;
     const isStarted = !!this.status && workspaceId === this.interviewWorkspace;
     switch (`${method} ${path}`) {
-      case "GET /billing/entitlements":
-        return [200, this.entitlements()];
       case "POST /plan-requests":
         return [
           201,
@@ -303,6 +313,29 @@ export class FakeBackend {
     return [
       404,
       { code: "NOT_FOUND", detail: `The fake has no ${method} ${path}` },
+    ];
+  }
+
+  private isPaying(workspaceId: string): boolean {
+    return (this.billing?.kind === "organization") === (workspaceId === TEAM);
+  }
+
+  private answerEntitlements(workspaceId: string): Answer {
+    const found =
+      workspaceId === TEAM
+        ? this.organization.answer("GET", "/billing/entitlements", null, this.person)
+        : ([200, this.entitlements()] satisfies Answer);
+    if (found?.[0] !== 200 || (!this.learning && !this.billing)) return found ?? [404, {}];
+    const { usedQuizzes: used = 0, quizLimit: limit = 0 } = this.learning ?? {};
+    return [
+      200,
+      {
+        ...(found[1] as DeployedEntitlements),
+        packs: [],
+        payment: null,
+        quizzes: { limit, used },
+        ...(this.isPaying(workspaceId) ? this.billing?.changes : {}),
+      } satisfies Schemas["EntitlementsResponse"],
     ];
   }
 
@@ -428,7 +461,6 @@ export class FakeBackend {
       role: "USER",
       is_blocked: false,
       is_email_verified: this.isEmailVerified,
-      subscription_tier: "free",
       created_at: NOW,
       modified_at: NOW,
     };
@@ -459,7 +491,7 @@ export class FakeBackend {
     };
   }
 
-  private entitlements(): Schemas["EntitlementsResponse"] {
+  private entitlements(): DeployedEntitlements {
     return {
       plan: "trial",
       status: "active",

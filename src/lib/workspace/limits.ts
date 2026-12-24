@@ -8,10 +8,20 @@ export type InterviewLimitState =
   | { kind: "used" }
   | { kind: "no_plan" };
 
+/** The interviews of the current period, without the packs. */
+export function getPeriodInterviews({ interviews, usage }: Entitlements): number {
+  return Math.max(0, interviews.limit - usage.interviews_used - usage.interviews_reserved);
+}
+
+/** The interviews of the packs work only while a plan is in force. */
+export function getPackInterviews({ packs, status }: Entitlements): number {
+  return status === "active" ? packs.reduce((total, { left }) => total + left, 0) : 0;
+}
+
 export function getInterviewLimit(entitlements: Entitlements): InterviewLimitState {
-  const { interviews, usage, plan, status } = entitlements;
+  const { interviews, plan, status } = entitlements;
   if (interviews.needs_verified_email) return { kind: "needs_verified_email" };
-  const remaining = interviews.limit - usage.interviews_used - usage.interviews_reserved;
+  const remaining = getPeriodInterviews(entitlements) + getPackInterviews(entitlements);
   if (remaining > 0) return { kind: "available", remaining };
   if (plan === "trial") return { kind: "trial_used" };
   if (status !== "active") return { kind: "no_plan" };
