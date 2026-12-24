@@ -16,7 +16,7 @@ export function decodeAccessToken(token: string): AccessTokenClaims | null {
   }
 }
 
-/** The Backend renames ADMIN to PLATFORM_ADMIN in step 5.12, so both names are valid until then. */
+/** TEMP: remove ADMIN when the Backend that writes only PLATFORM_ADMIN into the tokens is deployed. */
 export function isPlatformAdmin(role: string | undefined): boolean {
   return role === "ADMIN" || role === "PLATFORM_ADMIN";
 }
