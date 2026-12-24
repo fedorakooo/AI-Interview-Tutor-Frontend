@@ -1386,9 +1386,9 @@
           "seats",
           "interviews",
           "usage",
+          "quizzes",
           "packs",
-          "payment",
-          "quizzes"
+          "payment"
         ],
         "title": "EntitlementsResponse",
         "type": "object"
