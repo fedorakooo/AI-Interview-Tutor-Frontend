@@ -12,6 +12,7 @@ import { featureFlags } from "@/lib/feature-flags";
 import { useAuth } from "@/lib/hooks/use-auth";
 import { useI18n } from "@/lib/i18n/provider";
 import { cn } from "@/lib/utils";
+import { useFeatures } from "@/lib/workspace/features";
 import { findHomeWorkspace } from "@/lib/workspace/permissions";
 import { useWorkspaces } from "@/lib/workspace/queries";
 
@@ -31,6 +32,7 @@ export function Sidebar({ className, onNavigate }: SidebarProps) {
   // The account pages belong to no workspace, but the way back must stay visible.
   const shown = current ?? (workspaceId ? undefined : findHomeWorkspace(workspaces));
 
+  const features = useFeatures(shown?.id);
   const accountItems: NavigationItem[] = [
     { href: "/organizations/new", label: "nav.newOrganization", icon: Plus },
     { href: "/profile", label: "nav.profile", icon: User },
@@ -83,7 +85,7 @@ export function Sidebar({ className, onNavigate }: SidebarProps) {
       <Separator />
 
       <nav aria-label={t("nav.label")} className="flex-1 space-y-1 overflow-y-auto p-4">
-        {shown && workspaceNavigation(shown).map(renderItem)}
+        {shown && workspaceNavigation(shown, features).map(renderItem)}
         <Separator className="my-3" />
         {accountItems.map(renderItem)}
       </nav>

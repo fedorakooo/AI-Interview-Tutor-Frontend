@@ -13,6 +13,7 @@ import { interviewsApi, type InterviewLanguage } from "@/lib/api/interviews";
 import {
   accountApi,
   workspacesApi,
+  type Entitlements,
   type RequestedPlan,
 } from "@/lib/api/workspaces";
 import { isInterviewOpen, isReportPending } from "@/lib/interview/status";
@@ -22,6 +23,7 @@ import { useWorkspace } from "./provider";
 
 const CV_POLL_MS = 3_000;
 const REPORT_POLL_MS = 4_000;
+const PAYMENT_POLL_MS = 3_000;
 
 const keys = queryKeys.workspace;
 
@@ -32,13 +34,18 @@ export function useWorkspaces() {
   });
 }
 
-export function useEntitlements() {
+/** `until` keeps reading while the entitlements do not show an expected change yet. */
+export function useEntitlements({
+  until = null,
+}: { until?: ((entitlements: Entitlements) => boolean) | null } = {}) {
   const { workspace, permissions } = useWorkspace();
   return useQuery({
     queryKey: keys.entitlements(workspace.id),
     queryFn: () => workspacesApi.entitlements(workspace.id),
     enabled: permissions.canViewBilling,
     staleTime: 0,
+    refetchInterval: ({ state }) =>
+      until && !(state.data && until(state.data)) ? PAYMENT_POLL_MS : false,
   });
 }
 

@@ -63,3 +63,17 @@ it("shows a member only the sections that open for them", () => {
     "nav.organization",
   ]);
 });
+
+it("shows the sections that the Backend has", () => {
+  const labels = workspaceNavigation(workspace({}), { knowledge: true, quizzes: true }).map(
+    ({ label }) => label,
+  );
+  expect(labels).toEqual(expect.arrayContaining(["nav.knowledge", "nav.quizzes"]));
+});
+
+it("shows the payments of an organization only to the owner and the admins", () => {
+  const canPay = (["owner", "admin", "member"] as const).map(
+    (role) => getWorkspacePermissions(workspace({ role })).canManagePayments,
+  );
+  expect(canPay).toEqual([true, true, false]);
+});
