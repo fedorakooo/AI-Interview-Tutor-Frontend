@@ -7,7 +7,6 @@ import { AdaptiveSetup } from "@/components/interview/adaptive-setup";
 import { CatalogueSetup } from "@/components/interview/catalogue-setup";
 import { JobSetup } from "@/components/interview/job-setup";
 import { SelfTrainingLinks } from "@/components/interview/self-training-links";
-import type { SetupOptionsValue } from "@/components/interview/setup-options";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useI18n } from "@/lib/i18n/provider";
 import type { SetupRequest, SetupSource } from "@/lib/interview/setup-request";
