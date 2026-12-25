@@ -26,8 +26,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --report-unused-disable-directives-severity error",
+    "typecheck": "tsc --noEmit --noUnusedLocals",
     "test": "vitest",
     "test:e2e": "playwright test"
   },
