@@ -5,7 +5,7 @@
 - See [README](README.md) for Node.js versions and local integration. Run `make help` for commands.
 - Run `make check` after code changes. Run `make build` for production configuration or routing changes and `make test-e2e` for browser flows.
 - Keep TypeScript strict. Validate external data before relying on its type.
-- Check [client messages](src/lib/types/interview.ts) and the server contract together when changing WebSocket behavior. Mocked tests alone cannot establish compatibility.
+- Check [client messages](src/lib/contracts/interview-protocol.ts) and the server contract together when changing WebSocket behavior. Mocked tests alone cannot establish compatibility.
 
 ## Comments
 

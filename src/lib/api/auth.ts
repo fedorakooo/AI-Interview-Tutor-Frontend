@@ -1,45 +1,24 @@
 import { apiRequest, parseError } from "./client";
-import type {
-  PasswordResetTokenResponse,
-  ResetPasswordRequest,
-  TokenResponse,
-  UserCreateRequest,
-  UserResponse,
-} from "@/lib/types/auth";
+import { core, type CoreSchemas } from "./core";
 
-export type AccessTokenResponse = Pick<TokenResponse, "access_token" | "auth_type">;
-
-async function bffRequest(path: string, body?: Record<string, string>): Promise<AccessTokenResponse> {
-  const response = await fetch(path, {
-    method: "POST",
-    credentials: "same-origin",
-    headers: body ? { "Content-Type": "application/json" } : undefined,
-    body: body ? JSON.stringify(body) : undefined,
-  });
-
-  if (!response.ok) {
-    const errBody = await response.json().catch(() => ({}));
-    throw parseError(response.status, errBody);
-  }
-
-  return response.json() as Promise<AccessTokenResponse>;
-}
+export type AccessTokenResponse = Pick<CoreSchemas["TokenResponse"], "access_token" | "auth_type">;
 
 export const authApi = {
-  signup(data: UserCreateRequest) {
-    return apiRequest<UserResponse>("/api/v1/auth/signup", {
+  signup: (data: CoreSchemas["UserCreateRequest"]) =>
+    core.post("/api/v1/auth/signup", { body: data, auth: false }),
+
+  async login(username: string, password: string): Promise<AccessTokenResponse> {
+    const response = await fetch("/api/auth/login", {
       method: "POST",
-      body: data,
-      auth: false,
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password }),
     });
-  },
-
-  login(username: string, password: string) {
-    return bffRequest("/api/auth/login", { username, password });
-  },
-
-  refresh() {
-    return bffRequest("/api/auth/refresh");
+    if (!response.ok) {
+      const errBody = await response.json().catch(() => ({}));
+      throw parseError(response.status, errBody);
+    }
+    return response.json() as Promise<AccessTokenResponse>;
   },
 
   async logout() {
@@ -50,20 +29,22 @@ export const authApi = {
     }
   },
 
-  requestPasswordReset(email: string) {
-    return apiRequest<PasswordResetTokenResponse>("/api/v1/auth/reset-password", {
+  requestPasswordReset: (email: string) =>
+    apiRequest<unknown>("/api/v1/auth/reset-password", {
       method: "POST",
       form: { email },
       auth: false,
-    });
-  },
+    }),
 
-  confirmPasswordReset(token: string, data: ResetPasswordRequest) {
-    return apiRequest<{ detail: string }>(`/api/v1/auth/reset-password/${token}`, {
-      method: "POST",
-      body: data,
+  confirmPasswordReset: (token: string, newPassword: string) =>
+    core.post("/api/v1/auth/reset-password/{token}", {
+      path: { token },
+      body: { new_password: newPassword },
       auth: false,
-    });
-  },
-};
+    }),
 
+  requestEmailVerification: () => core.post("/api/v1/auth/verify-email"),
+
+  confirmEmail: (token: string) =>
+    core.post("/api/v1/auth/verify-email/{token}", { path: { token }, auth: false }),
+};

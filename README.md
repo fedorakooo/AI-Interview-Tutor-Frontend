@@ -1,6 +1,6 @@
 # AI Interview Tutor Frontend
 
-**The web interface for technical interview preparation.** This repository contains the Next.js routes and components for account access, candidate onboarding, interview sessions, reports, and practice screens.
+**The web interface for technical interview preparation.** This repository contains the Next.js routes and components for account access, written interviews with an AI interviewer, reports, and progress charts.
 
 [![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)](package.json)
 [![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)](package.json)
@@ -16,24 +16,22 @@
 
 ## Requirements
 
-Install Node.js 20.19+ (20.x), 22.13+ (22.x), or 24+ and GNU Make. You can also use the npm commands in [package.json](package.json) directly.
+Install Node.js 20.19+ (20.x), 22.13+ (22.x), or 24+ and GNU Make. The npm scripts in [package.json](package.json) also work directly.
 
 ## Quick start
-
-From the repository root, copy the template only if you have no local configuration.
 
 ```bash
 make setup
 test -f .env.local || cp .env.local.example .env.local
 ```
 
-Set the endpoint URLs in `.env.local` for the environment you want to use, then start the dev server.
+The template points to a local gateway on port 8080. The [Infra repository](https://github.com/fedorakooo/AI-Interview-Tutor-Infra) describes how to start it together with the Backend. The Backend must allow this origin: `CORS_ALLOWED_ORIGINS='["http://localhost:3000"]'`. Then start the dev server.
 
 ```bash
 make dev
 ```
 
-Open [localhost:3000](http://localhost:3000).
+Open [localhost:3000](http://localhost:3000) using the exact hostname allowed by Backend CORS.
 
 ## Configuration
 
@@ -42,29 +40,48 @@ Open [localhost:3000](http://localhost:3000).
 | `NEXT_PUBLIC_APP_URL` | Browser-visible URL of this app |
 | `NEXT_PUBLIC_API_BASE_URL` | Base URL for REST requests |
 | `NEXT_PUBLIC_WS_BASE_URL` | Base URL for WebSocket connections |
+| `NEXT_PUBLIC_FEATURE_ADMIN_OPS` | Shows the operations page to platform admins |
 
-See the [environment template](.env.local.example) for defaults and feature flags.
-
-For the local gateway, follow the [Infra setup](https://github.com/fedorakooo/AI-Interview-Tutor-Infra). The current interview client uses a different WebSocket handshake from Interview Runtime.
+See the [environment template](.env.local.example) for the defaults. The plan page follows the Backend: it offers a payment only when the Backend has a payment provider, and it shows no limits for a self-hosted installation.
 
 ## Development
 
-Run `make help` for available commands and `make check` for lint, type checks and unit tests. Use `make build` to check the production build after configuring the public URLs.
+Run `make help` for available targets. Use `make check` to validate contracts, lint, type-check and run unit tests. Use `make build` for the production build.
 
 ## Testing
 
-Install Chromium once with `npx playwright install chromium`, then run `make test-e2e`. Playwright starts its own server on port 3100. The browser tests use mocked API responses.
+Install Chromium once with `npx playwright install chromium`, then run `make test-e2e`.
 
-The equivalent npm commands for individual checks are below.
+The browser tests replace the Backend with a fake in [e2e/support](e2e/support/), so they need no running services. These variables are optional:
 
-```bash
-npm run lint
-npm run typecheck
-npm test -- --run
-npx playwright install chromium
-npm run test:e2e
-npm run build
-```
+| Variable | Purpose |
+| --- | --- |
+| `E2E_PORT` | Port of the tested app, 3000 by default |
+| `E2E_CHANNEL` | An installed browser instead of the one of Playwright, for example `msedge` |
+| `NEXT_DIST_DIR` | Another build folder, so a build does not disturb a running dev server. Next.js then adds it to `tsconfig.json`, so restore that file |
+
+### Contracts with the Backend
+
+The types in [src/lib/contracts](src/lib/contracts/) are generated from copies of the Backend schemas in [contracts](contracts/README.md). `npm run contracts:sync` updates them, and `npm run contracts:check` fails in CI when they differ.
+
+### Interview connection
+
+[conversation.ts](src/lib/interview/conversation.ts) is a pure reducer that holds every rule of the conversation. [connection.ts](src/lib/interview/connection.ts) moves frames between it and the socket. The connection token goes only into the first message, and every reconnect takes a new one.
+
+### Extension point
+
+Another edition can add menu items and pages without changes to the files of this repository. It replaces the folder [src/extension](src/extension/) before `next build`, for example with a `COPY` in its Dockerfile. The folder must have two modules, and the stubs of the open edition are both empty.
+
+| Module | Export | Purpose |
+| --- | --- | --- |
+| `navigation.ts` | `extensionNavigation(workspace)` | Menu items for a workspace and the role in it, with texts in both languages |
+| `pages.ts` | `extensionPages` | Pages under `/w/{workspaceId}/`, as a path like `samples/:sampleId` and a client component that gets `params` |
+
+- The types are in [types.ts](src/lib/extension/types.ts). Other files in the folder are free, and `@/` works in them.
+- A page is inside the workspace, so `useWorkspace()` works in it. It must check the role itself, because a hidden menu item does not close an address.
+- The routes of this repository win over an extension page with the same address.
+- The links of emails can use `/workspace-page/{path}?workspace_id={id}`. It leads to `/w/{id}/{path}` and keeps the rest of the query, also through the login.
+- `navigation.ts` is a part of every page. Keep the pages out of its imports.
 
 ## License
 

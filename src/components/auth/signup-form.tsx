@@ -1,20 +1,28 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect } from "react";
-import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { InvitationNotice } from "@/components/auth/invitation-notice";
+import { FormField } from "@/components/common/form-field";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { loginPath, safeRedirect } from "@/lib/auth/redirect";
 import { useAuth } from "@/lib/hooks/use-auth";
+import { useRedirectSignedIn } from "@/lib/hooks/use-redirect-signed-in";
+import { useI18n } from "@/lib/i18n/provider";
+import { errorMessage } from "@/lib/utils/error-message";
 import { signupSchema, type SignupFormValues } from "@/lib/validations/auth";
-import { handleApiError } from "@/lib/utils/handle-api-error";
 
 export function SignupForm() {
   const router = useRouter();
-  const { signup, logout, isAuthenticated, isLoading } = useAuth();
+  // An invitation sends a new person here, and the way back to it must survive.
+  const target = safeRedirect(useSearchParams().get("redirect"));
+  const { signup } = useAuth();
+  const { t } = useI18n();
+  const [failure, setFailure] = useState<unknown>(null);
+  useRedirectSignedIn(target);
 
   const {
     register,
@@ -32,83 +40,80 @@ export function SignupForm() {
     },
   });
 
-  useEffect(() => {
-    if (!isLoading && isAuthenticated) {
-      router.replace("/onboarding");
-    }
-  }, [isAuthenticated, isLoading, router]);
-
   const onSubmit = async (values: SignupFormValues) => {
+    setFailure(null);
     try {
       await signup(values);
-      router.push("/onboarding");
+      router.push(target);
     } catch (error) {
-      handleApiError(error, { onBlocked: logout });
+      setFailure(error);
     }
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+      <InvitationNotice target={target} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-2">
-          <Label htmlFor="first_name">First name</Label>
-          <Input id="first_name" autoComplete="given-name" {...register("first_name")} />
-          {errors.first_name && (
-            <p className="text-sm text-destructive">{errors.first_name.message}</p>
-          )}
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="second_name">Last name</Label>
-          <Input id="second_name" autoComplete="family-name" {...register("second_name")} />
-          {errors.second_name && (
-            <p className="text-sm text-destructive">{errors.second_name.message}</p>
-          )}
-        </div>
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="username">Username</Label>
-        <Input id="username" autoComplete="username" {...register("username")} />
-        {errors.username && (
-          <p className="text-sm text-destructive">{errors.username.message}</p>
-        )}
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="email">Email</Label>
-        <Input id="email" type="email" autoComplete="email" {...register("email")} />
-        {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="phone_number">Phone number</Label>
-        <Input id="phone_number" type="tel" autoComplete="tel" {...register("phone_number")} />
-        {errors.phone_number && (
-          <p className="text-sm text-destructive">{errors.phone_number.message}</p>
-        )}
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="password">Password</Label>
-        <Input
-          id="password"
-          type="password"
-          autoComplete="new-password"
-          {...register("password")}
+        <FormField
+          id="first_name"
+          label="auth.firstName"
+          autoComplete="given-name"
+          error={errors.first_name}
+          {...register("first_name")}
         />
-        {errors.password && (
-          <p className="text-sm text-destructive">{errors.password.message}</p>
-        )}
+        <FormField
+          id="second_name"
+          label="auth.lastName"
+          autoComplete="family-name"
+          error={errors.second_name}
+          {...register("second_name")}
+        />
       </div>
+      <FormField
+        id="username"
+        label="auth.username"
+        autoComplete="username"
+        error={errors.username}
+        {...register("username")}
+      />
+      <FormField
+        id="email"
+        label="auth.email"
+        type="email"
+        autoComplete="email"
+        error={errors.email}
+        {...register("email")}
+      />
+      <FormField
+        id="phone_number"
+        label="auth.phone"
+        type="tel"
+        autoComplete="tel"
+        error={errors.phone_number}
+        {...register("phone_number")}
+      />
+      <FormField
+        id="password"
+        label="auth.password"
+        type="password"
+        autoComplete="new-password"
+        error={errors.password}
+        {...register("password")}
+      />
 
-      <Button type="submit" className="w-full" disabled={isSubmitting || isLoading}>
-        {isSubmitting ? "Creating account..." : "Create account"}
+      {failure !== null && (
+        <p role="alert" className="text-sm text-destructive">
+          {errorMessage(failure, t)}
+        </p>
+      )}
+      <Button type="submit" className="w-full" disabled={isSubmitting}>
+        {t(isSubmitting ? "auth.creating" : "auth.create")}
       </Button>
 
       <p className="text-center text-sm text-muted-foreground">
-        Already have an account?{" "}
-        <Link href="/login" className="text-primary underline-offset-4 hover:underline">
-          Sign in
+        {t("auth.haveAccount")}{" "}
+        <Link href={loginPath(target)} className="text-primary underline-offset-4 hover:underline">
+          {t("auth.signIn")}
         </Link>
       </p>
     </form>

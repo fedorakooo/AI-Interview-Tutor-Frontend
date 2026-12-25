@@ -1,11 +1,15 @@
 import { env } from "@/lib/env";
 import { tokenStore } from "@/lib/auth/token-store";
 
+export const NETWORK_ERROR = "NETWORK_ERROR";
+
 export class AppError extends Error {
   constructor(
     message: string,
     public status: number,
     public errorCode?: string,
+    /** The whole body, because some codes come with a field such as `active_session_id`. */
+    public details: Record<string, unknown> = {},
   ) {
     super(message);
     this.name = "AppError";
@@ -14,41 +18,45 @@ export class AppError extends Error {
 
 let refreshPromise: Promise<string | null> | null = null;
 
-async function refreshAccessToken(): Promise<string | null> {
-  if (!refreshPromise) {
-    refreshPromise = (async () => {
-      const res = await fetch("/api/auth/refresh", {
-        method: "POST",
-        credentials: "same-origin",
-      });
+async function requestAccessToken(): Promise<string | null> {
+  const previous = tokenStore.getAccessToken();
+  const res = await fetch("/api/auth/refresh", {
+    method: "POST",
+    credentials: "same-origin",
+  }).catch(() => null);
 
-      if (!res.ok) return null;
-
-      const data = (await res.json()) as {
-        access_token: string;
-      };
-      tokenStore.setAccessToken(data.access_token);
-      return data.access_token;
-    })().finally(() => {
-      refreshPromise = null;
-    });
+  if (!res) return null;
+  if (!res.ok) {
+    // A login can finish while this request runs. Its token must stay.
+    if (res.status === 401 && tokenStore.getAccessToken() === previous) tokenStore.clear();
+    return null;
   }
+
+  const data = (await res.json()) as { access_token: string };
+  tokenStore.setAccessToken(data.access_token);
+  return data.access_token;
+}
+
+/**
+ * Exchange the refresh cookie for a new access token. The cookie works once, so parallel callers share one request and
+ * parallel tabs take turns.
+ */
+export async function refreshAccessToken(): Promise<string | null> {
+  refreshPromise ??= (async () =>
+    typeof navigator !== "undefined" && navigator.locks
+      ? await navigator.locks.request("ait-refresh", requestAccessToken)
+      : await requestAccessToken())().finally(() => {
+    refreshPromise = null;
+  });
   return refreshPromise;
 }
 
 export function parseError(status: number, body: unknown): AppError {
   if (body && typeof body === "object") {
-    const obj = body as Record<string, unknown>;
-    if (obj.detail && typeof obj.detail === "object") {
-      const detail = obj.detail as { error_code?: string; message?: string };
-      return new AppError(
-        detail.message ?? "Request failed",
-        status,
-        detail.error_code,
-      );
-    }
-    if (typeof obj.detail === "string") {
-      return new AppError(obj.detail, status, obj.error_code as string | undefined);
+    const details = body as Record<string, unknown>;
+    if (typeof details.detail === "string") {
+      const code = typeof details.code === "string" ? details.code : undefined;
+      return new AppError(details.detail, status, code, details);
     }
   }
   return new AppError("Request failed", status);
@@ -58,14 +66,18 @@ export interface RequestOptions extends Omit<RequestInit, "body"> {
   body?: unknown;
   auth?: boolean;
   form?: Record<string, string>;
-  retry?: boolean;
 }
 
-export async function apiRequest<T>(
-  path: string,
-  options: RequestOptions = {},
-): Promise<T> {
-  const { auth = true, body, form, retry = true, headers, ...init } = options;
+async function send(url: string, init: RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, init);
+  } catch {
+    throw new AppError("The server is not reachable", 0, NETWORK_ERROR);
+  }
+}
+
+export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const { auth = true, body, form, headers, ...init } = options;
 
   const reqHeaders = new Headers(headers);
 
@@ -90,13 +102,13 @@ export async function apiRequest<T>(
   }
 
   const url = `${env.NEXT_PUBLIC_API_BASE_URL}${path}`;
-  let response = await fetch(url, { ...init, headers: reqHeaders, body: reqBody });
+  let response = await send(url, { ...init, headers: reqHeaders, body: reqBody });
 
-  if (response.status === 401 && auth && retry) {
+  if (response.status === 401 && auth) {
     const newToken = await refreshAccessToken();
     if (newToken) {
       reqHeaders.set("Authorization", `Bearer ${newToken}`);
-      response = await fetch(url, { ...init, headers: reqHeaders, body: reqBody });
+      response = await send(url, { ...init, headers: reqHeaders, body: reqBody });
     }
   }
 

@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
-import type { TokenResponse } from "@/lib/types/auth";
+import type { CoreSchemas } from "@/lib/api/core";
+
+type TokenResponse = CoreSchemas["TokenResponse"];
 
 const REFRESH_COOKIE = "ait_refresh";
 

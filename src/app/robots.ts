@@ -9,7 +9,17 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: ["/", "/pricing", "/login", "/signup"],
-        disallow: ["/dashboard", "/admin", "/interview", "/practice", "/sessions", "/profile", "/tools", "/api"],
+        disallow: [
+          "/dashboard",
+          "/w/",
+          "/admin",
+          "/profile",
+          "/interview-report",
+          "/workspace-plan",
+          "/workspace-invitation",
+          "/verify-email",
+          "/api",
+        ],
       },
     ],
     sitemap: `${base}/sitemap.xml`,
