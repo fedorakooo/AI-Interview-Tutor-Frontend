@@ -1,9 +1,6 @@
 const truthy = new Set(["1", "true", "yes", "on"]);
 
-/**
- * Feature flags from NEXT_PUBLIC_FEATURE_* env vars.
- * Values are referenced statically so Next can inline them at build time.
- */
+// Next.js requires static references to inline these flags at build time.
 const FLAG_VALUES = {
   CODING_INTERVIEW: process.env.NEXT_PUBLIC_FEATURE_CODING_INTERVIEW,
   JD_MATCH: process.env.NEXT_PUBLIC_FEATURE_JD_MATCH,

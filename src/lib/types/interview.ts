@@ -41,7 +41,6 @@ export interface InterviewRuntimeStatus {
   started_at: string;
 }
 
-/** Client → Server WebSocket messages */
 export type ClientMessage =
   | { type: "user_message"; content: string }
   | { type: "voice_chunk"; transcript: string; content?: string }
@@ -72,7 +71,6 @@ export interface InterviewTranscript {
   messages: TranscriptMessage[];
 }
 
-/** Server → Client WebSocket messages */
 export type ServerMessage =
   | {
       type: "interview_started";
