@@ -18,6 +18,7 @@ export function ConfirmDialog({
   title,
   description,
   action,
+  actionVariant = "destructive",
   error,
   isPending,
   isDisabled = false,
@@ -29,6 +30,7 @@ export function ConfirmDialog({
   title: string;
   description: string;
   action: string;
+  actionVariant?: "destructive" | "default";
   /** The text of the refusal. */
   error?: string | null;
   isPending: boolean;
@@ -55,7 +57,7 @@ export function ConfirmDialog({
           <Button variant="outline" onClick={onClose}>
             {t("common.cancel")}
           </Button>
-          <Button variant="destructive" disabled={isPending || isDisabled} onClick={onConfirm}>
+          <Button variant={actionVariant} disabled={isPending || isDisabled} onClick={onConfirm}>
             {action}
           </Button>
         </DialogFooter>

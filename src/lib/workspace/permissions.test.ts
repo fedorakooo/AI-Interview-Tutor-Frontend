@@ -1,6 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { workspaceNavigation } from "@/components/layout/navigation";
 import { canManageRole, getWorkspacePermissions, type Workspace } from "./permissions";
+
+vi.mock("@/extension/navigation", () => ({ extensionNavigation: () => [] }));
 
 const workspace = (changes: Partial<Workspace>): Workspace => ({
   id: "team",
@@ -60,4 +62,28 @@ it("shows a member only the sections that open for them", () => {
     "nav.cvs",
     "nav.organization",
   ]);
+});
+
+it("shows the sections that the Backend has", () => {
+  const labels = workspaceNavigation(workspace({}), { knowledge: true, quizzes: true }).map(
+    ({ label }) => label,
+  );
+  expect(labels).toEqual(expect.arrayContaining(["nav.knowledge", "nav.quizzes"]));
+});
+
+it("names the page about the plan after what the installation has", () => {
+  const owner = workspace({ role: "owner" });
+  const labels = (label: "usage.title" | null) =>
+    workspaceNavigation(owner, undefined, label).map((item) => item.label);
+  expect(labels("usage.title")).toContain("usage.title");
+  expect(labels("usage.title")).not.toContain("nav.plan");
+  // Unknown yet: the wrong name must not flash.
+  expect(labels(null)).not.toContain("nav.plan");
+});
+
+it("shows the payments of an organization only to the owner and the admins", () => {
+  const canPay = (["owner", "admin", "member"] as const).map(
+    (role) => getWorkspacePermissions(workspace({ role })).canManagePayments,
+  );
+  expect(canPay).toEqual([true, true, false]);
 });

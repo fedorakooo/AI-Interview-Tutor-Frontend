@@ -17,19 +17,24 @@ const KINDS: CatalogueTemplate["kind"][] = ["speciality", "technology"];
 
 export function CatalogueSetup({
   options,
+  initialTemplateId,
   onOptionsChange,
 }: {
   options: SetupOptionsValue;
+  /** Chosen until the person takes another one. */
+  initialTemplateId?: string;
   onOptionsChange: (options: SetupOptionsValue) => void;
 }) {
   const { t } = useI18n();
   const catalogue = useCatalogue(options.language);
   const start = useStartInterview();
   // The key stays the same in both languages, while every language has versions of its own.
-  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const [chosenKey, setChosenKey] = useState<string | null>(null);
   const [cvId, setCvId] = useState<string | null>(null);
 
-  const selected = catalogue.data?.find(({ key }) => key === selectedKey);
+  const selected = catalogue.data?.find(({ id, key }) =>
+    chosenKey ? key === chosenKey : id === initialTemplateId,
+  );
   const isLevelMissing = !!selected && !selected.levels.includes(options.level);
   const needsCv = selected?.cv_policy === "required" && !cvId;
 
@@ -60,8 +65,8 @@ export function CatalogueSetup({
         <RadioGroup
           aria-label={t("setup.choose")}
           className="space-y-6"
-          value={selectedKey}
-          onValueChange={(key) => setSelectedKey(String(key))}
+          value={selected?.key ?? null}
+          onValueChange={(key) => setChosenKey(String(key))}
         >
           {KINDS.map((kind) => {
             const templates = catalogue.data.filter((template) => template.kind === kind);

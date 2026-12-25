@@ -6,7 +6,12 @@ export type Member = CoreSchemas["MemberResponse"];
 export type Invitation = CoreSchemas["InvitationResponse"];
 export type AssignableRole = CoreSchemas["MemberRoleRequest"]["role"];
 export type RequestedPlan = CoreSchemas["PlanRequestCreateRequest"]["plan"];
-export type Entitlements = CoreSchemas["EntitlementsResponse"];
+export type Entitlements = Omit<CoreSchemas["EntitlementsResponse"], "quizzes"> & {
+  quizzes: CoreSchemas["QuizAllowanceResponse"] | null;
+};
+type NewField = "is_unlimited" | "packs" | "payment" | "quizzes";
+/** A Backend without the packs, the online payments and the quizzes leaves their fields out. */
+type AnyEntitlements = Omit<Entitlements, NewField> & Partial<Pick<Entitlements, NewField>>;
 
 export const MAX_CV_BYTES = 10 * 1024 * 1024;
 
@@ -15,8 +20,18 @@ const W = "/api/v1/workspaces/{workspace_id}";
 export const workspacesApi = {
   list: () => core.get("/api/v1/workspaces"),
 
-  entitlements: (workspaceId: string) =>
-    core.get(`${W}/billing/entitlements`, { path: { workspace_id: workspaceId } }),
+  entitlements: async (workspaceId: string): Promise<Entitlements> => {
+    const found: AnyEntitlements = await core.get(`${W}/billing/entitlements`, {
+      path: { workspace_id: workspaceId },
+    });
+    return {
+      ...found,
+      is_unlimited: found.is_unlimited ?? false,
+      packs: found.packs ?? [],
+      payment: found.payment ?? null,
+      quizzes: found.quizzes ?? null,
+    };
+  },
 
   create: (name: string) => core.post("/api/v1/workspaces", { body: { name } }),
 

@@ -15,6 +15,11 @@ describe("dictionaries", () => {
     expect(text).not.toMatch(/\bfree plan|unlimited|бесплатн|безлимит|[$€₽]/i);
   });
 
+  it("does not repeat the full stop after a value that ends with one", () => {
+    expect(translate("ru", "pay.graceBody", { date: "8 янв. 2027 г." })).not.toContain("..");
+    expect(translate("en", "pay.graceBody", { date: "Jan 8, 2027" })).toContain("Jan 8, 2027. ");
+  });
+
   it("fills the parameters in", () => {
     expect(translate("ru", "setup.left", { remaining: 2 })).toBe("Осталось интервью: 2");
   });

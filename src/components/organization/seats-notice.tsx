@@ -9,7 +9,9 @@ import { useWorkspace } from "@/lib/workspace/provider";
 export type SeatProblem = "no_plan" | "no_seats" | null;
 
 /** Why nobody can be invited now. The Backend checks the same when it creates the invitation. */
-export function getSeatProblem({ plan, status, seats }: Entitlements): SeatProblem {
+export function getSeatProblem(entitlements: Entitlements): SeatProblem {
+  const { plan, status, seats, is_unlimited: isUnlimited } = entitlements;
+  if (isUnlimited) return null;
   if (!plan || status !== "active") return "no_plan";
   return seats.taken >= seats.total ? "no_seats" : null;
 }

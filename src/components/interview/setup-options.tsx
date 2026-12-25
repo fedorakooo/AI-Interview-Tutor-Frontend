@@ -61,18 +61,20 @@ export function SetupOptions({
   value,
   levels = LEVELS,
   isDisabled,
+  languageLabel = "setup.language",
   onChange,
 }: {
   value: SetupOptionsValue;
   /** The levels that the chosen template has. */
   levels?: InterviewLevel[];
   isDisabled?: boolean;
+  languageLabel?: TranslationKey;
   onChange: (value: SetupOptionsValue) => void;
 }) {
   return (
     <div className="grid gap-6 sm:grid-cols-2">
       <InlineChoice
-        title="setup.language"
+        title={languageLabel}
         options={INTERVIEW_LANGUAGES.map((code) => ({ value: code, label: `language.${code}` }))}
         value={value.language}
         isDisabled={isDisabled}

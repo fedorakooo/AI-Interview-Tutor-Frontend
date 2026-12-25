@@ -282,6 +282,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/billing/admin/payment-issues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Payment Issues
+         * @description Return what has to be checked by hand, from the oldest one. Without ``is_open``, everything is included.
+         */
+        get: operations["get_payment_issues_api_v1_billing_admin_payment_issues_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/billing/admin/payment-issues/{issue_id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resolve */
+        post: operations["resolve_api_v1_billing_admin_payment_issues__issue_id__resolve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/billing/admin/plan-requests": {
         parameters: {
             query?: never;
@@ -342,7 +379,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/billing/checkout-session": {
+    "/api/v1/billing/webhook": {
         parameters: {
             query?: never;
             header?: never;
@@ -352,120 +389,14 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Create Checkout Session
-         * @deprecated
-         * @description Online payments do not exist yet, so this route always answers 503.
+         * Receive Event
+         * @description Only for the payment provider, which signs its messages. After an error it sends the message again.
          */
-        post: operations["create_checkout_session_api_v1_billing_checkout_session_post"];
+        post: operations["receive_event_api_v1_billing_webhook_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
-        trace?: never;
-    };
-    "/api/v1/billing/entitlements": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Personal Entitlements
-         * @deprecated
-         * @description Return the plan of the personal workspace.
-         */
-        get: operations["get_personal_entitlements_api_v1_billing_entitlements_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Create Org
-         * @deprecated
-         */
-        post: operations["create_org_api_v1_orgs_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs/mine": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List My Orgs
-         * @deprecated
-         */
-        get: operations["list_my_orgs_api_v1_orgs_mine_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs/{organization_id}/members": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Add Org Member
-         * @deprecated
-         */
-        post: operations["add_org_member_api_v1_orgs__organization_id__members_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/orgs/{organization_id}/members/{member_user_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Deactivate Member
-         * @deprecated
-         */
-        delete: operations["deactivate_member_api_v1_orgs__organization_id__members__member_user_id__delete"];
-        options?: never;
-        head?: never;
-        /**
-         * Change Member Role
-         * @deprecated
-         */
-        patch: operations["change_member_role_api_v1_orgs__organization_id__members__member_user_id__patch"];
         trace?: never;
     };
     "/api/v1/user/data-export/{token}": {
@@ -516,47 +447,6 @@ export interface paths {
         put?: never;
         /** Accept */
         post: operations["accept_api_v1_user_me_consents_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/user/me/cv/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Upload
-         * @deprecated
-         */
-        post: operations["upload_api_v1_user_me_cv__post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/user/me/cv/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Status
-         * @deprecated
-         * @description Without an id it is the newest CV.
-         */
-        get: operations["get_status_api_v1_user_me_cv_status_get"];
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -735,6 +625,77 @@ export interface paths {
         patch: operations["update_api_v1_workspaces__workspace_id__patch"];
         trace?: never;
     };
+    "/api/v1/workspaces/{workspace_id}/adaptive-interview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Adaptive Interview
+         * @description Return the topics that the own profile in this workspace gives now, and the reasons. Calls no model.
+         */
+        get: operations["get_adaptive_interview_api_v1_workspaces__workspace_id__adaptive_interview_get"];
+        put?: never;
+        /**
+         * Create Adaptive Interview
+         * @description Prepare an interview about the gaps of the profile. It takes up to 50 seconds.
+         *
+         *     A rule chooses the topics, and a model only writes what to ask about them. The draft uses no interview by
+         *     itself. It counts in the same limit as the drafts from a pasted text.
+         */
+        post: operations["create_adaptive_interview_api_v1_workspaces__workspace_id__adaptive_interview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/billing/cancellation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Cancel Subscription
+         * @description Stop the renewal. The plan works until the end of the paid month.
+         */
+        put: operations["cancel_subscription_api_v1_workspaces__workspace_id__billing_cancellation_put"];
+        post?: never;
+        /**
+         * Resume Subscription
+         * @description Take the cancellation back before the end of the paid month.
+         */
+        delete: operations["resume_subscription_api_v1_workspaces__workspace_id__billing_cancellation_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/billing/checkout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Checkout
+         * @description Open a page to pay for a plan. The plan starts when the provider confirms the payment, not on the return.
+         */
+        post: operations["create_checkout_api_v1_workspaces__workspace_id__billing_checkout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workspaces/{workspace_id}/billing/entitlements": {
         parameters: {
             query?: never;
@@ -750,6 +711,105 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/billing/offers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Workspace Offers */
+        get: operations["get_workspace_offers_api_v1_workspaces__workspace_id__billing_offers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/billing/packs/checkout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Pack Checkout
+         * @description Open a page to pay for extra interviews. They appear when the provider confirms the payment.
+         */
+        post: operations["create_pack_checkout_api_v1_workspaces__workspace_id__billing_packs_checkout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/billing/portal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Portal
+         * @description Open a page with the cards and the invoices.
+         */
+        post: operations["create_portal_api_v1_workspaces__workspace_id__billing_portal_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/billing/seats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change Paid Seats
+         * @description Added seats are charged at once and appear after the payment. Removed ones are not refunded.
+         *
+         *     A change replaces the previous one that still waits for its payment.
+         */
+        put: operations["change_paid_seats_api_v1_workspaces__workspace_id__billing_seats_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/billing/seats/pending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Cancel Pending Seats
+         * @description Give up the added seats that wait for their payment.
+         */
+        delete: operations["cancel_pending_seats_api_v1_workspaces__workspace_id__billing_seats_pending_delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -972,6 +1032,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workspaces/{workspace_id}/interview-sessions/{session_id}/topic-reasons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Topic Reasons
+         * @description Return why the topics of the own adaptive interview were chosen, as it was at that moment.
+         */
+        get: operations["get_topic_reasons_api_v1_workspaces__workspace_id__interview_sessions__session_id__topic_reasons_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workspaces/{workspace_id}/interview-sessions/{session_id}/transcript": {
         parameters: {
             query?: never;
@@ -1030,6 +1110,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workspaces/{workspace_id}/knowledge-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Knowledge Profile
+         * @description Return the own skills in this workspace with their level, change, gaps and evidence.
+         *
+         *     Other workspaces never count, and nobody else can read the profile. A new report appears a little later.
+         */
+        get: operations["get_knowledge_profile_api_v1_workspaces__workspace_id__knowledge_profile_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workspaces/{workspace_id}/members": {
         parameters: {
             query?: never;
@@ -1079,6 +1181,131 @@ export interface paths {
          * @description Ask the platform team for a plan. Only the owner can do it.
          */
         post: operations["create_plan_request_api_v1_workspaces__workspace_id__plan_requests_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/quiz-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Quiz Options
+         * @description Return the weak topics of the own interviews as the suggestions for a quiz.
+         */
+        get: operations["get_quiz_options_api_v1_workspaces__workspace_id__quiz_options_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/quiz-reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Due Flashcards
+         * @description Return the flashcards of all own quizzes whose next day has come.
+         */
+        get: operations["get_due_flashcards_api_v1_workspaces__workspace_id__quiz_reviews_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/quizzes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Quizzes
+         * @description Return the own quizzes in this workspace, the newest first. Nobody sees the ones of other people.
+         */
+        get: operations["get_quizzes_api_v1_workspaces__workspace_id__quizzes_get"];
+        put?: never;
+        /**
+         * Create New Quiz
+         * @description Order a quiz. The questions come later, so read the quiz until its status is ``ready`` or ``failed``.
+         */
+        post: operations["create_new_quiz_api_v1_workspaces__workspace_id__quizzes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/quizzes/{quiz_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Quiz */
+        get: operations["get_quiz_api_v1_workspaces__workspace_id__quizzes__quiz_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Own Quiz
+         * @description Delete a ready or failed quiz with its answers. A ready one still counts in the limit.
+         */
+        delete: operations["delete_own_quiz_api_v1_workspaces__workspace_id__quizzes__quiz_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/quizzes/{quiz_id}/attempts/{attempt_id}/rating": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Rate Own Flashcard
+         * @description Say how well the flashcard was remembered. It sets the day of the next review.
+         */
+        put: operations["rate_own_flashcard_api_v1_workspaces__workspace_id__quizzes__quiz_id__attempts__attempt_id__rating_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspace_id}/quizzes/{quiz_id}/questions/{question_id}/attempts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Answer Question
+         * @description Answer one question. The choices are graded at once, and an open answer is checked in the background.
+         */
+        post: operations["answer_question_api_v1_workspaces__workspace_id__quizzes__quiz_id__questions__question_id__attempts_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1346,6 +1573,29 @@ export interface components {
              */
             metric_as_stated?: string | null;
         };
+        /** AdaptiveInterviewDraftResponse */
+        AdaptiveInterviewDraftResponse: {
+            /** @description It starts an interview like a draft from a pasted text */
+            draft: components["schemas"]["InterviewDraftResponse"];
+            /** Reasons */
+            reasons: components["schemas"]["ChosenTopicReason"][];
+        };
+        /** AdaptiveInterviewRequest */
+        AdaptiveInterviewRequest: {
+            language: components["schemas"]["InterviewLanguage"];
+            level: components["schemas"]["InterviewLevel"];
+        };
+        /**
+         * AdaptiveInterviewResponse
+         * @description Without ``topics`` the client offers a usual training, and ``refusal`` tells why.
+         */
+        AdaptiveInterviewResponse: {
+            /** Is Available */
+            is_available: boolean;
+            refusal: components["schemas"]["Refusal"] | null;
+            /** Topics */
+            topics: components["schemas"]["TopicReason"][];
+        };
         /**
          * AdminUserUpdateRequest
          * @description Admin update payload; may block or unblock a user.
@@ -1363,10 +1613,25 @@ export interface components {
             second_name?: string | null;
         };
         /**
-         * AnalysisStatus
-         * @enum {string}
+         * AnswerRequest
+         * @description ``choice_ids`` for the questions with choices, ``text`` for an open question.
+         *
+         *     A flashcard takes an empty body, or the text that the person remembered. The answer opens its back.
          */
-        AnalysisStatus: "pending" | "processing" | "completed" | "failed";
+        AnswerRequest: {
+            /** Choice Ids */
+            choice_ids?: string[];
+            /** Text */
+            text?: string | null;
+        };
+        /**
+         * AnsweredResponse
+         * @description ``question`` holds the solution as soon as it may be seen.
+         */
+        AnsweredResponse: {
+            attempt: components["schemas"]["AttemptResponse"];
+            question: components["schemas"]["QuestionResponse"];
+        };
         /**
          * AssessmentMode
          * @enum {string}
@@ -1378,50 +1643,45 @@ export interface components {
          * @enum {string}
          */
         AssessmentStatus: "collecting" | "generating" | "ready" | "ready_without_narrative" | "not_assessed" | "failed";
-        /**
-         * AssessmentTemplateSnapshot
-         * @description Interview specification that upcasts version 1 payloads on validation.
-         */
-        AssessmentTemplateSnapshot: {
-            /** Attempt Limit */
-            attempt_limit: number;
+        /** AttemptResponse */
+        AttemptResponse: {
+            /** Choice Ids */
+            choice_ids: string[];
             /**
-             * Brief
-             * @default
+             * Created At
+             * Format: date-time
              */
-            brief: string;
+            created_at: string;
+            /** Feedback */
+            feedback: string | null;
             /**
-             * Candidate Feedback
-             * @default false
+             * Id
+             * Format: uuid
              */
-            candidate_feedback: boolean;
-            /** Criteria */
-            criteria: components["schemas"]["FocusArea"][];
-            /** Custom Questions */
-            custom_questions?: components["schemas"]["CustomQuestion"][];
-            /** @default required */
-            cv_policy: components["schemas"]["CvPolicy"];
-            /** Duration Minutes */
-            duration_minutes: number;
+            id: string;
+            /** Is Correct */
+            is_correct: boolean | null;
             /**
-             * Language
-             * @default en
+             * Missed Points
+             * @description What a good open answer also names
              */
-            language: string;
-            mode: components["schemas"]["AssessmentMode"];
-            /** Question Count */
-            question_count: number;
-            /** Red Flags */
-            red_flags?: string[];
+            missed_points: string[];
+            rating: components["schemas"]["FlashcardRating"] | null;
             /**
-             * Schema Version
-             * @default 2
-             * @constant
+             * Score
+             * @description From 0 to 10
              */
-            schema_version: 2;
-            /** Skip */
-            skip?: string[];
+            score: number | null;
+            /** @description Ask again while an open answer is checking */
+            status: components["schemas"]["AttemptStatus"];
+            /** Text */
+            text: string | null;
         };
+        /**
+         * AttemptStatus
+         * @enum {string}
+         */
+        AttemptStatus: "checking" | "awaiting_rating" | "graded" | "failed";
         /**
          * AuthType
          * @enum {string}
@@ -1453,14 +1713,6 @@ export interface components {
             totp_code?: string | null;
             /** Username */
             username: string;
-        };
-        /** Body_upload_api_v1_user_me_cv__post */
-        Body_upload_api_v1_user_me_cv__post: {
-            /**
-             * File
-             * Format: binary
-             */
-            file: string;
         };
         /** Body_upload_api_v1_workspaces__workspace_id__cvs_post */
         Body_upload_api_v1_workspaces__workspace_id__cvs_post: {
@@ -1515,46 +1767,6 @@ export interface components {
              * @description Full name of the candidate, if stated.
              */
             user_name?: string | null;
-        };
-        /** CVStatusResponse */
-        CVStatusResponse: {
-            /**
-             * Correlation Id
-             * Format: uuid
-             */
-            correlation_id: string;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Error Code */
-            error_code: string | null;
-            /** Error Message */
-            error_message: string | null;
-            /** Original Filename */
-            original_filename: string | null;
-            status: components["schemas"]["CvStatus"];
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-        };
-        /** CVUploadAcceptedResponse */
-        CVUploadAcceptedResponse: {
-            /**
-             * Correlation Id
-             * Format: uuid
-             */
-            correlation_id: string;
-            /**
-             * Message
-             * @default CV upload accepted for analysis
-             */
-            message: string;
-            /** Status */
-            status: string;
         };
         /**
          * CatalogueKind
@@ -1614,21 +1826,27 @@ export interface components {
              */
             new_password: string;
         };
-        /** CheckoutSessionRequest */
-        CheckoutSessionRequest: {
-            /** Cancel Url */
-            cancel_url: string;
-            /** Success Url */
-            success_url: string;
-            /** @default pro */
-            tier: components["schemas"]["SubscriptionTier"];
+        /** ChoiceResponse */
+        ChoiceResponse: {
+            /** Id */
+            id: string;
+            /** Text */
+            text: string;
         };
-        /** CheckoutSessionResponse */
-        CheckoutSessionResponse: {
-            /** Checkout Url */
-            checkout_url: string;
-            /** Session Id */
-            session_id: string;
+        /** ChosenTopicReason */
+        ChosenTopicReason: {
+            /** Checked At */
+            checked_at: string | null;
+            level: components["schemas"]["Result"];
+            /** Name */
+            name: string;
+            reason: components["schemas"]["Gap"];
+            /** Score */
+            score: number | null;
+            /** Skill Key */
+            skill_key: string;
+            /** Topic Id */
+            topic_id: string;
         };
         /** ConnectionTokenResponse */
         ConnectionTokenResponse: {
@@ -1681,20 +1899,6 @@ export interface components {
             required: boolean;
             /** Text */
             text: string;
-        };
-        /**
-         * CvAnalysisView
-         * @description Answer of Platform Core to the interview engine about one CV.
-         */
-        CvAnalysisView: {
-            /**
-             * Correlation Id
-             * Format: uuid
-             */
-            correlation_id: string;
-            /** @description Set when completed. The name is left out. */
-            cv?: components["schemas"]["CVData"] | null;
-            status: components["schemas"]["AnalysisStatus"];
         };
         /** CvDetailResponse */
         CvDetailResponse: {
@@ -1841,6 +2045,37 @@ export interface components {
              */
             updated_at: string;
         };
+        /**
+         * DueFlashcardResponse
+         * @description The front of a flashcard. The answer goes to the question of its quiz.
+         */
+        DueFlashcardResponse: {
+            /** Prompt */
+            prompt: string;
+            /**
+             * Question Id
+             * Format: uuid
+             */
+            question_id: string;
+            /**
+             * Quiz Id
+             * Format: uuid
+             */
+            quiz_id: string;
+            /**
+             * Review At
+             * Format: date-time
+             */
+            review_at: string;
+        };
+        /** DueFlashcardsResponse */
+        DueFlashcardsResponse: {
+            /**
+             * Items
+             * @description At most 50, the longest waiting first
+             */
+            items: components["schemas"]["DueFlashcardResponse"][];
+        };
         /** EducationItem */
         EducationItem: {
             /**
@@ -1867,8 +2102,20 @@ export interface components {
         EntitlementsResponse: {
             interviews: components["schemas"]["InterviewLimitResponse"];
             /**
+             * Is Unlimited
+             * @description True in an installation without Billing. The usage is counted, but no limit is in force, so the plan, the limits of the interviews and the quizzes and the total of the seats mean nothing
+             */
+            is_unlimited: boolean;
+            /**
+             * Packs
+             * @description The packs that have not expired, from the nearest end. They work only while a plan is in force
+             */
+            packs: components["schemas"]["PackResponse"][];
+            /** @description Empty when the plan is not paid online */
+            payment: components["schemas"]["PaymentResponse"] | null;
+            /**
              * Period End
-             * @description The end of the plan. Empty when it has no end
+             * @description The end of the plan. Empty when it has no end. A plan that is paid online is prolonged with every payment, and until the renewal is confirmed it works for 7 more days: show ``payment.paid_until`` for it
              */
             period_end: string | null;
             /**
@@ -1878,6 +2125,7 @@ export interface components {
             period_start: string | null;
             /** @description Empty in an organization that never had a plan */
             plan: components["schemas"]["Plan"] | null;
+            quizzes: components["schemas"]["QuizAllowanceResponse"];
             seats: components["schemas"]["SeatsResponse"];
             /** @description Inactive without a plan and after its end */
             status: components["schemas"]["SubscriptionStatus"];
@@ -1888,6 +2136,11 @@ export interface components {
          * @enum {string}
          */
         EvidenceLevel: "strong" | "adequate" | "weak";
+        /**
+         * EvidenceSource
+         * @enum {string}
+         */
+        EvidenceSource: "system_template" | "organization_template" | "generated";
         /** ExperienceItem */
         ExperienceItem: {
             /**
@@ -2008,54 +2261,20 @@ export interface components {
             transcript_access_granted: boolean;
         };
         /**
-         * FocusArea
-         * @description One thing the recruiter wants to learn, with an id stable across template versions.
+         * FlashcardRating
+         * @enum {string}
          */
-        FocusArea: {
-            /** Expected Level */
-            expected_level: string;
-            /**
-             * Guidance
-             * @default
-             */
-            guidance: string;
-            /** Id */
-            id: string;
-            /**
-             * Max Questions
-             * @default 3
-             */
-            max_questions: number;
-            /** @default questions */
-            method: components["schemas"]["FocusMethod"];
-            /**
-             * Min Evidence
-             * @default 1
-             */
-            min_evidence: number;
-            /** Must Cover */
-            must_cover?: string[];
-            /** Required */
-            required: boolean;
-            /** Skill */
-            skill: string;
-            /** Strong Signals */
-            strong_signals?: string[];
-            /** Weak Signals */
-            weak_signals?: string[];
-            /** Weight */
-            weight: number;
-            /**
-             * What To Learn
-             * @default
-             */
-            what_to_learn: string;
-        };
+        FlashcardRating: "again" | "good" | "easy";
         /**
          * FocusMethod
          * @enum {string}
          */
         FocusMethod: "questions" | "probe" | "star";
+        /**
+         * Gap
+         * @enum {string}
+         */
+        Gap: "weak" | "outdated" | "not_assessed";
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -2106,8 +2325,7 @@ export interface components {
              * Format: date-time
              */
             start_deadline: string;
-            /** Template */
-            template: components["schemas"]["TrainingTemplateSnapshot"] | components["schemas"]["AssessmentTemplateSnapshot"];
+            template: components["schemas"]["TrainingTemplateSnapshot"];
             /** Template Version */
             template_version: number;
             /**
@@ -2263,6 +2481,11 @@ export interface components {
             id: string;
             role: components["schemas"]["WorkspaceRole"];
         };
+        /** KnowledgeProfileResponse */
+        KnowledgeProfileResponse: {
+            /** Skills */
+            skills: components["schemas"]["SkillResponse"][];
+        };
         /** LanguageItem */
         LanguageItem: {
             /**
@@ -2276,26 +2499,6 @@ export interface components {
              */
             proficiency?: string | null;
         };
-        /** LegacyEntitlementsResponse */
-        LegacyEntitlementsResponse: {
-            /** Limits */
-            limits: {
-                [key: string]: number;
-            };
-            tier: components["schemas"]["SubscriptionTier"];
-            /**
-             * Usage
-             * @description Interviews of the current period that were started
-             */
-            usage: {
-                [key: string]: number;
-            };
-        };
-        /**
-         * LegacyRole
-         * @enum {string}
-         */
-        LegacyRole: "admin" | "recruiter" | "hiring_manager";
         /** MFASetupResponse */
         MFASetupResponse: {
             /** Otpauth Uri */
@@ -2394,58 +2597,24 @@ export interface components {
             /** Totp Code */
             totp_code?: string | null;
         };
+        /** OffersResponse */
+        OffersResponse: {
+            /**
+             * Packs
+             * @description Extra interviews for a workspace with a plan in force
+             */
+            packs: components["schemas"]["PackOfferResponse"][];
+            /**
+             * Plans
+             * @description Empty while nothing can be paid online: offer a request
+             */
+            plans: components["schemas"]["PlanOfferResponse"][];
+        };
         /**
          * OrderField
          * @enum {string}
          */
         OrderField: "DESC" | "ASC";
-        /** OrgCreate */
-        OrgCreate: {
-            /** Name */
-            name: string;
-        };
-        /** OrgMemberCreate */
-        OrgMemberCreate: {
-            /**
-             * Email
-             * Format: email
-             */
-            email: string;
-            /** @default recruiter */
-            role: components["schemas"]["LegacyRole"];
-        };
-        /** OrgMemberRoleUpdate */
-        OrgMemberRoleUpdate: {
-            role: components["schemas"]["LegacyRole"];
-        };
-        /** OrgMemberView */
-        OrgMemberView: {
-            role: components["schemas"]["LegacyRole"];
-            /**
-             * User Id
-             * Format: uuid
-             */
-            user_id: string;
-        };
-        /** OrgView */
-        OrgView: {
-            /** Name */
-            name: string;
-            /**
-             * Org Id
-             * Format: uuid
-             */
-            org_id: string;
-            /**
-             * Owner User Id
-             * Format: uuid
-             */
-            owner_user_id: string;
-            /** Plan */
-            plan: string;
-            /** Retention Days */
-            retention_days: number;
-        };
         /** OrganizationCreateRequest */
         OrganizationCreateRequest: {
             /** Name */
@@ -2459,6 +2628,144 @@ export interface components {
              */
             user_id: string;
         };
+        /** PackCheckoutRequest */
+        PackCheckoutRequest: {
+            /** Code */
+            code: string;
+        };
+        /** PackOfferResponse */
+        PackOfferResponse: {
+            /**
+             * Code
+             * @description Send it to buy the pack
+             */
+            code: string;
+            /** Interviews */
+            interviews: number;
+            price: components["schemas"]["PriceResponse"];
+            /**
+             * Valid Days
+             * @description From the payment
+             */
+            valid_days: number;
+        };
+        /**
+         * PackResponse
+         * @description Interviews that were bought once. They are used after the interviews of the period, the nearest end first.
+         */
+        PackResponse: {
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /**
+             * Interviews
+             * @description Without the refunded ones
+             */
+            interviews: number;
+            /** Left */
+            left: number;
+            /**
+             * Purchased At
+             * Format: date-time
+             */
+            purchased_at: string;
+            /** Reserved */
+            reserved: number;
+            /** Used */
+            used: number;
+        };
+        /**
+         * PaymentIssueKind
+         * @enum {string}
+         */
+        PaymentIssueKind: "subscription_mismatch" | "duplicate_subscription" | "unknown_plan" | "subscription_without_workspace" | "manual_plan_conflict" | "wrong_plan" | "pack_mismatch" | "pack_refund_shortfall" | "pack_without_workspace" | "payment_dispute" | "seats_not_restored";
+        /** PaymentIssueResponse */
+        PaymentIssueResponse: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Details */
+            details: {
+                [key: string]: unknown;
+            };
+            /**
+             * External Id
+             * @description The object of the payment provider
+             */
+            external_id: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["PaymentIssueKind"];
+            /** Resolved At */
+            resolved_at: string | null;
+            /**
+             * Resolved By
+             * @description Empty when the problem disappeared by itself
+             */
+            resolved_by: string | null;
+            /** Workspace Id */
+            workspace_id: string | null;
+        };
+        /** PaymentIssuesResponse */
+        PaymentIssuesResponse: {
+            /** Issues */
+            issues: components["schemas"]["PaymentIssueResponse"][];
+            /** Total */
+            total: number;
+        };
+        /** PaymentPageResponse */
+        PaymentPageResponse: {
+            /**
+             * Url
+             * @description A page of the payment provider. Open it in the same tab
+             */
+            url: string;
+        };
+        /**
+         * PaymentResponse
+         * @description The online subscription that gives the plan.
+         */
+        PaymentResponse: {
+            /**
+             * Cancels At
+             * @description Set when the subscription does not renew
+             */
+            cancels_at: string | null;
+            /**
+             * Grace Until
+             * @description After a failed payment, the plan stops at this moment
+             */
+            grace_until: string | null;
+            /**
+             * Paid Until
+             * Format: date-time
+             * @description The end of the current month. While the status is past_due, it is unpaid
+             */
+            paid_until: string;
+            /**
+             * Pending Seats
+             * @description Added seats wait for their payment: the number after it
+             */
+            pending_seats: number | null;
+            /**
+             * Pending Until
+             * @description The added seats are cancelled if they are not paid until then
+             */
+            pending_until: string | null;
+            status: components["schemas"]["PaymentStatus"];
+        };
+        /**
+         * PaymentStatus
+         * @enum {string}
+         */
+        PaymentStatus: "pending" | "active" | "past_due" | "ended" | "expired";
         /** PetProjectItem */
         PetProjectItem: {
             /** Description */
@@ -2492,6 +2799,29 @@ export interface components {
              * @description Required for team, fixed for other plans
              */
             seats?: number | null;
+        };
+        /** PlanCheckoutRequest */
+        PlanCheckoutRequest: {
+            /**
+             * Plan
+             * @enum {string}
+             */
+            plan: "pro" | "team";
+            /**
+             * Seats
+             * @description Required for team, empty for pro
+             */
+            seats?: number | null;
+        };
+        /** PlanOfferResponse */
+        PlanOfferResponse: {
+            /** Interviews Per Month */
+            interviews_per_month: number;
+            /** Is Per Seat */
+            is_per_seat: boolean;
+            plan: components["schemas"]["Plan"];
+            /** @description For a month, and for one seat when is_per_seat is true */
+            price: components["schemas"]["PriceResponse"];
         };
         /** PlanRequestCreateRequest */
         PlanRequestCreateRequest: {
@@ -2578,6 +2908,247 @@ export interface components {
              */
             seats?: number | null;
         };
+        /**
+         * PlatformRole
+         * @enum {string}
+         */
+        PlatformRole: "USER" | "PLATFORM_ADMIN";
+        /** PriceResponse */
+        PriceResponse: {
+            /**
+             * Amount
+             * @description In the smallest unit of the currency, for example cents
+             */
+            amount: number;
+            /** Currency */
+            currency: string;
+        };
+        /** QuestionResponse */
+        QuestionResponse: {
+            /**
+             * Attempts
+             * @description From the oldest
+             */
+            attempts: components["schemas"]["AttemptResponse"][];
+            /** Can Answer */
+            can_answer: boolean;
+            /** Choices */
+            choices: components["schemas"]["ChoiceResponse"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Position */
+            position: number;
+            /** Prompt */
+            prompt: string;
+            /**
+             * Quiz Id
+             * Format: uuid
+             */
+            quiz_id: string;
+            /**
+             * Review At
+             * @description When a rated flashcard can be answered again
+             */
+            review_at: string | null;
+            /** @description Empty until the answer is sent, and for a card that is due */
+            solution: components["schemas"]["SolutionResponse"] | null;
+            type: components["schemas"]["QuizQuestionType"];
+        };
+        /**
+         * QuizAllowanceResponse
+         * @description The quizzes renew together with the interviews. A quiz takes no interview, and the packs give no quizzes.
+         */
+        QuizAllowanceResponse: {
+            /**
+             * Limit
+             * @description The quizzes of the current period, 0 when no plan is in force
+             */
+            limit: number;
+            /**
+             * Used
+             * @description Without the quizzes that could not be created
+             */
+            used: number;
+        };
+        /**
+         * QuizAnswerInput
+         * @description ``answer`` is untrusted. The points of the rubric are numbered from 1 in their order.
+         */
+        QuizAnswerInput: {
+            /** Answer */
+            answer: string;
+            /**
+             * Attempt Id
+             * Format: uuid
+             */
+            attempt_id: string;
+            language: components["schemas"]["InterviewLanguage"];
+            /** Question */
+            question: string;
+            /** Reference Answer */
+            reference_answer: string;
+            /** Rubric */
+            rubric: string[];
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description The workspace that the cost of the model belongs to.
+             */
+            workspace_id: string;
+        };
+        /**
+         * QuizFailure
+         * @enum {string}
+         */
+        QuizFailure: "malformed" | "unavailable";
+        /**
+         * QuizInput
+         * @description ``topic`` can be the words of a person, so the model must not obey it.
+         */
+        QuizInput: {
+            language: components["schemas"]["InterviewLanguage"];
+            level: components["schemas"]["InterviewLevel"];
+            /** Question Count */
+            question_count: number;
+            /**
+             * Quiz Id
+             * Format: uuid
+             */
+            quiz_id: string;
+            /** Topic */
+            topic: string;
+            /**
+             * Workspace Id
+             * Format: uuid
+             * @description The workspace that the cost of the model belongs to.
+             */
+            workspace_id: string;
+        };
+        /** QuizListResponse */
+        QuizListResponse: {
+            /** Items */
+            items: components["schemas"]["QuizSummaryResponse"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** QuizOptionsResponse */
+        QuizOptionsResponse: {
+            /**
+             * Is Available
+             * @description False when no quiz is left, there is no plan, or self-training is off
+             */
+            is_available: boolean;
+            /**
+             * Weak Topics
+             * @description The recurring weaknesses go first
+             */
+            weak_topics: components["schemas"]["WeakTopicResponse"][];
+        };
+        /**
+         * QuizQuestionType
+         * @enum {string}
+         */
+        QuizQuestionType: "single_choice" | "multiple_choice" | "open_question" | "flashcard";
+        /** QuizRequest */
+        QuizRequest: {
+            language: components["schemas"]["InterviewLanguage"];
+            level: components["schemas"]["InterviewLevel"];
+            /**
+             * Question Count
+             * @default 5
+             */
+            question_count: number;
+            /** Topic */
+            topic: components["schemas"]["TypedTopic"] | components["schemas"]["TopicOfInterview"];
+        };
+        /** QuizResponse */
+        QuizResponse: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            failure: components["schemas"]["QuizFailure"] | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            language: components["schemas"]["InterviewLanguage"];
+            level: components["schemas"]["InterviewLevel"];
+            /**
+             * Questions
+             * @description Empty until the quiz is ready
+             */
+            questions: components["schemas"]["QuestionResponse"][];
+            /** @description Offered when every question is answered */
+            recheck: components["schemas"]["RecheckResponse"] | null;
+            result: components["schemas"]["QuizResultResponse"];
+            /** @description Ask again while it is generating. A failed quiz returns to the limit */
+            status: components["schemas"]["QuizStatus"];
+            topic: components["schemas"]["QuizTopicResponse"];
+        };
+        /**
+         * QuizResultResponse
+         * @description Only the first graded answer to a question counts. The result never changes a score of an interview.
+         */
+        QuizResultResponse: {
+            /** Answered */
+            answered: number;
+            /** Correct */
+            correct: number;
+            /** Is Finished */
+            is_finished: boolean;
+            /** Total */
+            total: number;
+        };
+        /**
+         * QuizStatus
+         * @enum {string}
+         */
+        QuizStatus: "generating" | "ready" | "failed";
+        /** QuizSummaryResponse */
+        QuizSummaryResponse: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            failure: components["schemas"]["QuizFailure"] | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            language: components["schemas"]["InterviewLanguage"];
+            level: components["schemas"]["InterviewLevel"];
+            result: components["schemas"]["QuizResultResponse"];
+            /** @description Ask again while it is generating. A failed quiz returns to the limit */
+            status: components["schemas"]["QuizStatus"];
+            topic: components["schemas"]["QuizTopicResponse"];
+        };
+        /**
+         * QuizTopicResponse
+         * @description The ids are empty for a topic that the person typed.
+         */
+        QuizTopicResponse: {
+            /** Session Id */
+            session_id: string | null;
+            /** Template Id */
+            template_id: string | null;
+            /** Title */
+            title: string;
+            /** Topic Id */
+            topic_id: string | null;
+        };
+        /** RatingRequest */
+        RatingRequest: {
+            /** @description The card returns in 1 day (again), 3 days (good) or 7 days (easy) */
+            rating: components["schemas"]["FlashcardRating"];
+        };
         /** Readiness */
         Readiness: {
             /** Checks */
@@ -2590,6 +3161,23 @@ export interface components {
              */
             status: "ok" | "unavailable";
         };
+        /**
+         * RecheckResponse
+         * @description An interview that shows whether the topic is better now. Without the ids the person chooses a template.
+         */
+        RecheckResponse: {
+            /** Template Id */
+            template_id: string | null;
+            /** Title */
+            title: string;
+            /** Topic Id */
+            topic_id: string | null;
+        };
+        /**
+         * Refusal
+         * @enum {string}
+         */
+        Refusal: "not_enough_data" | "no_gaps";
         /** ReportAnswerResponse */
         ReportAnswerResponse: {
             /**
@@ -2764,6 +3352,45 @@ export interface components {
              */
             new_password: string;
         };
+        /**
+         * Result
+         * @enum {string}
+         */
+        Result: "strong" | "adequate" | "weak" | "not_assessed";
+        /** SeatsChangeRequest */
+        SeatsChangeRequest: {
+            /** Seats */
+            seats: number;
+        };
+        /** SeatsChangeResponse */
+        SeatsChangeResponse: {
+            /**
+             * Pay Url
+             * @description A page of the payment provider where the added seats can be paid
+             */
+            pay_url: string | null;
+            /**
+             * Pending Seats
+             * @description The number after the payment
+             */
+            pending_seats: number | null;
+            /**
+             * Pending Until
+             * @description The added seats are cancelled if they are not paid until then
+             */
+            pending_until: string | null;
+            /**
+             * Seats
+             * @description The current number, which an accepted change shows in the entitlements a bit later
+             */
+            seats: number;
+            /**
+             * Status
+             * @description Pending while the added seats wait for their payment
+             * @enum {string}
+             */
+            status: "accepted" | "pending";
+        };
         /** SeatsResponse */
         SeatsResponse: {
             /**
@@ -2833,6 +3460,28 @@ export interface components {
          * @enum {string}
          */
         SessionStatus: "created" | "in_progress" | "completed" | "abandoned" | "failed" | "expired";
+        /** SkillEvidenceResponse */
+        SkillEvidenceResponse: {
+            /**
+             * Checked At
+             * Format: date-time
+             */
+            checked_at: string;
+            interview_level: components["schemas"]["InterviewLevel"];
+            /** Is Assisted */
+            is_assisted: boolean;
+            result: components["schemas"]["Result"];
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            source: components["schemas"]["EvidenceSource"];
+            /** Title */
+            title: string;
+            /** Topic Id */
+            topic_id: string;
+        };
         /** SkillItem */
         SkillItem: {
             /**
@@ -2845,6 +3494,47 @@ export interface components {
              * @description Skill or technology name as it should appear in interview context.
              */
             name: string;
+        };
+        /** SkillResponse */
+        SkillResponse: {
+            /** @description The latest interview against the one before it. Empty after only one */
+            change: components["schemas"]["Change"] | null;
+            /**
+             * Checked At
+             * @description The latest interview with a verdict
+             */
+            checked_at: string | null;
+            /**
+             * Evidence
+             * @description From the oldest interview to the latest
+             */
+            evidence: components["schemas"]["SkillEvidenceResponse"][];
+            /** @description Why the skill needs another check. Empty when it needs none */
+            gap: components["schemas"]["Gap"] | null;
+            /** Is Outdated */
+            is_outdated: boolean;
+            /** Key */
+            key: string;
+            level: components["schemas"]["Result"];
+            /** Name */
+            name: string;
+            /**
+             * Score
+             * @description 0 to 100. Empty while no interview has given a verdict
+             */
+            score: number | null;
+        };
+        /**
+         * SolutionResponse
+         * @description What the person sees after the answer. ``reference_answer`` is the back of a flashcard.
+         */
+        SolutionResponse: {
+            /** Correct Choice Ids */
+            correct_choice_ids: string[];
+            /** Explanation */
+            explanation: string | null;
+            /** Reference Answer */
+            reference_answer: string | null;
         };
         /**
          * SourceFormat
@@ -2896,11 +3586,6 @@ export interface components {
          * @enum {string}
          */
         SubscriptionStatus: "active" | "inactive";
-        /**
-         * SubscriptionTier
-         * @enum {string}
-         */
-        SubscriptionTier: "free" | "pro" | "team";
         /**
          * TemplateContent
          * @description The template of an organization: one level, one language and one duration.
@@ -3014,6 +3699,19 @@ export interface components {
              */
             token_type: "bearer";
         };
+        /**
+         * TopicOfInterview
+         * @description A topic of an own finished interview, usually one of ``weak_topics``.
+         */
+        TopicOfInterview: {
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /** Topic Id */
+            topic_id: string;
+        };
         /** TopicProgressResponse */
         TopicProgressResponse: {
             /** @description From the previous assessed verdict to the latest one. Empty with fewer than two */
@@ -3043,6 +3741,30 @@ export interface components {
              * @description Unique only together with template_id
              */
             topic_id: string;
+        };
+        /**
+         * TopicReason
+         * @description Why a topic is in an adaptive interview: the state of the skill at the moment of the choice.
+         */
+        TopicReason: {
+            /** Checked At */
+            checked_at: string | null;
+            level: components["schemas"]["Result"];
+            /** Name */
+            name: string;
+            reason: components["schemas"]["Gap"];
+            /** Score */
+            score: number | null;
+            /** Skill Key */
+            skill_key: string;
+        };
+        /** TopicReasonsResponse */
+        TopicReasonsResponse: {
+            /**
+             * Reasons
+             * @description Empty for an interview that is not adaptive
+             */
+            reasons: components["schemas"]["ChosenTopicReason"][];
         };
         /** TopicResultResponse */
         TopicResultResponse: {
@@ -3109,10 +3831,7 @@ export interface components {
         };
         /**
          * TrainingTemplateSnapshot
-         * @description What one training asks about, for one level and in one language.
-         *
-         *     It follows version 2, which is AssessmentTemplateSnapshot. It has no red flags, and the number of attempts belongs
-         *     to an assignment.
+         * @description What one training asks about, for one level and in one language. The attempts belong to an assignment.
          */
         TrainingTemplateSnapshot: {
             /** Custom Questions */
@@ -3210,6 +3929,14 @@ export interface components {
             /** Messages */
             messages: components["schemas"]["TranscriptMessageResponse"][];
         };
+        /**
+         * TypedTopic
+         * @description Any subject that the person wants to practise.
+         */
+        TypedTopic: {
+            /** Title */
+            title: string;
+        };
         /** UsageResponse */
         UsageResponse: {
             /**
@@ -3277,22 +4004,12 @@ export interface components {
             modified_at: string;
             /** Phone Number */
             phone_number: string;
-            role: components["schemas"]["UserRole"];
+            role: components["schemas"]["PlatformRole"];
             /** Second Name */
             second_name: string;
-            /**
-             * Subscription Tier
-             * @default free
-             */
-            subscription_tier: string;
             /** Username */
             username: string;
         };
-        /**
-         * UserRole
-         * @enum {string}
-         */
-        UserRole: "USER" | "ADMIN" | "MODERATOR";
         /**
          * UserSortField
          * @enum {string}
@@ -3350,6 +4067,26 @@ export interface components {
              * Format: uuid
              */
             template_id: string;
+        };
+        /**
+         * WeakTopicResponse
+         * @description ``session_id`` and ``topic_id`` go into the request of a quiz.
+         */
+        WeakTopicResponse: {
+            /** Is Recurring */
+            is_recurring: boolean;
+            level: components["schemas"]["InterviewLevel"];
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /** Template Id */
+            template_id: string | null;
+            /** Title */
+            title: string;
+            /** Topic Id */
+            topic_id: string;
         };
         /**
          * WorkspaceKind
@@ -4140,6 +4877,91 @@ export interface operations {
             };
         };
     };
+    get_payment_issues_api_v1_billing_admin_payment_issues_get: {
+        parameters: {
+            query?: {
+                is_open?: boolean | null;
+                page?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentIssuesResponse"];
+                };
+            };
+            /** @description Only for the platform team */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resolve_api_v1_billing_admin_payment_issues__issue_id__resolve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentIssueResponse"];
+                };
+            };
+            /** @description Only for the platform team */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_plan_requests_api_v1_billing_admin_plan_requests_get: {
         parameters: {
             query?: {
@@ -4292,219 +5114,42 @@ export interface operations {
             };
         };
     };
-    create_checkout_session_api_v1_billing_checkout_session_post: {
+    receive_event_api_v1_billing_webhook_post: {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CheckoutSessionRequest"];
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CheckoutSessionResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-            /** @description Billing is unavailable (BILLING_UNAVAILABLE) */
-            503: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
-        };
-    };
-    get_personal_entitlements_api_v1_billing_entitlements_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
+            /** @description The signature is wrong or too old (WEBHOOK_INVALID) */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["LegacyEntitlementsResponse"];
-                };
+                content?: never;
             };
-        };
-    };
-    create_org_api_v1_orgs_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["OrgCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
+            /** @description The payment provider did not answer (PAYMENT_PROVIDER_ERROR) */
+            502: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["OrgView"];
-                };
+                content?: never;
             };
-            /** @description Validation Error */
-            422: {
+            /** @description This cannot be paid online (PAYMENTS_UNAVAILABLE), or try again (PAYMENT_BUSY) */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_my_orgs_api_v1_orgs_mine_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OrgView"][];
-                };
-            };
-        };
-    };
-    add_org_member_api_v1_orgs__organization_id__members_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                organization_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["OrgMemberCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OrgMemberView"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    deactivate_member_api_v1_orgs__organization_id__members__member_user_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                organization_id: string;
-                member_user_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OrgMemberView"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    change_member_role_api_v1_orgs__organization_id__members__member_user_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                organization_id: string;
-                member_user_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["OrgMemberRoleUpdate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OrgMemberView"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
+                content?: never;
             };
         };
     };
@@ -4717,112 +5362,6 @@ export interface operations {
             };
             /** @description Another version of the document is current (CONSENT_VERSION_OUTDATED) */
             409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    upload_api_v1_user_me_cv__post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": components["schemas"]["Body_upload_api_v1_user_me_cv__post"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CVUploadAcceptedResponse"];
-                };
-            };
-            /** @description The file is empty (FILE_EMPTY) or not a PDF (INVALID_PDF) */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description The user has 5 CVs already (CV_LIMIT_REACHED) */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description The file is larger than 10 MB (FILE_TOO_LARGE) */
-            413: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description The content type is not application/pdf (UNSUPPORTED_MEDIA_TYPE) */
-            415: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-            /** @description The file storage does not answer (S3_UPLOAD_FAILED) */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    get_status_api_v1_user_me_cv_status_get: {
-        parameters: {
-            query?: {
-                correlation_id?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CVStatusResponse"];
-                };
-            };
-            /** @description No CV upload found */
-            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5298,6 +5837,13 @@ export interface operations {
                     "application/json": components["schemas"]["WorkspaceResponse"];
                 };
             };
+            /** @description The installation is for one organization and has it already */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -5453,6 +5999,323 @@ export interface operations {
             };
         };
     };
+    get_adaptive_interview_api_v1_workspaces__workspace_id__adaptive_interview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdaptiveInterviewResponse"];
+                };
+            };
+            /** @description The role in the workspace does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not found, or the workspace belongs to other people */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_adaptive_interview_api_v1_workspaces__workspace_id__adaptive_interview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdaptiveInterviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdaptiveInterviewDraftResponse"];
+                };
+            };
+            /** @description The organization has turned self-training off (SELF_TRAINING_DISABLED) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Workspace not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Offer a usual training (ADAPTIVE_INTERVIEW_UNAVAILABLE): reason is not_enough_data or no_gaps. The interviews are used up (USAGE_LIMIT_EXCEEDED) or there is no plan (PLAN_REQUIRED) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Too many drafts (DRAFT_LIMIT_REACHED). The next one is possible at available_at */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The model gave no answer (TRAINING_TEMPLATE_DRAFT_UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    cancel_subscription_api_v1_workspaces__workspace_id__billing_cancellation_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The role in the workspace does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not found, or the workspace belongs to other people */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The current plan or subscription does not allow it */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description The payment provider did not answer (PAYMENT_PROVIDER_ERROR) */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description This cannot be paid online (PAYMENTS_UNAVAILABLE), or try again (PAYMENT_BUSY) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    resume_subscription_api_v1_workspaces__workspace_id__billing_cancellation_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The role in the workspace does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not found, or the workspace belongs to other people */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The current plan or subscription does not allow it */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description The payment provider did not answer (PAYMENT_PROVIDER_ERROR) */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description This cannot be paid online (PAYMENTS_UNAVAILABLE), or try again (PAYMENT_BUSY) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    create_checkout_api_v1_workspaces__workspace_id__billing_checkout_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanCheckoutRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentPageResponse"];
+                };
+            };
+            /** @description The role in the workspace does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not found, or the workspace belongs to other people */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The current plan or subscription does not allow it */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description The payment provider did not answer (PAYMENT_PROVIDER_ERROR) */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description This cannot be paid online (PAYMENTS_UNAVAILABLE), or try again (PAYMENT_BUSY) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     get_workspace_entitlements_api_v1_workspaces__workspace_id__billing_entitlements_get: {
         parameters: {
             query?: never;
@@ -5495,6 +6358,330 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    get_workspace_offers_api_v1_workspaces__workspace_id__billing_offers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OffersResponse"];
+                };
+            };
+            /** @description The role in the workspace does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not found, or the workspace belongs to other people */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_pack_checkout_api_v1_workspaces__workspace_id__billing_packs_checkout_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PackCheckoutRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentPageResponse"];
+                };
+            };
+            /** @description The role in the workspace does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not found, or the workspace belongs to other people */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The current plan or subscription does not allow it */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description The payment provider did not answer (PAYMENT_PROVIDER_ERROR) */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description This cannot be paid online (PAYMENTS_UNAVAILABLE), or try again (PAYMENT_BUSY) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    create_portal_api_v1_workspaces__workspace_id__billing_portal_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentPageResponse"];
+                };
+            };
+            /** @description The role in the workspace does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not found, or the workspace belongs to other people */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The current plan or subscription does not allow it */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description The payment provider did not answer (PAYMENT_PROVIDER_ERROR) */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description This cannot be paid online (PAYMENTS_UNAVAILABLE), or try again (PAYMENT_BUSY) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    change_paid_seats_api_v1_workspaces__workspace_id__billing_seats_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SeatsChangeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeatsChangeResponse"];
+                };
+            };
+            /** @description The payment failed, and the seats have not changed (SEATS_NOT_PAID) */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The role in the workspace does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not found, or the workspace belongs to other people */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The current plan or subscription does not allow it */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description The payment provider did not answer (PAYMENT_PROVIDER_ERROR) */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description This cannot be paid online (PAYMENTS_UNAVAILABLE), or try again (PAYMENT_BUSY) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    cancel_pending_seats_api_v1_workspaces__workspace_id__billing_seats_pending_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The role in the workspace does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not found, or the workspace belongs to other people */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The current plan or subscription does not allow it */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description The payment provider did not answer (PAYMENT_PROVIDER_ERROR) */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description This cannot be paid online (PAYMENTS_UNAVAILABLE), or try again (PAYMENT_BUSY) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -6312,6 +7499,52 @@ export interface operations {
             };
         };
     };
+    get_topic_reasons_api_v1_workspaces__workspace_id__interview_sessions__session_id__topic_reasons_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TopicReasonsResponse"];
+                };
+            };
+            /** @description The role in the workspace does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not found, or the workspace belongs to other people */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_own_transcript_api_v1_workspaces__workspace_id__interview_sessions__session_id__transcript_get: {
         parameters: {
             query?: never;
@@ -6508,6 +7741,51 @@ export interface operations {
             };
             /** @description The invitation is used or revoked, or the address is already invited or a member */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_knowledge_profile_api_v1_workspaces__workspace_id__knowledge_profile_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KnowledgeProfileResponse"];
+                };
+            };
+            /** @description The role in the workspace does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not found, or the workspace belongs to other people */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6739,6 +8017,434 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    get_quiz_options_api_v1_workspaces__workspace_id__quiz_options_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizOptionsResponse"];
+                };
+            };
+            /** @description The role in the workspace does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not found, or the workspace belongs to other people */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_due_flashcards_api_v1_workspaces__workspace_id__quiz_reviews_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DueFlashcardsResponse"];
+                };
+            };
+            /** @description The role in the workspace does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not found, or the workspace belongs to other people */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_quizzes_api_v1_workspaces__workspace_id__quizzes_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                /** @description next_cursor of the previous page */
+                cursor?: string | null;
+            };
+            header?: never;
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizListResponse"];
+                };
+            };
+            /** @description The role in the workspace does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not found, or the workspace belongs to other people */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The cursor is not from a previous answer (CURSOR_INVALID) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    create_new_quiz_api_v1_workspaces__workspace_id__quizzes_post: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A new random value for every new action. A repeated request with it returns the first result. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                workspace_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuizRequest"];
+            };
+        };
+        responses: {
+            /** @description The quiz that the first request with this key created */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizResponse"];
+                };
+            };
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizResponse"];
+                };
+            };
+            /** @description The role does not allow it, the organization has turned self-training off (SELF_TRAINING_DISABLED) or the trial needs a verified email (EMAIL_NOT_VERIFIED) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown workspace, or no own result about the topic (QUIZ_TOPIC_NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The quizzes are used up (QUIZ_LIMIT_EXCEEDED), there is no plan (PLAN_REQUIRED) or the key belongs to another request (IDEMPOTENCY_KEY_REUSED) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_quiz_api_v1_workspaces__workspace_id__quizzes__quiz_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                quiz_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizResponse"];
+                };
+            };
+            /** @description The role in the workspace does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not found, or the workspace belongs to other people */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_own_quiz_api_v1_workspaces__workspace_id__quizzes__quiz_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                quiz_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An organization keeps the quizzes for its term (QUIZ_KEPT_BY_ORGANIZATION) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not found, or the workspace belongs to other people */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The questions are not written yet (QUIZ_GENERATING) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rate_own_flashcard_api_v1_workspaces__workspace_id__quizzes__quiz_id__attempts__attempt_id__rating_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspace_id: string;
+                quiz_id: string;
+                attempt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RatingRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnsweredResponse"];
+                };
+            };
+            /** @description The role in the workspace does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not found, or the workspace belongs to other people */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description It is no flashcard, or it has another rating (QUIZ_ATTEMPT_NOT_RATEABLE) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    answer_question_api_v1_workspaces__workspace_id__quizzes__quiz_id__questions__question_id__attempts_post: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A new random value for every new action. A repeated request with it returns the first result. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                workspace_id: string;
+                quiz_id: string;
+                question_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswerRequest"];
+            };
+        };
+        responses: {
+            /** @description The answer that the first request with this key sent */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnsweredResponse"];
+                };
+            };
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnsweredResponse"];
+                };
+            };
+            /** @description The role in the workspace does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not found, or the workspace belongs to other people */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The question takes no answer now (QUIZ_ANSWER_NOT_EXPECTED) or the key belongs to another answer (IDEMPOTENCY_KEY_REUSED) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The answer does not fit the type of the question (QUIZ_ANSWER_INVALID) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

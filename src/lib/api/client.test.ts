@@ -32,6 +32,10 @@ describe("parseError", () => {
     expect(error.details.active_session_id).toBe("session");
   });
 
+  it("does not read the old name of the code", () => {
+    expect(parseError(409, { error_code: "OLD", detail: "Old" }).errorCode).toBeUndefined();
+  });
+
   it("returns a general message for an unknown body", () => {
     expect(parseError(500, null).message).toBe("Request failed");
   });

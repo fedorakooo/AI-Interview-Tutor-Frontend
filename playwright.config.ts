@@ -1,5 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const port = process.env.E2E_PORT ?? "3000";
+const baseURL = `http://localhost:${port}`;
+
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
@@ -8,23 +11,24 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: "list",
   use: {
-    baseURL: "http://localhost:3000",
+    baseURL,
     trace: "on-first-retry",
   },
   projects: [
     {
       name: "chromium",
-      use: { ...devices["Desktop Chrome"] },
+      // E2E_CHANNEL=chrome takes the installed browser instead of the downloaded one.
+      use: { ...devices["Desktop Chrome"], channel: process.env.E2E_CHANNEL },
     },
   ],
   webServer: {
-    command: "npm run dev",
+    command: `npm run dev -- --port ${port}`,
     env: {
-      NEXT_PUBLIC_API_BASE_URL: "http://localhost:3000",
-      NEXT_PUBLIC_WS_BASE_URL: "ws://localhost:3000",
-      NEXT_PUBLIC_APP_URL: "http://localhost:3000",
+      NEXT_PUBLIC_API_BASE_URL: baseURL,
+      NEXT_PUBLIC_WS_BASE_URL: baseURL.replace("http", "ws"),
+      NEXT_PUBLIC_APP_URL: baseURL,
     },
-    url: "http://localhost:3000",
+    url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },

@@ -3,6 +3,8 @@ export const WORKSPACE_SCOPE = "workspace";
 
 const workspace = (workspaceId: string) =>
   [WORKSPACE_SCOPE, workspaceId] as const;
+const quizzes = (workspaceId: string) =>
+  [...workspace(workspaceId), "quizzes"] as const;
 const interviews = (workspaceId: string) =>
   [...workspace(workspaceId), "interviews"] as const;
 const interview = (workspaceId: string, sessionId: string) =>
@@ -16,10 +18,13 @@ export const queryKeys = {
     dataExport: ["user", "data-export"] as const,
   },
   workspaces: ["workspaces"] as const,
+  features: ["features"] as const,
   workspace: {
     all: workspace,
     entitlements: (workspaceId: string) =>
       [...workspace(workspaceId), "entitlements"] as const,
+    offers: (workspaceId: string) =>
+      [...workspace(workspaceId), "offers"] as const,
     catalogue: (workspaceId: string, language: string) =>
       [...workspace(workspaceId), "catalogue", language] as const,
     members: (workspaceId: string) =>
@@ -33,6 +38,18 @@ export const queryKeys = {
     cvs: (workspaceId: string) => [...workspace(workspaceId), "cvs"] as const,
     progress: (workspaceId: string) =>
       [...workspace(workspaceId), "progress"] as const,
+    knowledge: (workspaceId: string) =>
+      [...workspace(workspaceId), "knowledge"] as const,
+    adaptiveInterview: (workspaceId: string) =>
+      [...workspace(workspaceId), "adaptive-interview"] as const,
+    quizzes,
+    quizList: (workspaceId: string) => [...quizzes(workspaceId), "list"] as const,
+    quizOptions: (workspaceId: string) =>
+      [...quizzes(workspaceId), "options"] as const,
+    quizReviews: (workspaceId: string) =>
+      [...quizzes(workspaceId), "reviews"] as const,
+    quiz: (workspaceId: string, quizId: string) =>
+      [...quizzes(workspaceId), "one", quizId] as const,
     interviews,
     interviewList: (workspaceId: string) =>
       [...interviews(workspaceId), "list"] as const,
@@ -45,6 +62,8 @@ export const queryKeys = {
       [...interview(workspaceId, sessionId), "feedback"] as const,
     sources: (workspaceId: string, sessionId: string) =>
       [...interview(workspaceId, sessionId), "sources"] as const,
+    topicReasons: (workspaceId: string, sessionId: string) =>
+      [...interview(workspaceId, sessionId), "topic-reasons"] as const,
   },
   admin: {
     users: (params?: object) => ["admin", "users", params] as const,
