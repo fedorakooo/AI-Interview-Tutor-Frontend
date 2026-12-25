@@ -10,6 +10,7 @@ export function getWorkspacePermissions(workspace: Workspace) {
   const isOrganizationOwner = !isPersonal && workspace.role === "owner";
   return {
     canViewBilling: isManager,
+    canManagePayments: isManager,
     canRequestPro: isPersonal && workspace.role === "owner",
     canRequestTeam: isOrganizationOwner,
     canManageMembers: isOrganizationManager,

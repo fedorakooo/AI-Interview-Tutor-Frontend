@@ -41,7 +41,11 @@ export function InviteForm() {
       </CardHeader>
       <CardContent className="space-y-4">
         {entitlements && !hasNoSeat && (
-          <p className="text-sm text-muted-foreground">{t("seats.taken", entitlements.seats)}</p>
+          <p className="text-sm text-muted-foreground">
+            {entitlements.is_unlimited
+              ? t("seats.count", { taken: entitlements.seats.taken })
+              : t("seats.taken", entitlements.seats)}
+          </p>
         )}
         {entitlements && <SeatsNotice entitlements={entitlements} />}
         <form

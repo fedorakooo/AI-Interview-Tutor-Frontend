@@ -55,8 +55,8 @@ export function parseError(status: number, body: unknown): AppError {
   if (body && typeof body === "object") {
     const details = body as Record<string, unknown>;
     if (typeof details.detail === "string") {
-      const code = details.code ?? details.error_code;
-      return new AppError(details.detail, status, code as string | undefined, details);
+      const code = typeof details.code === "string" ? details.code : undefined;
+      return new AppError(details.detail, status, code, details);
     }
   }
   return new AppError("Request failed", status);

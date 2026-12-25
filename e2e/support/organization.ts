@@ -2,6 +2,11 @@ import type { components } from "../../src/lib/contracts/platform-core";
 
 type Schemas = components["schemas"];
 type Role = Schemas["WorkspaceRole"];
+/** The Backend that is deployed today does not have these fields. */
+export type DeployedEntitlements = Omit<
+  Schemas["EntitlementsResponse"],
+  "is_unlimited" | "packs" | "payment" | "quizzes"
+>;
 export type Answer = [status: number, json: unknown];
 
 export type Person = {
@@ -116,6 +121,7 @@ export class FakeOrganization {
         this.setRole((body as Schemas["OwnershipTransferRequest"]).user_id, "owner");
         return [200, this.workspace(visitor.id)];
       case "GET /billing":
+        if (id !== "entitlements") return null;
         return isManager ? [200, this.entitlements()] : denied;
       case "POST /plan-requests":
         return isOwner ? null : denied;
@@ -216,7 +222,7 @@ export class FakeOrganization {
     return `${kind}-${this.lastId}`;
   }
 
-  private entitlements(): Schemas["EntitlementsResponse"] {
+  private entitlements(): DeployedEntitlements {
     return {
       plan: this.plan,
       status: this.plan ? "active" : "inactive",

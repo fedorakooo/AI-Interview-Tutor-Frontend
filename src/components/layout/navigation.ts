@@ -1,4 +1,6 @@
 import {
+  BookOpenCheck,
+  Brain,
   Building2,
   ChartLine,
   CreditCard,
@@ -12,6 +14,7 @@ import {
 } from "lucide-react";
 import { extensionNavigation } from "@/extension/navigation";
 import type { Locale, TranslationKey } from "@/lib/i18n/dictionaries";
+import { NO_FEATURES, type Features } from "@/lib/workspace/features";
 import { workspacePaths } from "@/lib/workspace/paths";
 import { getWorkspacePermissions, type Workspace } from "@/lib/workspace/permissions";
 
@@ -25,7 +28,11 @@ export type NavigationItem = {
 };
 
 /** The sections of one workspace, together with those of the extension. */
-export function workspaceNavigation(workspace: Workspace): NavigationItem[] {
+export function workspaceNavigation(
+  workspace: Workspace,
+  features: Features = NO_FEATURES,
+  planLabel: TranslationKey | null = "nav.plan",
+): NavigationItem[] {
   const paths = workspacePaths(workspace.id);
   const permissions = getWorkspacePermissions(workspace);
   return [
@@ -35,6 +42,12 @@ export function workspaceNavigation(workspace: Workspace): NavigationItem[] {
       : []),
     { href: paths.interviews, label: "nav.history", icon: History, isExact: true },
     { href: paths.progress, label: "nav.progress", icon: ChartLine },
+    ...(features.knowledge
+      ? [{ href: paths.knowledge, label: "nav.knowledge", icon: Brain } as const]
+      : []),
+    ...(features.quizzes
+      ? [{ href: paths.quizzes, label: "nav.quizzes", icon: BookOpenCheck } as const]
+      : []),
     // The CVs stay reachable after an organization turns self-training off, or nobody could delete them.
     { href: paths.cvs, label: "nav.cvs", icon: FileText },
     ...extensionNavigation(workspace).map(({ path, ...item }) => ({
@@ -47,8 +60,8 @@ export function workspaceNavigation(workspace: Workspace): NavigationItem[] {
     ...(permissions.canManageMembers
       ? [{ href: paths.members, label: "nav.members", icon: Users } as const]
       : []),
-    ...(permissions.canViewBilling
-      ? [{ href: paths.plan, label: "nav.plan", icon: CreditCard } as const]
+    ...(permissions.canViewBilling && planLabel
+      ? [{ href: paths.plan, label: planLabel, icon: CreditCard } as const]
       : []),
     ...(workspace.kind === "organization"
       ? [{ href: paths.settings, label: "nav.organization", icon: Building2 } as const]

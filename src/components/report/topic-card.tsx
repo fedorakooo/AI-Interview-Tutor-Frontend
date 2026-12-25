@@ -4,6 +4,7 @@ import { Lightbulb } from "lucide-react";
 import Link from "next/link";
 import { VerdictBadge } from "@/components/report/verdict-badge";
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { ReportTopic } from "@/lib/api/interviews";
 import type { TranslationKey } from "@/lib/i18n/dictionaries";
@@ -27,9 +28,12 @@ function Points({ title, items }: { title: TranslationKey; items: string[] }) {
 export function TopicCard({
   topic,
   transcriptPath,
+  quizPath,
 }: {
   topic: ReportTopic;
   transcriptPath: string;
+  /** Where a quiz about this topic can be created. */
+  quizPath?: string;
 }) {
   const { t } = useI18n();
   return (
@@ -55,6 +59,11 @@ export function TopicCard({
             <h4 className="font-medium">{t("report.improvement")}</h4>
             <p className="whitespace-pre-wrap">{topic.improvement}</p>
           </div>
+        )}
+        {quizPath && topic.verdict === "weak" && (
+          <Link href={quizPath} className={buttonVariants({ variant: "outline", size: "sm" })}>
+            {t("knowledge.practise")}
+          </Link>
         )}
         {topic.answers.length > 0 && (
           <details>

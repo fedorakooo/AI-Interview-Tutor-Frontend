@@ -8,7 +8,7 @@ import { InterviewRow } from "@/components/interview/interview-row";
 import { SelfTrainingLinks } from "@/components/interview/self-training-links";
 import { buttonVariants } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n/provider";
-import { getInterviewLimit } from "@/lib/workspace/limits";
+import { canStartInterview, getInterviewLimit } from "@/lib/workspace/limits";
 import { useWorkspace } from "@/lib/workspace/provider";
 import { useEntitlements, useInterviews } from "@/lib/workspace/queries";
 
@@ -22,7 +22,7 @@ export function OverviewScreen() {
   const recent = interviews.data?.pages[0]?.interviews.slice(0, RECENT);
 
   const limit = entitlements.data && getInterviewLimit(entitlements.data);
-  const canStart = permissions.canTrainAlone && (!limit || limit.kind === "available");
+  const canStart = permissions.canTrainAlone && (!limit || canStartInterview(limit));
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
@@ -51,7 +51,7 @@ export function OverviewScreen() {
           <LoadingState rows={1} />
         ) : !entitlements.data ? (
           <ErrorState error={entitlements.error} onRetry={() => void entitlements.refetch()} />
-        ) : limit?.kind === "available" ? (
+        ) : limit && canStartInterview(limit) ? (
           <UsageCard entitlements={entitlements.data} />
         ) : (
           <LimitReached entitlements={entitlements.data} />
