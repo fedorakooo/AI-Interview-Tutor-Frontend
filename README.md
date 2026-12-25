@@ -14,42 +14,24 @@
 
 ---
 
-## What a person can do
+## Requirements
 
-Every screen of a workspace lives under `/w/{workspaceId}`, so the address names the workspace, and two tabs can show two of them.
-
-| Section | Address |
-| --- | --- |
-| Overview, plan, limits, payment and packs | `/w/{id}`, `/w/{id}/plan` |
-| New interview from the catalogue or a job description | `/w/{id}/interviews/new` |
-| Interview, report, transcript | `/w/{id}/interviews/{sessionId}`, `…/report`, `…/transcript` |
-| Skills with their evidence, adaptive interview | `/w/{id}/knowledge` |
-| Quizzes and cards to repeat | `/w/{id}/quizzes`, `/w/{id}/quizzes/{quizId}`, `/w/{id}/quizzes/review` |
-| History and progress by topic | `/w/{id}/interviews`, `/w/{id}/progress` |
-| CVs | `/w/{id}/cvs` |
-| Create an organization | `/organizations/new` |
-| Members, roles and invitations | `/w/{id}/members`, `/workspace-invitation` |
-| Templates of an organization | `/w/{id}/templates` |
-| Name, self-training, transfer and closing of an organization | `/w/{id}/settings` |
-
-[permissions.ts](src/lib/workspace/permissions.ts) hides the actions that a role does not have. The Backend checks every request again.
+Install Node.js 20.19+ (20.x), 22.13+ (22.x), or 24+ and GNU Make. The npm scripts in [package.json](package.json) also work directly.
 
 ## Quick start
 
-Install Node.js 20.9 or later and run these commands from the frontend repository root.
-
 ```bash
-npm ci
-cp .env.local.example .env.local
+make setup
+test -f .env.local || cp .env.local.example .env.local
 ```
 
 The template points to a local gateway on port 8080. The [Infra repository](https://github.com/fedorakooo/AI-Interview-Tutor-Infra) describes how to start it together with the Backend. The Backend must allow this origin: `CORS_ALLOWED_ORIGINS='["http://localhost:3000"]'`. Then start the dev server.
 
 ```bash
-npm run dev
+make dev
 ```
 
-Open [localhost:3000](http://localhost:3000) and not `127.0.0.1`, because the Backend compares the origin.
+Open [localhost:3000](http://localhost:3000) using the exact hostname allowed by Backend CORS.
 
 ## Configuration
 
@@ -64,13 +46,11 @@ See the [environment template](.env.local.example) for the defaults. The plan pa
 
 ## Development
 
-```bash
-npm run lint
-npm run typecheck
-npm run build
-npm test -- --run
-npm run test:e2e
-```
+Run `make help` for available targets. Use `make check` to validate contracts, lint, type-check and run unit tests. Use `make build` for the production build.
+
+## Testing
+
+Install Chromium once with `npx playwright install chromium`, then run `make test-e2e`.
 
 The browser tests replace the Backend with a fake in [e2e/support](e2e/support/), so they need no running services. These variables are optional:
 
@@ -102,8 +82,6 @@ Another edition can add menu items and pages without changes to the files of thi
 - The routes of this repository win over an extension page with the same address.
 - The links of emails can use `/workspace-page/{path}?workspace_id={id}`. It leads to `/w/{id}/{path}` and keeps the rest of the query, also through the login.
 - `navigation.ts` is a part of every page. Keep the pages out of its imports.
-
-The [App Router](src/app/) defines pages and auth handlers. Shared UI components live in [src/components](src/components/), and [src/lib](src/lib/) holds API clients, hooks, and utilities.
 
 ## License
 
