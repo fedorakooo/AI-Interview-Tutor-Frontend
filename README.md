@@ -14,25 +14,23 @@
 
 ---
 
-## Candidate experience
+## Requirements
 
-The UI has screens for onboarding, interviews, session reports and transcripts, and practice plans. Screens that fetch or save application data depend on the API available in the configured environment.
-
-For the private beta, the planned UI guides candidates from choosing a target role to taking a spoken diagnostic, reviewing the evidence behind their feedback, and following up with targeted practice. The dashboard will show readiness for each goal and the next step.
+Install Node.js 20.19+ (20.x), 22.13+ (22.x), or 24+ and GNU Make. You can also use the npm commands in [package.json](package.json) directly.
 
 ## Quick start
 
-Install Node.js 20.9 or later and run these commands from the frontend repository root.
+From the repository root, copy the template only if you have no local configuration.
 
 ```bash
-npm ci
-cp .env.local.example .env.local
+make setup
+test -f .env.local || cp .env.local.example .env.local
 ```
 
 Set the endpoint URLs in `.env.local` for the environment you want to use, then start the dev server.
 
 ```bash
-npm run dev
+make dev
 ```
 
 Open [localhost:3000](http://localhost:3000).
@@ -47,15 +45,26 @@ Open [localhost:3000](http://localhost:3000).
 
 See the [environment template](.env.local.example) for defaults and feature flags.
 
+For the local gateway, follow the [Infra setup](https://github.com/fedorakooo/AI-Interview-Tutor-Infra). The current interview client uses a different WebSocket handshake from Interview Runtime.
+
 ## Development
+
+Run `make help` for available commands and `make check` for lint, type checks and unit tests. Use `make build` to check the production build after configuring the public URLs.
+
+## Testing
+
+Install Chromium once with `npx playwright install chromium`, then run `make test-e2e`. Playwright starts its own server on port 3100. The browser tests use mocked API responses.
+
+The equivalent npm commands for individual checks are below.
 
 ```bash
 npm run lint
 npm run typecheck
+npm test -- --run
+npx playwright install chromium
+npm run test:e2e
 npm run build
 ```
-
-The [App Router](src/app/) defines pages and auth handlers. Shared UI components live in [src/components](src/components/), and [src/lib](src/lib/) holds API clients, hooks, and utilities.
 
 ## License
 
