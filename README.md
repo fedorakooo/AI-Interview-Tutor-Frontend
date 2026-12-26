@@ -58,6 +58,26 @@ The browser tests replace the Backend with a fake in [e2e/support](e2e/support/)
 | `E2E_PORT` | Port of the tested app, 3000 by default |
 | `E2E_CHANNEL` | An installed browser instead of the one of Playwright, for example `msedge` |
 | `NEXT_DIST_DIR` | Another build folder, so a build does not disturb a running dev server. Next.js then adds it to `tsconfig.json`, so restore that file |
+| `E2E_SCREENSHOTS` | A folder for pictures of the main screens in both languages, on a desktop and a phone. Without it, that spec is skipped |
+
+### Scenarios on a running installation
+
+[playwright.stack.config.ts](playwright.stack.config.ts) runs the scenarios of [e2e-stack](e2e-stack/) against a real Backend with a live model. It starts no services and replaces nothing. Each run creates new accounts, and a slow model can make it take an hour.
+
+```bash
+npx playwright test -c playwright.stack.config.ts
+```
+
+| Variable | Purpose |
+| --- | --- |
+| `STACK_UI_URL` | Address of this app |
+| `STACK_API_URL` | Address of the gateway |
+| `STACK_MAIL_URL` | Mail sink. `GET /messages?to=<email>` returns a list of `{to, subject, text}` |
+| `STACK_CV_PATH` | PDF file with a text layer for the personal scenario |
+| `STACK_ADMIN_USERNAME`, `STACK_ADMIN_PASSWORD` | Platform administrator who confirms the pilot of the organization. A self-hosted installation does not need them |
+| `STACK_SCREENS` | Optional folder for a picture of each main step |
+
+`E2E_CHANNEL` works here too.
 
 ### Contracts with the Backend
 
