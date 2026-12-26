@@ -1,4 +1,5 @@
 import { env } from "@/lib/env";
+import { decodeAccessToken } from "@/lib/auth/jwt";
 import { tokenStore } from "@/lib/auth/token-store";
 
 export const NETWORK_ERROR = "NETWORK_ERROR";
@@ -16,7 +17,14 @@ export class AppError extends Error {
   }
 }
 
+/** Longer than the server waits for the Backend, and shorter than a log-out waits for its turn. */
+const REFRESH_TIMEOUT_MS = 4_000;
+
 let refreshPromise: Promise<string | null> | null = null;
+
+function isSamePerson(token: string, other: string): boolean {
+  return decodeAccessToken(token)?.id === decodeAccessToken(other)?.id;
+}
 
 async function requestAccessToken(): Promise<string | null> {
   if (!tokenStore.canRestore()) {
@@ -24,29 +32,56 @@ async function requestAccessToken(): Promise<string | null> {
     return null;
   }
   const previous = tokenStore.getAccessToken();
-  const res = await fetch("/api/auth/refresh", {
+  const generation = tokenStore.getGeneration();
+  const answer = await fetch("/api/auth/refresh", {
     method: "POST",
     credentials: "same-origin",
-  }).catch(() => null);
+    signal: AbortSignal.timeout(REFRESH_TIMEOUT_MS),
+  })
+    .then(async (response) => ({
+      status: response.status,
+      token: response.ok ? ((await response.json()) as { access_token: string }).access_token : null,
+    }))
+    .catch(() => null);
 
-  if (!res) return null;
-  if (!res.ok) {
-    // A login can finish while this request runs. Its token must stay.
-    if (res.status === 401 && tokenStore.getAccessToken() === previous) tokenStore.clear();
+  // A login or a log-out can happen while this request runs. Its result must stay.
+  const current = tokenStore.getAccessToken();
+  if (current !== previous) return current;
+  if (generation !== tokenStore.getGeneration() || !tokenStore.canRestore()) return null;
+
+  if (!answer?.token) {
+    if (answer?.status === 401) tokenStore.clear();
     return null;
   }
-
-  const data = (await res.json()) as { access_token: string };
-  if (!tokenStore.canRestore()) return null;
-  tokenStore.setAccessToken(data.access_token);
-  return data.access_token;
+  if (previous && !isSamePerson(previous, answer.token)) {
+    // Another tab has changed the cookie. Nothing of this page belongs to the new person.
+    tokenStore.end("other_person");
+    return null;
+  }
+  tokenStore.setAccessToken(answer.token);
+  return answer.token;
 }
 
-/** The refresh cookie changes with every use, so the requests that read it take turns, in the other tabs too. */
+let queue: Promise<unknown> = Promise.resolve();
+
+/** A page without HTTPS has no locks. Then at least the requests of one tab take turns. */
+function runInQueue<T>(task: () => Promise<T>, signal?: AbortSignal): Promise<T> {
+  const cancelled = new Promise<never>((_, reject) => {
+    signal?.addEventListener("abort", () => reject(signal.reason));
+  });
+  const result = Promise.race([queue, cancelled]).then(task);
+  queue = Promise.allSettled([queue, result]);
+  return result;
+}
+
+/**
+ * The requests that read or write the refresh cookie take turns, in the other tabs too. The signal ends only the wait
+ * for the turn.
+ */
 export async function withRefreshLock<T>(task: () => Promise<T>, signal?: AbortSignal): Promise<T> {
   return typeof navigator !== "undefined" && navigator.locks
     ? await navigator.locks.request("ait-refresh", { signal }, task)
-    : await task();
+    : await runInQueue(task, signal);
 }
 
 /**
@@ -96,9 +131,9 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     reqHeaders.set("Content-Type", "application/json");
   }
 
-  if (auth) {
-    const token = tokenStore.getAccessToken();
-    if (token) reqHeaders.set("Authorization", `Bearer ${token}`);
+  const token = auth ? tokenStore.getAccessToken() : null;
+  if (token) {
+    reqHeaders.set("Authorization", `Bearer ${token}`);
   }
 
   let reqBody: BodyInit | undefined;
@@ -115,7 +150,8 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
 
   if (response.status === 401 && auth) {
     const newToken = await refreshAccessToken();
-    if (newToken) {
+    // Another person can be signed in by now, and must not send what the previous one wrote.
+    if (newToken && (!token || isSamePerson(token, newToken))) {
       reqHeaders.set("Authorization", `Bearer ${newToken}`);
       response = await send(url, { ...init, headers: reqHeaders, body: reqBody });
     }

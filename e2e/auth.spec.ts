@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { PERSONAL } from "./support/backend";
+import { SAM } from "./support/organization";
 import { expect, test } from "./support/test";
 
 test.describe("auth flow", () => {
@@ -75,9 +76,13 @@ test.describe("log out", () => {
     const asked = page.waitForRequest("**/api/auth/logout");
     await openAndLogOut(page);
     await asked;
+    const refreshes = () => backend.urls.filter((url) => url.endsWith("/api/auth/refresh")).length;
+    const before = refreshes();
     // Enough for the login page to open and to take the session back with the cookie.
     await page.waitForTimeout(1_500);
+    expect(refreshes()).toBe(before);
     await expect(page).toHaveURL(PAGE);
+    expect(await page.getByRole("heading", { name: "Sign in" }).count()).toBe(0);
     answer();
     await expect(page).toHaveURL("/login");
   });
@@ -96,5 +101,39 @@ test.describe("log out", () => {
     await page.getByLabel("Password").fill("password1");
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page).toHaveURL(PAGE);
+  });
+});
+
+test.describe("two tabs", () => {
+  test.beforeEach(({ backend }) => backend.signIn());
+
+  test("a log-out in one tab closes the other one", async ({ page, context, backend }) => {
+    const other = await context.newPage();
+    await backend.install(other);
+    for (const tab of [page, other]) {
+      await tab.goto(`/w/${PERSONAL}/cvs`);
+      await expect(tab.getByRole("heading", { name: "CVs" })).toBeVisible();
+    }
+    await page.getByRole("button", { name: "Log out" }).click();
+    await expect(other.getByRole("heading", { name: "Sign in" })).toBeVisible();
+    await expect(other).toHaveURL("/login");
+  });
+
+  test("a tab of the previous person writes nothing as the next one", async ({ page, backend }) => {
+    const authors: (string | undefined)[] = [];
+    await page.goto("/organizations/new");
+    await page.route("**/api/v1/workspaces", (route) => {
+      if (route.request().method() !== "POST") return route.fallback();
+      authors.push(route.request().headers().authorization);
+      return route.fulfill({ status: 401, json: { detail: "Expired" } });
+    });
+    await page.getByLabel("Name of the organization").fill("Team of Robin");
+    // Sam has signed in through another tab, and this one has missed it.
+    backend.person = SAM;
+    await page.getByRole("button", { name: "Create the organization" }).click();
+
+    await expect(page).toHaveURL(`/w/${PERSONAL}`);
+    await expect(page.getByText("Sam Example").first()).toBeVisible();
+    expect(authors).toHaveLength(1);
   });
 });

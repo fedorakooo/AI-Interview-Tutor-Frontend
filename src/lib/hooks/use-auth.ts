@@ -8,7 +8,7 @@ import { AppError, refreshAccessToken } from "@/lib/api/client";
 import type { CoreSchemas } from "@/lib/api/core";
 import { userApi } from "@/lib/api/user";
 import { decodeAccessToken, isPlatformAdmin } from "@/lib/auth/jwt";
-import { LOGIN_PATH, loginPath } from "@/lib/auth/redirect";
+import { HOME_PATH, LOGIN_PATH, loginPath } from "@/lib/auth/redirect";
 import { tokenStore } from "@/lib/auth/token-store";
 import { queryKeys } from "@/lib/query-keys";
 
@@ -103,6 +103,21 @@ export function useAuth() {
     error: hasToken ? userQuery.error : null,
     reload: userQuery.refetch,
   };
+}
+
+/** Another tab has logged out or signed in as somebody else, so nothing of this page may stay. */
+export function useSessionEnd(): void {
+  const queryClient = useQueryClient();
+  useEffect(
+    () =>
+      tokenStore.subscribeToEnd((reason) => {
+        exitPath = reason === "signed_out" ? LOGIN_PATH : HOME_PATH;
+        queryClient.clear();
+        // A full load also drops the forms and the open connections.
+        window.location.replace(exitPath);
+      }),
+    [queryClient],
+  );
 }
 
 /** For the pages behind the login. A new tab has no access token, so the refresh cookie is tried first. */

@@ -114,6 +114,32 @@ describe("refresh", () => {
   });
 });
 
+describe("refresh without an answer", () => {
+  it("gives up before the page does and keeps the cookie", async () => {
+    vi.useFakeTimers();
+    vi.spyOn(AbortSignal, "timeout").mockImplementation((ms) => {
+      const controller = new AbortController();
+      setTimeout(() => controller.abort(), ms);
+      return controller.signal;
+    });
+    fetchMock.mockImplementationOnce(
+      (_url, init) =>
+        new Promise((_, reject) => {
+          init?.signal?.addEventListener("abort", () => reject(new Error("Too late")));
+        }),
+    );
+    const answer = refresh(request("refresh", { cookie: "old" }));
+    const inTime = Promise.race([
+      answer,
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 3_900)),
+    ]);
+    await vi.advanceTimersByTimeAsync(3_900);
+    const response = await inTime;
+    expect(response?.status).toBe(504);
+    expect(cookieOf(response!)).toBeNull();
+  });
+});
+
 describe("logout", () => {
   const leave = async () => {
     vi.useFakeTimers();

@@ -6,6 +6,8 @@ type TokenResponse = CoreSchemas["TokenResponse"];
 
 const REFRESH_COOKIE = "ait_refresh";
 
+/** Shorter than the page waits, so the page gets this answer and not a cut connection. */
+export const REFRESH_TIMEOUT_MS = 3_000;
 const REVOKE_ATTEMPTS = 2;
 const REVOKE_TIMEOUT_MS = 2_000;
 const REVOKE_PAUSE_MS = 500;
@@ -63,8 +65,9 @@ export async function revokeRefreshToken(refreshToken: string): Promise<boolean>
 export async function requestBackendToken(
   path: keyof paths,
   fields: Record<string, string>,
+  signal?: AbortSignal,
 ): Promise<{ response: Response; tokens: TokenResponse | null }> {
-  const response = await postForm(path, fields);
+  const response = await postForm(path, fields, signal);
   const tokens = response.ok ? ((await response.json()) as TokenResponse) : null;
   return { response, tokens };
 }
