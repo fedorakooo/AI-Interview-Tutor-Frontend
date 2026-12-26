@@ -139,6 +139,26 @@ test("an admin sees nothing that only the owner may do", async ({ page, backend 
   await expect(page.getByRole("button", { name: /Request/ })).toHaveCount(0);
 });
 
+test("a plain member opens the pages of the managers by address", async ({ page, backend }) => {
+  await backend.signIn();
+  for (const [path, text] of [
+    ["members", "Only the owner and the admins of the organization see this page"],
+    ["templates", "Only the owner and the admins of the organization see this page"],
+    ["templates/new", "Only the owner and the admins of the organization see this page"],
+    ["templates/template-1", "Only the owner and the admins of the organization see this page"],
+    ["plan", "Only the owner and the admins of the workspace see this page"],
+  ] as const) {
+    await page.goto(`${HOME}/${path}`);
+    await expect(page.getByText(text)).toBeVisible();
+  }
+  await page.waitForLoadState("networkidle");
+  const asked = backend.requests.map(({ path }) => path);
+  expect(asked).toContain("/api/v1/workspaces");
+  expect(
+    asked.filter((path) => /\/(members|invitations|training-templates|billing)/.test(path)),
+  ).toEqual([]);
+});
+
 test("a refusal is explained, and the page takes the new role", async ({ page, backend }) => {
   backend.organization.setRole(ROBIN.id, "admin");
   await backend.signIn();
