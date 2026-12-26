@@ -348,6 +348,8 @@ export const en = {
   "progress.date": "Date",
   "progress.result": "Result",
   "progress.partial": "From a partial report",
+  "progress.partialCount": "Results from partial reports: {count} of {total}.",
+  "progress.partialPoints": "The chart shows them as hollow points.",
   "progress.chartLabel": "Results for {title} over time",
   "nav.members": "Members",
   "nav.templates": "Templates",

@@ -68,6 +68,7 @@ export function TopicChart({ topic }: { topic: TopicProgress }) {
                     {formatDate(point.finishedAt, locale)} · {t(`level.${point.level}`)}
                   </p>
                   {point.isAssisted && <p>{t("report.withHint")}</p>}
+                  {point.isReportPartial && <p>{t("progress.partial")}</p>}
                 </div>
               );
             }}
@@ -77,7 +78,21 @@ export function TopicChart({ topic }: { topic: TopicProgress }) {
             type="linear"
             stroke="var(--foreground)"
             strokeWidth={2}
-            dot={{ r: 4, fill: "var(--foreground)", stroke: "var(--card)", strokeWidth: 2 }}
+            dot={({ key, cx, cy, payload }) => {
+              const { value, isReportPartial } = payload as ChartPoint;
+              if (value === null) return <g key={key} />;
+              return (
+                <circle
+                  key={key}
+                  cx={cx}
+                  cy={cy}
+                  r={4}
+                  fill={isReportPartial ? "var(--card)" : "var(--foreground)"}
+                  stroke={isReportPartial ? "var(--foreground)" : "var(--card)"}
+                  strokeWidth={2}
+                />
+              );
+            }}
             activeDot={{ r: 6 }}
             isAnimationActive={false}
           >

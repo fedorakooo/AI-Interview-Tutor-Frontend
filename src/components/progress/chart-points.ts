@@ -11,6 +11,7 @@ export type ChartPoint = {
   /** Empty without a verdict, which leaves a gap and not a zero. */
   value: number | null;
   isAssisted: boolean;
+  isReportPartial: boolean;
 };
 
 export function toChartPoints({ results }: TopicProgress): ChartPoint[] {
@@ -23,6 +24,7 @@ export function toChartPoints({ results }: TopicProgress): ChartPoint[] {
       verdict: result.verdict,
       value: place === -1 ? null : place + 1,
       isAssisted: result.is_assisted,
+      isReportPartial: result.is_report_partial,
     };
   });
 }

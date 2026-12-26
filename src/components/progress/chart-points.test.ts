@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import type { TopicProgress } from "@/lib/api/interviews";
 import { toChartPoints } from "./chart-points";
 
-it("leaves a gap for an interview without a verdict", () => {
+it("leaves a gap without a verdict and marks a partial report", () => {
   const result = {
     session_id: "s",
     finished_at: "2026-12-01T10:00:00Z",
@@ -19,8 +19,10 @@ it("leaves a gap for an interview without a verdict", () => {
     results: [
       { ...result, verdict: "weak" },
       { ...result, verdict: "not_assessed" },
-      { ...result, verdict: "strong" },
+      { ...result, verdict: "strong", is_report_partial: true },
     ],
   };
-  expect(toChartPoints(topic).map(({ value }) => value)).toEqual([1, null, 3]);
+  const points = toChartPoints(topic);
+  expect(points.map(({ value }) => value)).toEqual([1, null, 3]);
+  expect(points.map(({ isReportPartial }) => isReportPartial)).toEqual([false, false, true]);
 });

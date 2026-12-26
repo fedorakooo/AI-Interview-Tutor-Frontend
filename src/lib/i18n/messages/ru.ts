@@ -347,6 +347,8 @@ export const ru: Record<keyof typeof en, string> = {
   "progress.date": "Дата",
   "progress.result": "Результат",
   "progress.partial": "Из частичного отчёта",
+  "progress.partialCount": "Результатов из частичных отчётов: {count} из {total}.",
+  "progress.partialPoints": "На графике это пустые точки.",
   "progress.chartLabel": "Результаты по теме «{title}» по времени",
   "nav.members": "Участники",
   "nav.templates": "Шаблоны",
