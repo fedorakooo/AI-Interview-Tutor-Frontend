@@ -36,3 +36,16 @@ for (const path of ["/", "/pricing"]) {
     for (const [name, value] of metadata) expect(value, name).not.toMatch(PROMISES);
   });
 }
+
+test("the header fits a phone in both languages", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/");
+  const header = page.getByRole("banner");
+  const brand = header.getByRole("link", { name: "AI Interview Tutor" });
+  for (const locale of ["EN", "RU"]) {
+    await header.getByRole("button", { name: locale, exact: true }).click();
+    // One line of text. Three lines do not fit the header.
+    expect((await brand.boundingBox())?.height).toBeLessThan(32);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+  }
+});
