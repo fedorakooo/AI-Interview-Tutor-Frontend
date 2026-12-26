@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 import { expect, type Page } from "@playwright/test";
 import { open, paceAuth, setting } from "./stack";
 
@@ -20,7 +20,7 @@ export function newPerson(firstName: string): Person {
     lastName: "Example",
     username,
     email: `${username}@example.com`,
-    phone: `+1555${String(Date.now()).slice(-8)}`,
+    phone: `+1555${randomInt(1e7, 1e8)}`,
     password: `Aa1-${randomUUID()}`,
   };
 }
