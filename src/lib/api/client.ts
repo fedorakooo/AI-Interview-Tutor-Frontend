@@ -19,6 +19,10 @@ export class AppError extends Error {
 let refreshPromise: Promise<string | null> | null = null;
 
 async function requestAccessToken(): Promise<string | null> {
+  if (!tokenStore.canRestore()) {
+    tokenStore.clear();
+    return null;
+  }
   const previous = tokenStore.getAccessToken();
   const res = await fetch("/api/auth/refresh", {
     method: "POST",
@@ -33,8 +37,16 @@ async function requestAccessToken(): Promise<string | null> {
   }
 
   const data = (await res.json()) as { access_token: string };
+  if (!tokenStore.canRestore()) return null;
   tokenStore.setAccessToken(data.access_token);
   return data.access_token;
+}
+
+/** The refresh cookie changes with every use, so the requests that read it take turns, in the other tabs too. */
+export async function withRefreshLock<T>(task: () => Promise<T>, signal?: AbortSignal): Promise<T> {
+  return typeof navigator !== "undefined" && navigator.locks
+    ? await navigator.locks.request("ait-refresh", { signal }, task)
+    : await task();
 }
 
 /**
@@ -42,10 +54,7 @@ async function requestAccessToken(): Promise<string | null> {
  * parallel tabs take turns.
  */
 export async function refreshAccessToken(): Promise<string | null> {
-  refreshPromise ??= (async () =>
-    typeof navigator !== "undefined" && navigator.locks
-      ? await navigator.locks.request("ait-refresh", requestAccessToken)
-      : await requestAccessToken())().finally(() => {
+  refreshPromise ??= withRefreshLock(requestAccessToken).finally(() => {
     refreshPromise = null;
   });
   return refreshPromise;

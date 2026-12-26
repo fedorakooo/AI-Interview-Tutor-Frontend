@@ -33,14 +33,20 @@ type WithRequired<Key extends string, Value> = [Value] extends [undefined]
 type IdempotencyKey<O> = O extends { parameters: { header: { "Idempotency-Key": infer K } } }
   ? K
   : undefined;
-type FormBody<O> = O extends { requestBody: { content: { "multipart/form-data": unknown } } }
+type FileBody<O> = O extends { requestBody: { content: { "multipart/form-data": unknown } } }
   ? FormData
+  : undefined;
+type FormBody<O> = O extends {
+  requestBody: { content: { "application/x-www-form-urlencoded": infer B } };
+}
+  ? B
   : undefined;
 
 type CoreOptions<O> = WithRequired<"path", Parameters<O, "path">> &
   WithRequired<"body", JsonBody<O>> &
   WithRequired<"idempotencyKey", IdempotencyKey<O>> &
-  WithRequired<"file", FormBody<O>> & {
+  WithRequired<"file", FileBody<O>> &
+  WithRequired<"form", FormBody<O>> & {
     query?: O extends { parameters: { query?: infer Q } } ? Q : undefined;
     auth?: boolean;
   };
@@ -66,17 +72,19 @@ function request<M extends Method>(method: M) {
     template: P,
     ...[options]: Arguments<Operation<P, M>>
   ): Promise<Result<Operation<P, M>>> => {
-    const { path, query, body, file, idempotencyKey, auth } = (options ?? {}) as {
+    const { path, query, body, file, form, idempotencyKey, auth } = (options ?? {}) as {
       path?: Record<string, string>;
       query?: Record<string, unknown>;
       body?: unknown;
       file?: FormData;
+      form?: Record<string, string>;
       idempotencyKey?: string;
       auth?: boolean;
     };
     return apiRequest(buildPath(template, path, query), {
       method: method.toUpperCase(),
       body: file ?? body,
+      form,
       auth,
       headers: idempotencyKey ? { "Idempotency-Key": idempotencyKey } : undefined,
     });

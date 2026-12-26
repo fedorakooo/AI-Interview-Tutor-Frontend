@@ -1,4 +1,5 @@
 const STORAGE_KEY = "ait_access_token";
+const SIGNED_OUT_KEY = "ait_signed_out";
 
 let accessToken: string | null = null;
 
@@ -48,6 +49,7 @@ export const tokenStore = {
 
   setAccessToken: (access: string) => {
     accessToken = access;
+    localStorage.removeItem(SIGNED_OUT_KEY);
     persist(access);
     notify();
   },
@@ -59,4 +61,12 @@ export const tokenStore = {
   },
 
   hasTokens: () => !!accessToken,
+
+  /**
+   * A script cannot delete the refresh cookie, so it survives a log-out that the server did not answer. This mark stops
+   * every tab from opening the session again until the next login.
+   */
+  forbidRestoring: () => localStorage.setItem(SIGNED_OUT_KEY, "1"),
+
+  canRestore: () => localStorage.getItem(SIGNED_OUT_KEY) === null,
 };

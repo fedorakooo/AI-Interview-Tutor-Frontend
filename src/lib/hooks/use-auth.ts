@@ -8,11 +8,14 @@ import { AppError, refreshAccessToken } from "@/lib/api/client";
 import type { CoreSchemas } from "@/lib/api/core";
 import { userApi } from "@/lib/api/user";
 import { decodeAccessToken, isPlatformAdmin } from "@/lib/auth/jwt";
-import { loginPath } from "@/lib/auth/redirect";
+import { LOGIN_PATH, loginPath } from "@/lib/auth/redirect";
 import { tokenStore } from "@/lib/auth/token-store";
 import { queryKeys } from "@/lib/query-keys";
 
 const USER_BLOCKED = "USER_BLOCKED";
+
+/** Where a person who has just logged out goes. Otherwise the login would lead the next person to the same page. */
+let exitPath: string | null = null;
 
 export function useAuth() {
   const router = useRouter();
@@ -47,6 +50,7 @@ export function useAuth() {
   const openSession = (accessTokenValue: string) => {
     // The cache can hold the data of the person who used this tab before.
     queryClient.removeQueries();
+    exitPath = null;
     tokenStore.setAccessToken(accessTokenValue);
   };
 
@@ -64,25 +68,23 @@ export function useAuth() {
     onSuccess: (tokens) => openSession(tokens.access_token),
   });
 
-  const logout = useCallback(() => {
-    void authApi.logout();
-    tokenStore.clear();
-    setIsBlocked(false);
-    queryClient.clear();
-    router.push("/login");
-  }, [queryClient, router]);
-
-  /** Sign in as another person and come back to the same page. */
-  const switchAccount = useCallback(
-    async (target: string) => {
-      // The login page would restore the session while its cookie still works.
+  const leave = useCallback(
+    async (path: string) => {
+      exitPath = path;
+      // A late answer would delete the cookie of the next login.
       await authApi.logout();
       tokenStore.clear();
+      setIsBlocked(false);
       queryClient.clear();
-      router.push(loginPath(target));
+      router.push(path);
     },
     [queryClient, router],
   );
+
+  const logout = useCallback(() => leave(LOGIN_PATH), [leave]);
+
+  /** Sign in as another person and come back to the same page. */
+  const switchAccount = useCallback((target: string) => leave(loginPath(target)), [leave]);
 
   const claims = accessToken ? decodeAccessToken(accessToken) : null;
 
@@ -123,7 +125,7 @@ export function useRequiredAuth() {
 
   const isSignedOut = isRestored && !auth.hasToken;
   useEffect(() => {
-    if (isSignedOut) router.replace(loginPath(`${pathname}${window.location.search}`));
+    if (isSignedOut) router.replace(exitPath ?? loginPath(`${pathname}${window.location.search}`));
   }, [isSignedOut, pathname, router]);
 
   return { ...auth, isLoading: !isRestored || auth.isLoading };

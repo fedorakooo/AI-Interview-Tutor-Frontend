@@ -1,7 +1,11 @@
-import { apiRequest, parseError } from "./client";
+import { tokenStore } from "@/lib/auth/token-store";
+import { parseError, withRefreshLock } from "./client";
 import { core, type CoreSchemas } from "./core";
 
 export type AccessTokenResponse = Pick<CoreSchemas["TokenResponse"], "access_token" | "auth_type">;
+
+/** Longer than the server waits for the Backend, so that its answer can still delete the cookie. */
+const LOGOUT_TIMEOUT_MS = 6_000;
 
 export const authApi = {
   signup: (data: CoreSchemas["UserCreateRequest"]) =>
@@ -21,20 +25,17 @@ export const authApi = {
     return response.json() as Promise<AccessTokenResponse>;
   },
 
-  async logout() {
-    try {
-      await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
-    } catch {
-      // Cookie/session cleanup on the client still proceeds.
-    }
+  /** Never fails and never hangs: the person leaves this browser even without a network. */
+  async logout(): Promise<void> {
+    tokenStore.forbidRestoring();
+    const signal = AbortSignal.timeout(LOGOUT_TIMEOUT_MS);
+    const request = () =>
+      fetch("/api/auth/logout", { method: "POST", credentials: "same-origin", signal });
+    await withRefreshLock(request, signal).catch(() => undefined);
   },
 
   requestPasswordReset: (email: string) =>
-    apiRequest<unknown>("/api/v1/auth/reset-password", {
-      method: "POST",
-      form: { email },
-      auth: false,
-    }),
+    core.post("/api/v1/auth/reset-password", { form: { email }, auth: false }),
 
   confirmPasswordReset: (token: string, newPassword: string) =>
     core.post("/api/v1/auth/reset-password/{token}", {
