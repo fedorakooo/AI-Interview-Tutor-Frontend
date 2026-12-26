@@ -16,7 +16,9 @@ export default defineConfig({
     locale: "en-US",
     actionTimeout: 30_000,
     navigationTimeout: 60_000,
-    trace: "retain-on-failure",
+    // A trace would keep the passwords and the tokens of the run.
+    trace: "off",
+    screenshot: "only-on-failure",
   },
   projects: [
     {
