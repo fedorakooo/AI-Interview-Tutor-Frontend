@@ -17,8 +17,11 @@ export class AppError extends Error {
   }
 }
 
-/** Longer than the server waits for the Backend, and shorter than a log-out waits for its turn. */
-const REFRESH_TIMEOUT_MS = 4_000;
+/**
+ * Longer than the server waits for the Backend. The old refresh token is dead as soon as the Backend has read it, so a
+ * page that gives up early loses the new one and the session.
+ */
+const REFRESH_TIMEOUT_MS = 12_000;
 
 let refreshPromise: Promise<string | null> | null = null;
 

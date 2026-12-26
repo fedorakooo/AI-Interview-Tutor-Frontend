@@ -158,6 +158,33 @@ describe.each(["with", "without"])("a login %s the locks of the browser", (kind)
   });
 });
 
+it("a slow refresh keeps the person signed in", async () => {
+  const tab = await openTab();
+  tab.tokenStore.setAccessToken(tokenOf("alice"));
+  refreshDelay = 5_000;
+  const refresh = tab.refreshAccessToken();
+  await vi.advanceTimersByTimeAsync(5_000);
+  expect(await refresh).toBe(tokenOf("alice", 2));
+  expect(tab.tokenStore.getAccessToken()).toBe(tokenOf("alice", 2));
+});
+
+it("the late cookie of a refresh opens nothing after a log-out", async () => {
+  const tab = await openTab();
+  tab.tokenStore.setAccessToken(tokenOf("alice"));
+  refreshDelay = 8_000;
+  const refresh = tab.refreshAccessToken();
+  await vi.advanceTimersByTimeAsync(50);
+  const logout = tab.logOut();
+  await vi.advanceTimersByTimeAsync(6_000);
+  await logout;
+  expect(cookie).toBeNull();
+  await vi.advanceTimersByTimeAsync(6_000);
+  expect(cookie).toBe("alice");
+  expect(await refresh).toBeNull();
+  expect(await refreshNow(tab)).toBeNull();
+  expect(sentTo("/api/auth/refresh")).toHaveLength(1);
+});
+
 it("a log-out closes the session even when another tab keeps the lock", async () => {
   const tab = await openTab();
   tab.tokenStore.setAccessToken(tokenOf("alice"));

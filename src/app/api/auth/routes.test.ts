@@ -114,26 +114,43 @@ describe("refresh", () => {
   });
 });
 
-describe("refresh without an answer", () => {
-  it("gives up before the page does and keeps the cookie", async () => {
+describe("refresh with a slow Backend", () => {
+  beforeEach(() => {
     vi.useFakeTimers();
     vi.spyOn(AbortSignal, "timeout").mockImplementation((ms) => {
       const controller = new AbortController();
       setTimeout(() => controller.abort(), ms);
       return controller.signal;
     });
+  });
+
+  const answerAfter = (delay: number) =>
     fetchMock.mockImplementationOnce(
       (_url, init) =>
-        new Promise((_, reject) => {
+        new Promise((resolve, reject) => {
+          setTimeout(() => resolve(Response.json(TOKENS)), delay);
           init?.signal?.addEventListener("abort", () => reject(new Error("Too late")));
         }),
     );
+
+  // The Backend takes a refresh token once, so a lost answer would sign the person out.
+  it("waits 5 seconds for the new cookie", async () => {
+    answerAfter(5_000);
+    const answer = refresh(request("refresh", { cookie: "old" }));
+    await vi.advanceTimersByTimeAsync(5_000);
+    const response = await answer;
+    expect(response.status).toBe(200);
+    expect(cookieOf(response)).toMatch(/^ait_refresh=secret-refresh;/);
+  });
+
+  it("gives up before the page does and keeps the cookie", async () => {
+    answerAfter(60_000);
     const answer = refresh(request("refresh", { cookie: "old" }));
     const inTime = Promise.race([
       answer,
-      new Promise<null>((resolve) => setTimeout(() => resolve(null), 3_900)),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 11_900)),
     ]);
-    await vi.advanceTimersByTimeAsync(3_900);
+    await vi.advanceTimersByTimeAsync(11_900);
     const response = await inTime;
     expect(response?.status).toBe(504);
     expect(cookieOf(response!)).toBeNull();

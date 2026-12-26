@@ -6,8 +6,11 @@ type TokenResponse = CoreSchemas["TokenResponse"];
 
 const REFRESH_COOKIE = "ait_refresh";
 
-/** Shorter than the page waits, so the page gets this answer and not a cut connection. */
-export const REFRESH_TIMEOUT_MS = 3_000;
+/**
+ * Shorter than the page waits, so the page gets this answer and not a cut connection. Long enough for a slow Backend,
+ * because it takes a refresh token only once.
+ */
+export const REFRESH_TIMEOUT_MS = 10_000;
 const REVOKE_ATTEMPTS = 2;
 const REVOKE_TIMEOUT_MS = 2_000;
 const REVOKE_PAUSE_MS = 500;

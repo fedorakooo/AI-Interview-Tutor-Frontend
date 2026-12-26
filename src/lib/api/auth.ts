@@ -4,9 +4,9 @@ import { core, type CoreSchemas } from "./core";
 
 export type AccessTokenResponse = Pick<CoreSchemas["TokenResponse"], "access_token" | "auth_type">;
 
-/** A login that hangs must not hold the other tabs forever. */
+/** Counts from the start of the request. A login that hangs must not hold the other tabs forever. */
 const LOGIN_TIMEOUT_MS = 20_000;
-/** Longer than a refresh can take, so the log-out gets its turn after it. */
+/** A person does not wait longer for a slow refresh. Its late cookie opens nothing until the next login. */
 const LOGOUT_TURN_TIMEOUT_MS = 5_000;
 /** Longer than the server waits for the Backend, so that its answer can still delete the cookie. */
 const LOGOUT_TIMEOUT_MS = 6_000;
