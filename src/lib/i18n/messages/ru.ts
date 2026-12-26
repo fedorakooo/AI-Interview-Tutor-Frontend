@@ -16,7 +16,6 @@ export const ru: Record<keyof typeof en, string> = {
   "nav.plan": "Тариф и лимиты",
   "nav.profile": "Профиль",
   "nav.adminUsers": "Админ: пользователи",
-  "nav.adminOps": "Админ: система",
   "nav.logout": "Выйти",
   "nav.pricing": "Тарифы",
   "nav.signIn": "Войти",

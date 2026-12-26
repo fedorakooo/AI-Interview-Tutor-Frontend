@@ -14,7 +14,6 @@ export const en = {
   "nav.plan": "Plan and usage",
   "nav.profile": "Profile",
   "nav.adminUsers": "Admin: users",
-  "nav.adminOps": "Admin: operations",
   "nav.logout": "Log out",
   "nav.pricing": "Plans",
   "nav.signIn": "Sign in",

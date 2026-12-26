@@ -40,7 +40,6 @@ Open [localhost:3000](http://localhost:3000) using the exact hostname allowed by
 | `NEXT_PUBLIC_APP_URL` | Browser-visible URL of this app |
 | `NEXT_PUBLIC_API_BASE_URL` | Base URL for REST requests |
 | `NEXT_PUBLIC_WS_BASE_URL` | Base URL for WebSocket connections |
-| `NEXT_PUBLIC_FEATURE_ADMIN_OPS` | Shows the operations page to platform admins |
 
 See the [environment template](.env.local.example) for the defaults. The plan page follows the Backend: it offers a payment only when the Backend has a payment provider, and it shows no limits for a self-hosted installation.
 
