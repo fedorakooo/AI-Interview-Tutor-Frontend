@@ -1,6 +1,7 @@
 const STORAGE_KEY = "ait_access_token";
 
-let accessToken: string | null = null;
+let sessionId = 0;
+let accessToken = readToken();
 
 const listeners = new Set<() => void>();
 
@@ -8,33 +9,28 @@ function notify(): void {
   listeners.forEach((listener) => listener());
 }
 
-function hydrateFromStorage(): void {
-  if (typeof window === "undefined") return;
-
+function readToken(): string | null {
+  if (typeof window === "undefined") return null;
   try {
     const raw = sessionStorage.getItem(STORAGE_KEY);
-    if (!raw) return;
-    if (raw.startsWith("{")) {
-      sessionStorage.removeItem(STORAGE_KEY);
-      return;
-    }
-    accessToken = raw;
-  } catch {
+    if (!raw?.startsWith("{")) return raw;
     sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Storage may be disabled by the browser.
   }
+  return null;
 }
 
-function persist(access: string): void {
-  if (typeof window === "undefined") return;
-  sessionStorage.setItem(STORAGE_KEY, access);
+function updateToken(token: string | null): void {
+  accessToken = token;
+  try {
+    if (token) sessionStorage.setItem(STORAGE_KEY, token);
+    else sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Keep subscribers in sync even when persistence is unavailable.
+  }
+  notify();
 }
-
-function clearStorage(): void {
-  if (typeof window === "undefined") return;
-  sessionStorage.removeItem(STORAGE_KEY);
-}
-
-hydrateFromStorage();
 
 export const tokenStore = {
   subscribe(listener: () => void): () => void {
@@ -42,20 +38,27 @@ export const tokenStore = {
     return () => listeners.delete(listener);
   },
 
-  getServerSnapshot: () => null,
+  // During hydration the browser session is still unknown.
+  getServerSnapshot: () => undefined,
 
   getAccessToken: () => accessToken,
 
-  setAccessToken: (access: string) => {
-    accessToken = access;
-    persist(access);
-    notify();
+  getSessionId: () => sessionId,
+
+  setAccessToken(access: string) {
+    sessionId++;
+    updateToken(access);
   },
 
-  clear: () => {
-    accessToken = null;
-    clearStorage();
-    notify();
+  refreshAccessToken(session: number, access: string) {
+    if (session !== sessionId) return null;
+    updateToken(access);
+    return access;
+  },
+
+  clear() {
+    sessionId++;
+    updateToken(null);
   },
 
   hasTokens: () => !!accessToken,

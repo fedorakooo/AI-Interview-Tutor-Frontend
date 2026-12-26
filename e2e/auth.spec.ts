@@ -11,7 +11,9 @@ test.describe("auth flow", () => {
 
   test("signup page links to login", async ({ page }) => {
     await page.goto("/signup");
-    await expect(page.getByRole("link", { name: /sign in/i })).toBeVisible();
+    const login = page.getByRole("link", { name: /sign in/i });
+    await expect(login).toBeVisible();
+    await expect(login).toHaveAttribute("href", "/login");
   });
 
   test("reset password page renders email form", async ({ page }) => {

@@ -12,10 +12,13 @@ export class AppError extends Error {
   }
 }
 
+let refreshSession: number;
 let refreshPromise: Promise<string | null> | null = null;
 
-async function refreshAccessToken(): Promise<string | null> {
-  if (!refreshPromise) {
+export async function refreshAccessToken(): Promise<string | null> {
+  const session = tokenStore.getSessionId();
+  if (!refreshPromise || refreshSession !== session) {
+    refreshSession = session;
     refreshPromise = (async () => {
       const res = await fetch("/api/auth/refresh", {
         method: "POST",
@@ -27,10 +30,9 @@ async function refreshAccessToken(): Promise<string | null> {
       const data = (await res.json()) as {
         access_token: string;
       };
-      tokenStore.setAccessToken(data.access_token);
-      return data.access_token;
+      return tokenStore.refreshAccessToken(session, data.access_token);
     })().finally(() => {
-      refreshPromise = null;
+      if (refreshSession === session) refreshPromise = null;
     });
   }
   return refreshPromise;
@@ -75,9 +77,14 @@ export async function apiRequest<T>(
     reqHeaders.set("Content-Type", "application/json");
   }
 
-  if (auth) {
-    const token = tokenStore.getAccessToken();
-    if (token) reqHeaders.set("Authorization", `Bearer ${token}`);
+  const session = tokenStore.getSessionId();
+  const token = auth ? tokenStore.getAccessToken() : null;
+  if (token) reqHeaders.set("Authorization", `Bearer ${token}`);
+
+  function checkSession() {
+    if (auth && session !== tokenStore.getSessionId()) {
+      throw new DOMException("Session changed", "AbortError");
+    }
   }
 
   let reqBody: BodyInit | undefined;
@@ -92,8 +99,11 @@ export async function apiRequest<T>(
   const url = `${env.NEXT_PUBLIC_API_BASE_URL}${path}`;
   let response = await fetch(url, { ...init, headers: reqHeaders, body: reqBody });
 
-  if (response.status === 401 && auth && retry) {
-    const newToken = await refreshAccessToken();
+  checkSession();
+  if (response.status === 401 && token && retry) {
+    const currentToken = tokenStore.getAccessToken();
+    const newToken = token === currentToken ? await refreshAccessToken() : currentToken;
+    checkSession();
     if (newToken) {
       reqHeaders.set("Authorization", `Bearer ${newToken}`);
       response = await fetch(url, { ...init, headers: reqHeaders, body: reqBody });
@@ -102,9 +112,11 @@ export async function apiRequest<T>(
 
   if (!response.ok) {
     const errBody = await response.json().catch(() => ({}));
+    checkSession();
     throw parseError(response.status, errBody);
   }
 
-  if (response.status === 204) return undefined as T;
-  return response.json() as Promise<T>;
+  const result = response.status === 204 ? undefined : await response.json();
+  checkSession();
+  return result as T;
 }

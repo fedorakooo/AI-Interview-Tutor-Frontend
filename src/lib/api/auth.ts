@@ -38,10 +38,6 @@ export const authApi = {
     return bffRequest("/api/auth/login", { username, password });
   },
 
-  refresh() {
-    return bffRequest("/api/auth/refresh");
-  },
-
   async logout() {
     try {
       await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });

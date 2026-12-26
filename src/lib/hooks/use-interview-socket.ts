@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
-import { authApi } from "@/lib/api/auth";
+import { refreshAccessToken } from "@/lib/api/client";
 import { env } from "@/lib/env";
 import { tokenStore } from "@/lib/auth/token-store";
 import { decodeAccessToken, isTokenExpired } from "@/lib/auth/jwt";
@@ -120,14 +120,12 @@ export const interviewSocketInitialState: SocketState = {
 };
 
 async function getValidAccessToken(): Promise<string | null> {
-  let token = tokenStore.getAccessToken();
+  const token = tokenStore.getAccessToken();
   if (!token) return null;
 
   if (isTokenExpired(token)) {
     try {
-      const tokens = await authApi.refresh();
-      tokenStore.setAccessToken(tokens.access_token);
-      token = tokens.access_token;
+      return await refreshAccessToken();
     } catch {
       return null;
     }

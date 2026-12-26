@@ -10,11 +10,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/lib/hooks/use-auth";
 import { loginSchema, type LoginFormValues } from "@/lib/validations/auth";
+import { loginDestination } from "@/lib/utils/login-destination";
 import { handleApiError } from "@/lib/utils/handle-api-error";
 
 export function LoginForm() {
   const router = useRouter();
-  const searchParams = useSearchParams();
+  const redirect = loginDestination(useSearchParams().get("redirect"));
   const { login, logout, isAuthenticated, isLoading } = useAuth();
 
   const {
@@ -28,15 +29,13 @@ export function LoginForm() {
 
   useEffect(() => {
     if (!isLoading && isAuthenticated) {
-      const redirect = searchParams.get("redirect") ?? "/dashboard";
       router.replace(redirect);
     }
-  }, [isAuthenticated, isLoading, router, searchParams]);
+  }, [isAuthenticated, isLoading, router, redirect]);
 
   const onSubmit = async (values: LoginFormValues) => {
     try {
       await login(values);
-      const redirect = searchParams.get("redirect") ?? "/dashboard";
       router.push(redirect);
     } catch (error) {
       handleApiError(error, {

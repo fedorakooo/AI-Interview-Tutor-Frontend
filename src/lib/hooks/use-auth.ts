@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useCallback, useState, useSyncExternalStore } from "react";
-import { authApi } from "@/lib/api/auth";
+import { authApi, type AccessTokenResponse } from "@/lib/api/auth";
 import { AppError } from "@/lib/api/client";
 import { userApi } from "@/lib/api/user";
 import { tokenStore } from "@/lib/auth/token-store";
@@ -43,13 +43,16 @@ export function useAuth() {
     retry: false,
   });
 
+  function startSession(tokens: AccessTokenResponse) {
+    queryClient.removeQueries();
+    setIsBlocked(false);
+    tokenStore.setAccessToken(tokens.access_token);
+  }
+
   const loginMutation = useMutation({
     mutationFn: ({ username, password }: { username: string; password: string }) =>
       authApi.login(username, password),
-    onSuccess: (newTokens) => {
-      tokenStore.setAccessToken(newTokens.access_token);
-      void queryClient.invalidateQueries({ queryKey: ["user"] });
-    },
+    onSuccess: startSession,
   });
 
   const signupMutation = useMutation({
@@ -58,10 +61,7 @@ export function useAuth() {
       const newTokens = await authApi.login(data.username, data.password);
       return newTokens;
     },
-    onSuccess: (newTokens) => {
-      tokenStore.setAccessToken(newTokens.access_token);
-      void queryClient.invalidateQueries({ queryKey: ["user"] });
-    },
+    onSuccess: startSession,
   });
 
   const logout = useCallback(() => {
@@ -77,6 +77,7 @@ export function useAuth() {
 
   const isAuthenticated = hasToken && !!userQuery.data;
   const isLoading =
+    accessToken === undefined ||
     (hasToken && userQuery.isLoading) ||
     loginMutation.isPending ||
     signupMutation.isPending;
