@@ -9,7 +9,3 @@
 - [Domain Docs](agents/domain.md)
 - [Issue tracker: GitHub](agents/issue-tracker.md)
 - [Triage Labels](agents/triage-labels.md)
-
-# Archive
-
-- [Interview Tutor prototype gallery](superpowers/plans/2026-12-19-design-gallery.md) - Compare five interview UI designs in a standalone prototype gallery (done, 2026-12-19)
