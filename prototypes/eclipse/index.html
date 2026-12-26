@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eclipse · Interview Tutor</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--muted:#b3adc8;--line:#ffffff1a;--lilac:#c2abff}
+body{margin:0;background:#08070f;color:#f8f6ff;font:15px Arial,sans-serif}
+#app{background:radial-gradient(ellipse at 78% 24%,#29175770,transparent 58%);min-height:100vh;overflow:hidden}
+main,header{width:min(88%,1240px);margin:auto}
+header,nav,.row,a,button,.brand,.split{display:flex;align-items:center}
+header,.split{justify-content:space-between}
+header{height:88px;border-bottom:1px solid var(--line);position:relative;z-index:2}
+nav{gap:28px}
+button,a{font:inherit;text-decoration:none;color:inherit;gap:10px;justify-content:center;cursor:pointer;background:none;border:none;padding:0;transition:.2s}
+nav a,.soft,.cta{font-size:14px;font-weight:500}
+nav a{color:var(--muted);padding:10px 0}
+nav a:hover,nav a.active{color:white;text-shadow:0 0 16px #ab84ff}
+.active svg{color:var(--lilac)}
+.brand{font-size:20px;letter-spacing:-.7px;font-weight:bold}
+.brand svg{height:34px;width:34px;filter:drop-shadow(0 0 10px #844bff99)}
+svg{width:18px;height:18px;flex-shrink:0}
+.cta,.soft,.avatar{padding:0 22px;min-height:48px;border-radius:100px;border:1px solid #ffffff30;background:#ffffff06}
+.cta,.avatar{background:linear-gradient(120deg,#9160ff,#693ede);box-shadow:0 4px 30px #742afb40,inset 0 1px 1px #ffffff38}
+.cta:hover,.soft:hover,.item:hover{background-color:#ffffff12;filter:brightness(1.2);transform:translateY(-2px)}
+.avatar,header .cta{min-height:40px;padding:0 18px;font-size:14px}
+.avatar{padding:0;width:40px}
+.row{gap:14px;flex-wrap:wrap}
+.hero{position:relative;min-height:clamp(525px,65vh,710px);display:flex;flex-direction:column;justify-content:center;align-items:start;padding:60px 0}
+.hero>*:not(canvas){position:relative}
+canvas{pointer-events:none;position:absolute;top:50%;left:77%;width:min(74vw,1000px);transform:translate(-50%,-50%);animation:float 7s infinite alternate ease-in-out}
+@keyframes float{to{transform:translate(-50%,-51.5%) rotate(4deg)}}
+.tag,small{font-size:11px;letter-spacing:1.55px;color:var(--lilac);text-transform:uppercase;font-weight:bold}
+.tag{display:inline-flex;align-items:center;gap:9px}
+.tag:before{content:'';width:6px;height:6px;border-radius:50%;background:#dfc5ff;box-shadow:0 0 10px 3px #884aff}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(38px,4vw,62px);letter-spacing:-.055em;font-weight:500;line-height:1.04;margin:15px 0}
+.hero h1{font-size:clamp(55px,6.45vw,96px);margin:25px 0 20px}
+em{background:linear-gradient(105deg,#ede3ff,#ae81ff 62%,#8d71ff);color:transparent;background-clip:text;font-style:normal}
+p{color:var(--muted);line-height:1.6}
+.hero p{font-size:clamp(16px,1.35vw,20px);max-width:min(460px,46%);margin-bottom:32px}
+.features,.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.features{border-top:1px solid var(--line);padding:32px 0 44px}
+.features a{align-items:start;justify-content:start;padding:4px 14px 4px 0;gap:17px}
+.features a:hover h3{color:var(--lilac)}
+.features p,.item p{font-size:14px;margin-top:6px}
+.icon{display:grid;place-items:center;width:44px;height:44px;flex-shrink:0;color:#cbafff;border-radius:15px;border:1px solid #af88ff33;background:#8550ff18}
+.icon svg{width:22px;height:22px}
+.head{margin:52px 0 32px}
+.cols{grid-template-columns:1.32fr 1fr;padding-bottom:48px}
+.box{padding:30px;background:linear-gradient(140deg,#191625cc,#0e0c18cc);border:1px solid var(--line);border-radius:24px;position:relative;overflow:hidden}
+h2{font-size:26px;font-weight:500;letter-spacing:-.8px}
+h3{font-size:17px;font-weight:500;letter-spacing:-.35px}
+.stack{display:grid;gap:22px}
+.item{width:100%;text-align:left;padding:20px 0;gap:14px;justify-content:start;border-top:1px solid var(--line)}
+.item span:nth-child(2){flex:1}
+.item>svg{margin-left:auto;color:var(--lilac)}
+.spot{min-height:250px;display:flex;flex-direction:column;align-items:start;justify-content:center;gap:18px;background:linear-gradient(120deg,#251940,#0a0813)}
+.spot canvas{width:65%;left:80%}
+.spot h2{max-width:62%;font-size:32px;position:relative}
+.box h2+p{margin:12px 0 20px}
+.bar{margin:12px 0 23px;height:6px;background:#ffffff10;border-radius:10px}
+.bar div{height:100%;background:linear-gradient(90deg,#7649ee,#d4afff);border-radius:10px;box-shadow:0 0 14px #9f6bff55}
+strong{font-size:64px;font-weight:400;letter-spacing:-4px}
+.score{margin:16px 0 25px;gap:22px}
+.badge{color:#cdb6ff;background:#a775ff19;padding:8px 13px;border-radius:20px;font-size:13px}
+.session{max-width:860px;margin:32px auto;text-align:center}
+.session canvas{display:block;width:min(460px,100%);margin:-12px auto;position:static;transform:none;animation:pulse 3s alternate infinite}
+@keyframes pulse{to{filter:brightness(1.25)}}
+.session h2{max-width:700px;margin:12px auto 26px;line-height:1.32;font-size:clamp(24px,2.4vw,36px)}
+textarea{font:inherit;color:white;resize:vertical;width:100%;min-height:90px;background:none;border:0;padding:12px;line-height:1.5}
+form.box{padding:12px 18px 18px}
+details{border-top:1px solid var(--line);padding:18px 0;line-height:1.5}
+summary{cursor:pointer}
+details p{margin-top:12px}
+@media(max-width:950px){
+nav{gap:16px}nav svg{display:none}.features{gap:12px}.features a{flex-direction:column}.cols{grid-template-columns:1fr}.hero h1{font-size:6.8vw}.hero{min-height:475px}
+}
+@media(max-width:720px){
+main,header{width:90%}header{height:auto;flex-wrap:wrap;padding:16px 0 10px;gap:12px}.brand{font-size:17px}.brand svg{width:28px}nav{order:3;justify-content:space-between;width:100%;gap:2px}nav a{font-size:13px}
+.hero{padding:32px 0;align-items:center;text-align:center}.hero canvas{position:static;width:114vw;transform:none;animation:pulse 5s infinite alternate;margin:0 -12vw -4vw;order:5}
+.hero p{max-width:420px;font-size:15px;margin-bottom:22px}.hero h1{font-size:11.5vw;margin:18px 0 12px}
+.features{grid-template-columns:1fr;gap:22px;padding-top:24px}.features a{flex-direction:row}
+.cta,.soft{padding:0 14px;font-size:13px;gap:6px;min-height:42px}
+.head{margin:30px 0 24px}.head.split{flex-wrap:wrap;gap:16px}.box{padding:20px}.spot h2{font-size:25px}.spot canvas{width:77%;left:86%}
+.session .split{gap:12px;flex-wrap:wrap}.session canvas{margin:0 auto}.row{gap:9px}h3{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){canvas,.hero canvas,.session canvas{animation:none}}
+</style>
+<div id="app"></div>
+<script>
+const icons={
+ arrow:'M4 12h16m-7-7 7 7-7 7',play:'M6 4v16l13-8Z',
+ interview:'M3 10v4m4-8v12m5-16v20m5-16v12m4-8v4',
+ dashboard:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ report:'M4 3v18h17M9 16v-4m5 4V5m5 11V9',
+ practice:'m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5',
+ code:'m7 7-5 5 5 5m10-10 5 5-5 5M14 3l-4 18',check:'m4 12 5 5L20 6'
+}
+const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[k]+'"/></svg>'
+const logo='<a class="brand" href="#landing"><svg viewBox="0 0 36 36" fill="none" stroke-width="3"><ellipse cx="18" cy="18" rx="8" ry="17" stroke="#9960ff" transform="rotate(42 18 18)"/><ellipse cx="18" cy="18" rx="8" ry="17" stroke="#dfcbff" transform="rotate(-42 18 18)"/></svg>Interview Tutor</a>'
+const orb='<canvas width="1680" height="1120" aria-hidden="true"></canvas>'
+let artwork
+function draw(){
+ const canvas=document.querySelector('canvas')
+ if(!canvas)return
+ const c=canvas.getContext('2d')
+ if(artwork){c.drawImage(artwork,0,0);return}
+ artwork=canvas
+ c.translate(840,560);c.scale(2,2);c.globalCompositeOperation='lighter'
+ function light(x,y,r,color){
+  const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'#3800cf00')
+  c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)
+ }
+ light(0,0,275,'#6014ce66')
+ let seed=414
+ const rand=()=>((seed=seed*16807%2147483647)/2147483647)
+ for(let i=0;i<980;i++){
+  const t=rand()*6.283,r=125+rand()*260,x=r*Math.cos(t),y=r*.68*Math.sin(t)
+  c.fillStyle='rgba(195,153,255,'+rand()*.65+')'
+  c.fillRect(x,y,1,1)
+  if(i%36===0)light(x,y,4,'#e1abffcc')
+ }
+ c.rotate(-.43)
+ for(let i=0;i<4;i++){
+  c.beginPath();c.ellipse(0,0,235+i*32,145-i*14,.03*i,0,Math.PI*2);c.strokeStyle='#a988ff40';c.lineWidth=.55;c.stroke()
+ }
+ for(let i=0;i<184;i++){
+  const s=i/183,phase=6.28*s
+  c.beginPath()
+  for(let j=0;j<=540;j++){
+   const t=j*Math.PI/270,r=173+36*Math.sin(3*t+phase)+13*Math.cos(5*t-phase)+14*Math.cos(phase)
+   const x=(r+38)*Math.cos(t), y=.8*r*Math.sin(t)+42*Math.cos(t*2+phase)
+   c.lineTo(x,y)
+  }
+  c.strokeStyle=i%4?'#7b34ff33':'#c999ff77';c.lineWidth=.6;c.stroke()
+ }
+ for(const [x,y,r] of [[-201,71,55],[186,-73,65],[81,148,34],[-290,-49,14],[293,51,13]]){
+  light(x,y,r,'#ad5dffab');light(x,y,r/5,'#ffbaff');light(x,y,4,'white')
+ }
+ c.rotate(.43);light(0,0,86,'#ab60ff66')
+ c.strokeStyle='#f8eeff';c.lineWidth=5;c.lineCap='round'
+ ;[7,19,30,14,24,10,5].forEach((h,i)=>{c.beginPath();c.moveTo(i*11-33,-h);c.lineTo(i*11-33,h);c.stroke()})
+}
+const go=(page,text,style='cta')=>`<a class="${style}" href="#${page}">${text} ${icon('arrow')}</a>`
+const tile=k=>`<span class="icon">${icon(k)}</span>`
+const item=(k,name,desc,page)=>`<a class="item" href="#${page}">${tile(k)}<span><h3>${name}</h3><p>${desc}</p></span>${icon('arrow')}</a>`
+const skills=[['Python fundamentals',92],['API design',80],['SQL & indexing',72],['Concurrency',68]]
+const bars=skills.map(([name,v])=>`<div class="split">${name}<span>${v}%</span></div><div class="bar"><div style="width:${v}%"></div></div>`).join('')
+const questions=['How does async I/O differ from threading in Python?','When would you add an index to a database table?','How would you make a payment endpoint idempotent?']
+let stage=0,answers=[],paused=false,drill=0
+const drills=[
+ ['Async Python','12 min','Which call lets other coroutines run while you wait?',['time.sleep(1)','await asyncio.sleep(1)'],'Awaiting asyncio.sleep yields control to the event loop. A synchronous sleep blocks the thread.',1],
+ ['SQL indexes','8 min','Which data structure supports efficient range lookups?',['B-tree','Hash table'],'A B-tree keeps keys sorted so adjacent values can be scanned together.',0],
+ ['HTTP methods','6 min','Which HTTP method is idempotent by definition?',['POST','PUT'],'Repeated identical PUT requests have the same intended effect as a single request.',1]
+]
+const completed=new Set()
+const screens={
+ landing:()=>`<section class="hero">${orb}<span class="tag">AI interview coach</span><h1>Find your voice.<br><em>Ace the interview.</em></h1><p>Practice technical interviews with an AI coach that listens, asks follow-ups and shows you where to improve.</p><div class="row">${go('interview','Start an interview')}<a class="soft" href="#report">${icon('play')} View sample report</a></div></section>
+ <div class="features">${[['interview','Conversational AI','Rehearse with a technical interviewer.'],['report','Detailed feedback','See the evidence behind every score.'],['practice','Personalized practice','Build skills with targeted exercises.']].map(([k,title,desc])=>`<a href="#${k}">${tile(k)}<div><h3>${title}</h3><p>${desc}</p></div></a>`).join('')}</div>`,
+ dashboard:()=>`<div class="head"><span class="tag">Python Backend Engineer</span><h1>Welcome back, <em>Alex.</em></h1><p>You've completed 8 interviews. Your last score was up 6 points.</p></div>
+ <div class="cols"><div class="stack"><div class="box spot">${orb}<small>Next interview</small><h2>Python backend<br>mock interview</h2>${go('interview','Start session')}</div>
+ <section class="box"><h2>Continue learning</h2><br>${item('code','Async Python','Recommended drill · 12 min','practice')}${item('report','Latest interview report','Python Backend Engineer · 78/100','report')}</section></div>
+ <section class="box"><small>Last interview</small><div class="row score"><strong>78</strong><p>/ 100</p><span class="badge">+6 pts</span></div>${bars}${go('report','Open full report','soft')}</section></div>`,
+ interview:()=>`<section class="session"><div class="split"><span class="tag">${paused?'Paused':'Python Backend Engineer'}</span><a class="soft" href="#report">End & review</a></div>${orb}<small>Question 0${stage+1} / 03</small><h2>${paused?'Take a moment.':questions[stage]}</h2><form class="box"><textarea aria-label="Answer" placeholder="Type your answer…" ${paused?'disabled':''}></textarea><div class="split"><button type="button" class="soft" onclick="paused=!paused;render()">${paused?'Resume':'Pause'}</button>${paused?'':`<button class="cta">${stage===2?'View report':'Next question'} ${icon('arrow')}</button>`}</div></form></section>`,
+ report:()=>`<div class="head split"><div><span class="tag">Sample assessment</span><h1>Interview <em>report</em></h1><p>Alex Morgan · Python Backend Engineer</p></div>${go('practice','Practice weak areas')}</div>
+ <div class="cols"><div class="stack"><section class="box spot">${orb}<small>Interview score</small><strong>78</strong><p>out of 100 · +6 points</p></section><section class="box"><h2>Skills breakdown</h2><br><br>${bars}</section></div>
+ <section class="box"><small>AI coach</small><h2 style="margin-top:16px">Feedback by question</h2><p>Strong Python knowledge. Focus next on explaining the trade-offs behind your decisions.</p>${questions.map((q,i)=>`<details ${i?'':'open'}><summary>${q}</summary><p id="a${i}"></p><p>${['Explain how the event loop switches tasks at await points. Contrast that with the OS scheduling multiple threads.','Describe the query pattern first. Weigh faster reads against additional storage and write costs.','Use an idempotency key and persist the outcome. Describe how to handle concurrent retries.'][i]}</p></details>`).join('')}<br>${go('interview','Try again','soft')}</section></div>`,
+ practice:()=>`<div class="head"><span class="tag">Personalized roadmap</span><h1>Practice <em>hub</em></h1><p>Build on your last interview with three short drills.</p></div>
+ <div class="cols"><div class="box"><small>Exercise 0${drill+1}</small><br><br><h2>${drills[drill][2]}</h2><br>${drills[drill][3].map((answer,i)=>`<button class="item" onclick="grade(${i})"><span class="icon">${i?'B':'A'}</span>${answer}</button>`).join('')}<p role="status" id="feedback"></p><br>${go('interview','Test in interview','soft')}</div>
+ <div class="box"><h2>Today's plan</h2><p>${completed.size} of 3 completed</p>${drills.map(([name,time],i)=>`<button class="item" onclick="drill=${i};render()">${tile(completed.has(i)?'check':'code')}<span style="color:${drill===i?'var(--lilac)':'inherit'}">${name}<p>${time}</p></span>${icon('arrow')}</button>`).join('')}</div></div>`
+}
+function grade(i){
+ const correct=i===drills[drill][5]
+ if(correct){completed.add(drill);render()}
+ document.querySelector('#feedback').textContent=(correct?'Correct! ':'Try again. ')+drills[drill][4]
+}
+function render(){
+ const page=Object.hasOwn(screens,location.hash.slice(1))?location.hash.slice(1):'landing'
+ const nav=['dashboard','interview','report','practice'].map(k=>`<a class="${k===page?'active':''}" href="#${k}">${page==='landing'?'':icon(k)}${k[0].toUpperCase()+k.slice(1)}</a>`).join('')
+ document.querySelector('#app').innerHTML=`<header>${logo}<nav>${nav}</nav>${page==='landing'?go('dashboard','Get started'):'<span class="avatar row" style="justify-content:center">AM</span>'}</header><main>${screens[page]()}</main>`
+ draw()
+ if(page==='interview'){
+  const field=document.querySelector('textarea')
+  field.value=answers[stage]||''
+  field.oninput=()=>answers[stage]=field.value
+  field.form.onsubmit=e=>{e.preventDefault();if(stage===2){location.hash='report'}else{stage++;render()}}
+ }
+ if(page==='report'){
+  answers.forEach((v,i)=>{if(v)document.querySelector('#a'+i).textContent='Your answer · '+v})
+  stage=0;paused=false
+ }
+}
+window.onhashchange=()=>{render();window.scrollTo(0,0)}
+render()
+function syncGallery(){parent.postMessage(location.hash.slice(1)||"landing","*")}
+window.addEventListener("hashchange",syncGallery)
+syncGallery()
+</script>
+</html>

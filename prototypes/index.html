@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interview Tutor · Design gallery</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101012;color:white;font:14px Arial,sans-serif;height:100dvh;display:flex;flex-direction:column}header,nav,a{display:flex;align-items:center}header{justify-content:space-between;padding:9px 2%;border-bottom:1px solid #333337;gap:12px}nav{gap:4px}a,select{background:transparent;color:#b9b9be;text-decoration:none;padding:9px 13px;border:1px solid transparent;border-radius:7px;gap:9px;font:500 13px Arial}a:hover,nav a[aria-current=true]{background:#29292d;color:white}nav a[aria-current=true],select{border-color:#46464a}i{width:10px;height:10px;background:var(--color);border-radius:50%}select{color:white;background:#18181c;cursor:pointer}iframe{width:100%;flex:1;border:0}b{letter-spacing:1.6px;font-size:10px;color:#aaa}#design{display:none}#open{font-size:20px;padding:4px 8px}section{display:flex;gap:6px;align-items:center}
+@media(max-width:980px){b{display:none}}@media(max-width:815px){nav{display:none}#design{display:block}select{padding:9px 4px}header{gap:2px}}
+</style>
+<header><b>DESIGN PREVIEW</b><nav></nav><select id="design" aria-label="Design"></select><section><select id="page" aria-label="Page"></select><a id="open" target="_blank" rel="noopener" title="Open standalone demo" aria-label="Open standalone demo">↗</a></section></header>
+<iframe title="Interview Tutor interactive demo"></iframe>
+<script>
+const themes=['Monochrome','Obsidian','Carbon','Eclipse','Ember'], colors=['white','#538bff','#bbf748','#be94ff','#ff6933'], pages=['Landing','Dashboard','Interview','Report','Practice']
+const frame=document.querySelector('iframe'), design=document.querySelector('#design'), page=document.querySelector('#page')
+for(const [select,items] of [[design,themes],[page,pages]]) {
+ items.forEach(item=>select.add(new Option(item,item.toLowerCase())))
+ select.onchange=()=>location.hash=design.value+'/'+page.value
+}
+function render(fromChild=false){
+ const [d,p]=location.hash.slice(1).split('/')
+ for(const [select,value] of [[design,d],[page,p]]){select.value=value;if(select.selectedIndex<0)select.selectedIndex=0}
+ const url=design.value+'/index.html#'+page.value
+ document.querySelector('#open').href=url
+ document.querySelector('nav').innerHTML=themes.map((t,i)=>'<a aria-current="'+(i===design.selectedIndex)+'" href="#'+t.toLowerCase()+'/'+page.value+'"><i style="--color:'+colors[i]+'"></i>'+t+'</a>').join('')
+ if(!fromChild)frame.src=url
+}
+onmessage=e=>{
+ if(e.source!==frame.contentWindow||!pages.some(p=>p.toLowerCase()===e.data))return
+ history.replaceState(null,'','#'+design.value+'/'+e.data);render(true)
+}
+onhashchange=()=>render()
+render()
+</script></html>

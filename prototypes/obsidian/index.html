@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interview Tutor · Obsidian</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--blue:#6c9fff;--line:#232a38;--muted:#a1acc1}
+body{margin:0;background:#05070c;color:#f6f8ff;font:15px/1.55 Arial,sans-serif}
+main,header{width:min(1140px,89%);margin:auto}
+header,nav,.row,.pill,.brand,.btn,button,.avatar{display:flex;align-items:center;gap:12px}
+header,.row{justify-content:space-between}
+header{height:86px;border-bottom:1px solid var(--line)}
+a{color:inherit;text-decoration:none}
+.brand{font-size:20px;letter-spacing:-.8px;font-weight:600;white-space:nowrap;gap:9px}
+nav{gap:30px;font-size:14px;color:var(--muted)}
+nav a:hover,nav .active{color:white}
+.active:before,.pill:before{content:"";display:inline-block;width:6px;height:6px;background:#568fff;border-radius:100%;margin-right:7px;box-shadow:0 0 11px #367dff}
+.avatar{justify-content:center;width:37px;height:37px;border-radius:50%;background:#102044;border:1px solid #22478d;color:#abcaff;font-weight:bold;font-size:13px}
+button,.btn{font:600 14px Arial;cursor:pointer;background:linear-gradient(#327cff,#1558ed);border:1px solid #538dff;box-shadow:0 3px 25px #125dff2d,inset 0 1px #ffffff38;color:white;border-radius:10px;padding:15px 21px;justify-content:center;transition:.18s;width:fit-content}
+button:hover,.btn:hover{filter:brightness(1.25);transform:translateY(-2px)}
+.secondary{background:#0e121c;border-color:#2b3343;box-shadow:none}
+header .btn{padding:10px 15px;font-size:13px}
+svg{display:block;flex-shrink:0}
+.hero{position:relative;display:flex;align-items:center;min-height:clamp(530px,69vh,765px);padding:56px 0}
+.copy{position:relative;width:56%;z-index:1}
+.pill,small{font:12px/1.5 monospace;letter-spacing:1.35px;text-transform:uppercase;color:#87b6ff}
+.pill{gap:3px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{letter-spacing:-.05em;line-height:1.07}
+h1{font-size:clamp(39px,4vw,54px);margin:12px 0}
+.hero h1{font-size:clamp(52px,6.1vw,86px);letter-spacing:-.066em;line-height:1.01;margin:28px 0 24px}
+em{font-style:normal;background:linear-gradient(100deg,#a8ceff,#327dff);color:transparent;background-clip:text}
+p{color:var(--muted);max-width:49ch;margin:12px 0 18px}
+.hero p{font-size:clamp(16px,1.4vw,19px);max-width:420px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.art{position:absolute;right:-5%;width:57%;aspect-ratio:1;pointer-events:none;background:radial-gradient(closest-side,#0b388366,transparent)}
+canvas{width:100%;height:100%;display:block}
+.features,.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.features{border-top:1px solid var(--line);padding:36px 0;gap:5%}
+.features svg,.icon{color:var(--blue)}
+.features h3{margin-top:15px}
+h3{font-size:20px;letter-spacing:-.03em}
+h2{font-size:clamp(26px,3vw,39px)}
+.title{margin:48px 0 28px}
+.grid{grid-template-columns:1.6fr 1fr;padding-bottom:48px}
+article{position:relative;background:linear-gradient(130deg,#101623,#0a0d14 70%);border:1px solid var(--line);border-radius:20px;padding:30px;overflow:hidden}
+article .art{width:49%;right:-2%;top:50%;transform:translateY(-50%)}
+article h2{margin:22px 0}
+article .copy{width:62%}
+strong{font-size:44px;letter-spacing:-2px;line-height:1.3}
+.muted{color:var(--muted);font-size:14px}
+.chart{width:100%;height:108px;margin:12px 0}
+.item{border-top:1px solid var(--line);padding:18px 0}
+.item:last-child{padding-bottom:0}
+h3+.item{margin-top:22px}
+.bar{margin-top:8px;background:#202736;border-radius:5px;height:6px}
+.bar div{background:linear-gradient(90deg,#1d61ff,#77b7ff);height:100%;border-radius:inherit}
+.stack{display:grid;gap:20px;align-content:start}
+.interview{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:32px 0}
+.interview .art{position:relative;width:30%;top:auto;right:auto;transform:none;flex-shrink:0}
+textarea{background:#080b12;padding:18px;border:1px solid #30394f;resize:vertical;border-radius:12px;width:100%;font:16px/1.6 Arial;color:white;margin:20px 0}
+details{padding:18px 0;border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:bold}
+summary::marker{color:var(--blue)}
+.tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.tabs button{font-size:13px;padding:10px 16px}
+@media(max-width:850px){
+nav{gap:14px;font-size:13px}
+.grid{grid-template-columns:1fr}
+.features{gap:20px}
+.hero h1{font-size:6.25vw}
+.hero .actions .btn{padding:14px}
+}
+@media(max-width:720px){
+header{height:auto;flex-wrap:wrap;padding:16px 0}
+nav{order:3;width:100%;justify-content:space-between;gap:4px}
+.brand{font-size:18px}
+.hero{display:block;padding:36px 0 0}
+.copy,.hero .art{width:100%}
+.hero h1{font-size:11.4vw;margin:22px 0}
+.hero .art{position:relative;right:auto;width:min(100%,395px);margin:auto}
+.features{grid-template-columns:1fr}
+.title{display:block;margin:28px 0}
+.title .btn{margin-top:16px}
+article{padding:20px}
+article .copy{width:80%}
+article .art{right:-15%}
+.interview{flex-direction:column;margin:8px 0}
+.interview .art{width:48%}
+.row{flex-wrap:wrap}
+.actions{gap:8px;margin-top:22px}
+.hero .actions .btn{font-size:13px;padding:14px 11px;gap:6px}
+}
+</style>
+<header></header>
+<main></main>
+<script>
+const main=document.querySelector('main');
+const paths={
+ arrow:'M4 12h16m-7-7 7 7-7 7',
+ voice:'M2 10v4m4-8v12M10 3v18m4-14v10m4-12v14m4-9v4',
+ graph:'M3 3v18h18M7 15l4-5 4 2 6-7m-6 0h6v6',
+ book:'M12 6Q6 2 2 5v14q5-3 10 1 5-4 10-1V5q-5-3-10 1v14',
+ play:'M8 5v14l11-7z',
+ check:'M4 12l5 5L20 6'
+};
+const icon=(name,size=18)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
+const link=(page,text,secondary=false)=>`<a class="btn ${secondary?'secondary':''}" href="#${page}">${text} ${icon('arrow')}</a>`;
+const art='<div class="art"><canvas aria-hidden="true"></canvas></div>';
+const brand='<a class="brand" href="#landing"><svg width="31" height="31" viewBox="0 0 32 32"><path fill="#307afe" d="M1 22 13 3h8L9 22zM11 29 23 10h8L19 29z"/><path fill="#9ac8ff" d="M1 22h8l5 7h-3z"/></svg>Interview Tutor</a>';
+const role='Python Backend Engineer';
+const heading=(label,title,action='')=>`<div class="row title"><div><div class="pill">${label}</div><h1>${title}</h1></div>${action}</div>`;
+const metrics=[['Python fundamentals',92],['API design',82],['Databases',74],['Concurrency',64]];
+const skills=()=>`<article><h3>Skill breakdown</h3>${metrics.map(([name,value])=>`<div style="margin-top:19px"><div class="row">${name}<span>${value}%</span></div><div class="bar"><div style="width:${value}%"></div></div></div>`).join('')}</article>`;
+const landing=()=>`<section class="hero"><div class="copy"><div class="pill">AI interview coach</div><h1>Practice today.<br><em>Interview ready.</em></h1><p>Rehearse technical interviews with an AI coach that adapts to your answers and shows you exactly where to improve.</p><div class="actions">${link('interview','Start interview')}${link('dashboard','Dashboard',true)}</div></div>${art}</section>
+<div class="features">${[['voice','Live interviews','Talk through real engineering problems with adaptive follow-up questions.','interview'],['graph','Detailed feedback','Review your answers alongside specific examples of stronger responses.','report'],['book','Targeted practice','Turn gaps in your knowledge into short, focused exercises.','practice']].map(([i,title,desc,path])=>`<a href="#${path}">${icon(i,26)}<h3>${title}</h3><p>${desc}</p></a>`).join('')}</div>`;
+const chart=`<svg class="chart" viewBox="0 0 360 112" preserveAspectRatio="none"><defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="#2977ff" stop-opacity=".5"/><stop offset="1" stop-color="#2977ff" stop-opacity="0"/></linearGradient></defs><path d="M0 25H360M0 60H360M0 95H360" stroke="#28334b" stroke-dasharray="3 4"/><path d="M0 88Q37 90 60 59T120 51T180 42T240 33T300 28T353 9V112H0" fill="url(#fade)"/><path d="M0 88Q37 90 60 59T120 51T180 42T240 33T300 28T353 9" stroke="#539bff" stroke-width="3" fill="none"/><circle cx="353" cy="9" r="5" fill="#85caff"/></svg>`;
+const dashboard=()=>`${heading(role,'Welcome back, Alex.',link('interview','New interview'))}<div class="grid"><article>${art}<div class="copy"><small>Recommended next</small><h2>Python concurrency</h2><p>Practice async tasks and event loops, your biggest opportunity from last time.</p>${link('practice','Open practice')}</div></article><article><h3>Interview score</h3><strong>78</strong><span class="muted"> / 100</span> <span class="icon"> +6 pts</span>${chart}<div class="row muted">6 weeks ago<span>Today</span></div></article><article><h3>Recent interviews</h3><div class="item row"><div>Backend diagnostic<br><span class="muted">Today · 78/100</span></div>${link('report','Report',true)}</div><div class="item row">API design<span class="muted">Last week · 72/100</span></div><div class="item row">Python fundamentals<span class="muted">2 weeks ago · 68/100</span></div></article>${skills()}</div>`;
+const questions=['What happens when you call a Python coroutine without awaiting it?','How would you run two independent I/O tasks concurrently?','How do you keep a blocking operation from freezing the event loop?'];
+const feedback=['Calling an async function creates a coroutine object. Its body runs when awaited or scheduled.','Use asyncio.gather to await both operations concurrently. Discuss how failures should propagate.','For blocking I/O, use asyncio.to_thread to offload the call and keep other tasks responsive.'];
+let step=0,answers=[],filter='All',exercise=-1;
+const interview=()=>`${heading(role,'Mock interview',link('dashboard','Exit session',true))}<article><div class="row"><div class="pill">Text simulation</div>Question ${step+1} of 3</div><div class="bar"><div style="width:${(step+1)*100/3}%"></div></div><div class="interview">${art}<div><small>AI interviewer · Python</small><h2>${questions[step]}</h2></div></div><form><label for="answer">Your answer</label><textarea id="answer" required rows="3" placeholder="Explain your approach…"></textarea><div class="row"><button type="button" class="secondary" onclick="advance('')">Skip</button><button>${step===2?'View report':'Send answer'} ${icon('arrow')}</button></div></form></article>`;
+function advance(answer){answers[step]=answer;if(step===2){step=0;location.hash='report'}else{step++;render()}}
+const report=()=>`${heading('Interview report','Backend diagnostic',link('practice','Practice weak areas'))}<div class="grid"><section class="stack"><article><small>Sample evaluation · ${role}</small><div><strong>78</strong> / 100</div><p>You explained API contracts clearly. Focus next on how Python schedules work across the event loop.</p></article><article><h3>Answer review</h3>${questions.map((q,i)=>`<details ${i===0?'open':''}><summary>${q}</summary><p class="answer"></p><small>Coach’s notes</small><p>${feedback[i]}</p></details>`).join('')}</article></section><section class="stack">${skills()}<article><h3>Ready for another round?</h3><p>Test your understanding with a fresh attempt.</p>${link('interview','Try again',true)}</article></section></div>`;
+const drills=[['Python','Scheduling coroutines','Which call schedules a coroutine as a task?',['asyncio.create_task()','time.sleep()'],0],['Python','Blocking operations','Which function offloads blocking I/O?',['asyncio.sleep()','asyncio.to_thread()'],1],['SQL','Index selection','Which index supports ordered range scans?',['Hash','B-tree'],1],['API','HTTP methods','Which method is idempotent by definition?',['PUT','POST'],0]];
+const done=new Set();
+function practice(){
+ const current=drills[exercise];
+ return `${heading(role,'Practice hub',link('interview','Test your skills'))}<div class="grid"><article><div class="tabs">${['All','Python','SQL','API'].map(f=>`<button class="${filter===f?'':'secondary'}" onclick="filter='${f}';exercise=-1;render()">${f}</button>`).join('')}</div>${drills.map(([topic,name],i)=>filter==='All'||topic===filter?`<div class="row item"><div><small>${topic}</small><h3>${name}</h3></div><button class="${i===exercise?'':'secondary'}" onclick="exercise=${i};render();document.querySelector('#drill').scrollIntoView({block:'nearest'})">${done.has(i)?'Review':'Start'} ${icon('arrow')}</button></div>`:'').join('')}</article><article id="drill"><small>Daily progress · ${done.size} / 4</small><div class="bar"><div style="width:${done.size*25}%"></div></div>${current?`<h2>${current[2]}</h2><div class="stack">${current[3].map((o,i)=>`<button class="secondary" onclick="grade(${i})">${o}</button>`).join('')}</div><p role="status">${done.has(exercise)?'Correct. Exercise complete.':''}</p>`:`<h2>${done.size===4?'Daily goal reached':'Build your skills'}</h2><p>Select an exercise to try a short technical question and check your answer.</p>`}</article></div>`
+}
+function grade(i){if(drills[exercise][4]===i){done.add(exercise);render();document.querySelector('#drill').scrollIntoView({block:'nearest'})}else document.querySelector('[role=status]').textContent='Not quite. Try again.'}
+// Project three translucent interview layers in isometric space.
+function draw(canvas){
+ const ctx=canvas.getContext('2d');
+ canvas.width=canvas.height=1200;
+ ctx.scale(2,2);
+ ctx.translate(300,300);
+ for(let i=0;i<580;i++){
+   ctx.fillStyle='rgba(115,170,255,'+(.35*Math.sin(i)+.38)+')';
+   ctx.fillRect(260*Math.sqrt(i/580)*Math.cos(i*2.4),240*Math.sqrt(i/580)*Math.sin(i*2.4),1.2,1.2)
+ }
+ for(const offset of [102,0,-102]){
+   ctx.save();ctx.translate(0,offset);ctx.scale(1,.54);ctx.rotate(Math.PI/4)
+   const gradient=ctx.createLinearGradient(-165,-165,160,160)
+   ;['#95deff','#235cf8','#0c1a68','#307bff','#9befff'].forEach((v,i)=>gradient.addColorStop(i/4,v))
+   for(let j=20;j>=0;j--){
+     ctx.save();ctx.translate(j,j)
+     ctx.beginPath();ctx.roundRect(-165,-165,330,330,32)
+     ctx.fillStyle=gradient;ctx.globalAlpha=j?.085:.73;ctx.fill()
+     ctx.strokeStyle=j?'#418aff':'#c3eeff';ctx.lineWidth=j?1:3;ctx.stroke()
+     ctx.restore()
+   }
+   ctx.rotate(-Math.PI/4)
+   ctx.shadowBlur=26;ctx.shadowColor='#69d9ff';ctx.fillStyle='#edffff'
+   if(offset===-102){
+    ;[24,55,92,55,135,88,49,72,30].forEach((h,i)=>{
+      ctx.beginPath();ctx.roundRect((i-4)*19-5,-h/2,10,h,5);ctx.fill()
+    })
+   }
+   ctx.restore()
+ }
+}
+const pages={landing,dashboard,interview,report,practice};
+function render(){
+ const route=location.hash.slice(1),page=Object.hasOwn(pages,route)?route:'landing';
+ document.querySelector('header').innerHTML=brand+'<nav>'+Object.keys(pages).slice(1).map(p=>`<a href="#${p}" class="${p===page?'active':''}">${p[0].toUpperCase()+p.slice(1)}</a>`).join('')+'</nav>'+(page==='landing'?link('dashboard','Get started'):'<span class="avatar" title="Alex Morgan">AM</span>');
+ main.innerHTML=pages[page]();
+ document.querySelectorAll('canvas').forEach(draw);
+ document.querySelectorAll('.answer').forEach((el,i)=>el.textContent=answers[i]===undefined?'':('Your answer · '+(answers[i]||'Skipped')));
+ if(page==='interview')document.querySelector('form').onsubmit=e=>{e.preventDefault();advance(document.querySelector('textarea').value)};
+}
+window.onhashchange=()=>{render();scrollTo(0,0)};
+render();
+function syncGallery(){parent.postMessage(location.hash.slice(1)||"landing","*")}
+window.addEventListener("hashchange",syncGallery)
+syncGallery()
+</script>
+</html>

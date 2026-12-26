@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interview Tutor • Carbon</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--acid:#bdff38;--line:#2b302b;--sub:#a4aaa2;--panel:#111411}
+body{margin:0;background:#090b09;color:#f6f7f3;font:16px Arial,sans-serif}
+a,button,input,textarea{font:inherit;color:inherit;text-decoration:none}
+button{background:none;border:0;cursor:pointer;padding:0;text-align:left}
+a:hover,button:hover,.on,em{color:var(--acid);font-style:normal}
+svg{width:20px;height:20px;vertical-align:middle;flex-shrink:0}
+header,nav,.row,.logo,.btn,.label,aside a,.tag{display:flex;align-items:center;gap:12px}
+header,.spread{justify-content:space-between}
+header{height:82px;border-bottom:1px solid var(--line);padding:0 6%}
+.logo{font-size:21px;font-weight:bold;letter-spacing:-.9px;white-space:nowrap;gap:8px}
+.logo svg{color:var(--acid);width:32px;height:32px}
+nav{gap:34px;color:#ccc;font-size:14px}
+.btn{display:inline-flex;font-weight:bold;font-size:14px;padding:0 21px;height:48px;justify-content:center;gap:14px;border:1px solid #444941;border-radius:5px;white-space:nowrap}
+.fill{color:#090b09;background:var(--acid);border-color:transparent}
+.fill:hover{color:black;background:#daff89}
+header .btn{height:38px;font-size:13px}
+.hero{position:relative;display:grid;grid-template-columns:52% 48%;align-items:center;padding:3vw 6%;min-height: min(660px,73vh);background:linear-gradient(90deg,#090b09 7%,transparent),linear-gradient(#abbca409 1px,transparent 1px),linear-gradient(90deg,#abbca409 1px,transparent 1px);background-size:auto,48px 48px,48px 48px;overflow:hidden}
+.tag,small,.label,.num{font:12px 'Courier New',monospace;text-transform:uppercase;letter-spacing:1px;color:var(--sub)}
+.tag,.label{color:var(--acid)}
+.tag:before{content:'';width:7px;height:7px;border-radius:50%;background:var(--acid);box-shadow:0 0 12px #bdff3877}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(34px,3.8vw,60px);letter-spacing:-.06em;line-height:1.04}
+.hero h1{font-size:clamp(50px,6.45vw,124px);margin:28px 0 20px;line-height:.98;letter-spacing:-.075em}
+h2{font-size:clamp(24px,2.4vw,36px);letter-spacing:-.045em;line-height:1.16}
+h3{font-size:20px;letter-spacing:-.035em}
+p{color:var(--sub);line-height:1.55;max-width:48ch;margin:12px 0}
+.hero p{font-size:clamp(16px,1.3vw,22px);max-width:44ch;margin-bottom:32px}
+figure{margin:0;position:relative;aspect-ratio:1.12;background:radial-gradient(closest-side,#a5f62b12,transparent)}
+canvas{width:100%;height:100%;position:absolute}
+figure b{position:absolute;font:20px monospace;color:#656c60}
+figure small{position:absolute;bottom:0;right:7%;font-size:10px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr)}
+.steps{padding:0 6%;border-block:1px solid var(--line)}
+.steps a{padding:32px 2vw;border-left:1px solid var(--line)}
+.steps a:last-child{border-right:1px solid var(--line)}
+.steps p{font-size:14px;margin-bottom:0}
+.steps h3{margin-top:22px}
+.app{display:grid;grid-template-columns:242px 1fr;min-height:100vh}
+aside{border-right:1px solid var(--line);padding:30px 18px;display:flex;flex-direction:column;gap:6px}
+aside .logo{margin:0 0 42px 8px}
+aside a:not(.logo){padding:14px 15px;font-size:15px;color:#b8beb4}
+aside a.on,aside a:not(.logo):hover{background:#bdff3810;color:var(--acid);border-radius:4px}
+aside .row{margin-top:auto;padding:20px 10px 0;border-top:1px solid var(--line)}
+main{padding:4vw 5vw;max-width:1420px;width:100%;margin:auto auto 0;align-self:start;margin-top:0;min-width:0}
+main>.label{margin-bottom:20px}
+main>h1{margin-bottom:32px}
+.box{padding:clamp(20px,2.4vw,38px);border:1px solid var(--line);background:var(--panel);border-radius:7px;min-width:0}
+.box .label{margin-bottom:22px}
+.cols{display:grid;grid-template-columns:1.45fr 1fr;gap:18px;margin:18px 0}
+.big{font:bold 60px Arial;letter-spacing:-4px}
+.big span{font-size:24px;color:var(--sub);letter-spacing:-1px}
+.chart{width:100%;height:100px;margin-top:18px}
+.item{border-top:1px solid var(--line);padding:20px 0;display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%}
+.item:last-child{padding-bottom:0}
+.item small{display:block;margin-top:7px;font-size:11px}
+.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.stack p{margin:0}
+meter{width:100%;height:12px;margin:6px 0 15px}
+meter::-webkit-meter-optimum-value{background:var(--acid)}
+textarea{display:block;width:100%;background:#090b09;border:1px solid #363d34;border-radius:4px;padding:18px;resize:vertical;min-height:130px;line-height:1.55}
+textarea:focus{outline:1px solid var(--acid)}
+button[aria-pressed=true]{color:var(--acid);border-color:var(--acid)}
+.wave{display:flex;align-items:center;height:94px;gap:3px}
+.wave{overflow:hidden}.wave i{background:var(--acid);flex:1}
+@media(max-width:980px){
+.app{display:block}aside{padding:12px 4%;flex-direction:row;align-items:center;justify-content:space-between;border:0;border-bottom:1px solid var(--line)}
+aside .row{display:none}aside .logo{margin:0}aside a:not(.logo){padding:12px 6px}
+nav{gap:14px}.btn{padding:0 12px;gap:7px}
+}
+@media(max-width:760px){
+header{height:65px}nav{display:none}.logo{font-size:18px}.logo svg{width:26px}
+.hero,.grid,.cols{grid-template-columns:1fr}.hero{padding:46px 6% 20px;gap:26px}.hero h1{font-size:12vw}.hero p{margin-bottom:22px}
+figure{max-width:400px;width:100%;justify-self:center}
+.steps a{border:0!important;border-bottom:1px solid var(--line)!important;padding:25px 0}
+aside{flex-wrap:wrap}aside .logo{width:100%;justify-content:center}
+aside a:not(.logo){flex-direction:column;gap:6px;font-size:12px;padding:9px}
+main{padding:30px 5%}.wave{gap:1px}.row{flex-wrap:wrap}.item{font-size:14px}.btn{font-size:13px}
+}
+@media(max-width:390px){header .btn svg,.hero .btn svg{display:none}header .btn{padding:0 7px;font-size:12px}}
+</style>
+<body>
+<script>
+const paths={
+ logo:'M2 4l8 8-8 8 M11 20h11 M10 4l8 8-4 4',
+ arrow:'M4 12h16m-7-7 7 7-7 7',
+ dashboard:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+ interview:'M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4',
+ report:'M4 4v16h17 M9 15v-4m5 4V4m5 11V8',
+ practice:'M8 6l-6 6 6 6m8-12 6 6-6 6M14 3l-4 18',
+ next:'M9 5l7 7-7 7'
+}
+const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(k==='logo'?3:1.8)+'" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[k]+'"/></svg>'
+const logo='<a class="logo" href="#landing">'+icon('logo')+'Interview Tutor</a>'
+const link=(to,text,fill=true)=>'<a class="btn '+(fill?'fill':'')+'" href="#'+to+'">'+text+icon('arrow')+'</a>'
+const pages={dashboard:'Dashboard',interview:'Interview',report:'Report',practice:'Practice'}
+const nav=()=>Object.entries(pages).map(([k,v])=>'<a class="'+(page===k?'on':'')+'" href="#'+k+'">'+icon(k)+v+'</a>').join('')
+let page, q=0, selected=-1, filter='All', answers=['','','']
+const topics=['Database indexes','Python generators','API reliability']
+const questions=['Why might a database ignore an index when executing a query?','When would you use a generator instead of a list in Python?','How would you make a payment endpoint safe to retry?']
+function landing(){
+ return `<header>${logo}<nav><a href="#interview">Mock interview</a><a href="#report">Sample report</a><a href="#practice">Practice</a></nav>${link('dashboard','Open dashboard',false)}</header>
+ <section class="hero"><div><div class="tag">AI interview simulator</div>
+ <h1>Practice like<br>it's <em>production.</em></h1>
+ <p>Run a technical interview with an AI interviewer. Get feedback on your answers and targeted drills for your next round.</p>
+ <div class="row">${link('interview','Start interview')}${link('report','View sample report',false)}</div></div>
+ <figure><canvas aria-label="Three-dimensional wireframe terrain"></canvas><b>+</b><b style="right:0">+</b><b style="bottom:0">+</b><b style="bottom:0;right:0">+</b><small>FIG_01 / TERRAIN</small></figure></section>
+ <div class="grid steps">${['interview','report','practice'].map((k,i)=>`<a href="#${k}"><div class="row spread label">${icon(k)}<small>0${i+1} / ${k}</small></div><h3>${['Think out loud','Inspect your answers','Close the gaps'][i]}</h3><p>${['Talk through real engineering trade-offs.','See what landed and where you lost points.','Turn each missed concept into a short drill.'][i]}</p></a>`).join('')}</div>`
+}
+function terrain(){
+ const canvas=document.querySelector('canvas'), c=canvas.getContext('2d')
+ canvas.width=1400;canvas.height=1250
+ const {exp,sin,cos}=Math
+ function point(i,j){
+  const u=i/90,v=j/90
+  const peak=(x,y,r)=>exp(-((u-x)**2+(v-y)**2)/r)
+  const z=(520*peak(.38,.31,.033)+390*peak(.71,.55,.027)+230*peak(.22,.7,.018))*(1+.085*sin(25*u+13*v)+.05*cos(42*v))
+  return [700+655*(u-v),450+347*(u+v)-z,z]
+ }
+ for(let i=0;i<90;i++)for(let j=0;j<90;j++){
+  const [x,y,z]=point(i,j)
+  c.beginPath();c.moveTo(x,y)
+  for(const [a,b] of [point(i+1,j),point(i+1,j+1),point(i,j+1)])c.lineTo(a,b)
+  c.closePath()
+  c.fillStyle='rgb('+(9+z*.13)+','+(15+z*.21)+',5)';c.fill()
+  c.lineWidth=1.5;c.strokeStyle='rgba(190,255,48,'+(.39+z/600)+')';c.stroke()
+ }
+}
+function dashboard(){
+ return `<div class="label">Personal / Python Backend Engineer</div><h1>Welcome back, Alex.</h1>
+ <div class="cols"><div class="box stack"><div class="tag">Recommended interview</div><h2>Backend fundamentals</h2><p>3 questions · 10 minutes · Mid-level</p><div>${link('interview','Start interview')}</div></div>
+ <a href="#report" class="box"><small>Last interview score</small><div class="big">78<span>/100</span></div><svg class="chart" viewBox="0 0 300 90" preserveAspectRatio="none"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#bdff38" stop-opacity=".35"/><stop offset="1" stop-color="#bdff38" stop-opacity="0"/></linearGradient></defs><path d="M0 72L50 40 100 52 150 30 200 44 250 26 300 6V90H0" fill="url(#g)"/><path d="M0 72L50 40 100 52 150 30 200 44 250 26 300 6" fill="none" stroke="#bdff38" stroke-width="2"/></svg></a></div>
+ <div class="box"><div class="row spread"><h3>Practice queue</h3><a href="#practice"><em>View all ${icon('arrow')}</em></a></div><p>Based on your last interview</p>${rows()}</div>`
+}
+function interview(){
+ return `<div class="row spread"><div class="tag">Interview simulator</div><a href="#report">End interview ×</a></div><br><br>
+ <div class="box stack"><small>Python Backend Engineer / Question 0${q+1} of 03</small>
+ <div class="wave">${Array.from({length:120},(_,i)=>'<i style="height:'+(3+Math.sin(i*.22)**2*Math.sin(i*Math.PI/120)**2*(52+40*Math.cos(i*13)))+'%"></i>').join('')}</div>
+ <h2>${questions[q]}</h2><p>Explain your reasoning and give a concrete example.</p>
+ <textarea aria-label="Your answer" oninput="answers[q]=this.value" placeholder="Type your answer…"></textarea>
+ <div class="row spread"><button onclick="q=Math.max(0,q-1);render()">${q?'← Previous':''}</button><button class="btn fill" onclick="advance()">${q===2?'View report':'Next question'} ${icon('arrow')}</button></div></div>`
+}
+function advance(){if(q===2){q=0;location.hash='report'}else{q++;render()}}
+function report(){
+ return `<div class="label">Python Backend Engineer / Sample results</div><h1>Interview report</h1>
+ <div class="cols"><div class="box"><small>Backend fundamentals</small><div class="big"><em>78</em><span>/100</span></div><p>Strong Python fundamentals. Focus on query planning and how data distribution affects index selection.</p>${link('practice','Practice weak areas')}</div>
+ <div class="box"><div class="label">Topic scores</div>${topics.map((t,i)=>`<div class="row spread">${t}<em>${[60,92,82][i]}</em></div><meter value="${[60,92,82][i]}" max="100"></meter>`).join('')}</div></div>
+ <div class="box"><h3>Answer review</h3><br>${topics.map((t,i)=>`<details class="item" ${i?'':'open'}><summary style="cursor:pointer">${t}</summary><p>${questions[i]}</p><p id="a${i}"></p><em>${tips[i]}</em></details>`).join('')}</div>`
+}
+const tips=['Compare the cost of random reads with a sequential scan when many rows match.','Explain lazy evaluation and how it reduces peak memory usage.','Use an idempotency key and store each result atomically.']
+const levels=['Advanced','Core','Advanced']
+function rows(){
+ return topics.map((t,i)=>filter==='All'||levels[i]===filter||page==='dashboard'?`<button class="item" onclick="drill(${i})"><span><em>0${i+1} / </em>${t}</span><small>${levels[i]} ${icon('next')}</small></button>`:'').join('')
+}
+function drill(i){selected=i;if(page==='practice')render();else location.hash='practice'}
+function practice(){
+ return `<div class="label">Python Backend Engineer / Training</div><h1>Practice hub</h1>`+(selected<0?`<div class="row">${['All','Core','Advanced'].map(x=>`<button class="btn" aria-pressed="${filter===x}" onclick="filter='${x}';render()">${x}</button>`).join('')}</div><br><div class="box">${rows()}</div>`:`<div class="box stack"><button onclick="drill(-1)">← All drills</button><em>${topics[selected]}</em><h2>${questions[selected]}</h2><textarea aria-label="Practice response" placeholder="Write your reasoning…"></textarea><details><summary style="cursor:pointer">Reveal key idea</summary><p>${tips[selected]}</p></details><div><button class="btn fill" onclick="drill(${(selected+1)%3})">Next drill ${icon('arrow')}</button></div></div>`)
+}
+function render(){
+ page=location.hash.slice(1)
+ const screens={dashboard,interview,report,practice}
+ if(Object.hasOwn(screens,page)){
+ document.body.innerHTML=`<div class="app"><aside>${logo}${nav()}<div class="row"><em>AM</em> Alex Morgan</div></aside><main>${screens[page]()}</main></div>`
+ if(page==='interview')document.querySelector('textarea').value=answers[q]
+ if(page==='report')answers.forEach((v,i)=>document.getElementById('a'+i).textContent=v?'Your answer: '+v:'')
+ }else{document.body.innerHTML=landing();terrain()}
+ window.scrollTo(0,0)
+}
+window.addEventListener('hashchange',render)
+render()
+function syncGallery(){parent.postMessage(location.hash.slice(1)||"landing","*")}
+window.addEventListener("hashchange",syncGallery)
+syncGallery()
+</script>
+</body></html>
