@@ -112,7 +112,7 @@ test.describe("two tabs", () => {
     await backend.install(other);
     for (const tab of [page, other]) {
       await tab.goto(`/w/${PERSONAL}/cvs`);
-      await expect(tab.getByRole("heading", { name: "CVs" })).toBeVisible();
+      await expect(tab.getByRole("heading", { name: "CVs", exact: true })).toBeVisible();
     }
     await page.getByRole("button", { name: "Log out" }).click();
     await expect(other.getByRole("heading", { name: "Sign in" })).toBeVisible();
