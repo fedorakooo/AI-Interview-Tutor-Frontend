@@ -1,5 +1,5 @@
 import path from "node:path";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { confirmEmail, logOut, newPerson, signIn, signUp } from "./support/account";
 import { expectReport, expectReportWithPercent, takeInterview } from "./support/interview";
 import { open, openSection, reload, screenshots, setting } from "./support/stack";
@@ -22,9 +22,9 @@ What we expect:
 - experience with message queues and Docker;
 - the habit of writing tests with pytest.`;
 
-async function chooseLevelAndLanguage(page: Page) {
-  await page.getByRole("radio", { name: "English", exact: true }).click();
-  await page.getByRole("radio", { name: "Junior", exact: true }).click();
+async function chooseLevelAndLanguage(form: Page | Locator) {
+  await form.getByRole("radio", { name: "English", exact: true }).click();
+  await form.getByRole("radio", { name: "Junior", exact: true }).click();
 }
 
 async function startPythonInterview(page: Page, cvName?: string) {
@@ -93,7 +93,8 @@ test("a person trains from the sign-up to the progress", async ({ page }) => {
   await test.step("take an interview from a job description", async () => {
     await openSection(page, "New interview");
     await page.getByRole("tab", { name: "Job description" }).click();
-    await chooseLevelAndLanguage(page);
+    // The form of the other tab stays on the page for a moment.
+    await chooseLevelAndLanguage(page.getByRole("tabpanel", { name: "Job description" }));
     await page.getByLabel("Text of the job description").fill(JOB_DESCRIPTION);
     await page.getByRole("button", { name: "Prepare the topics" }).click();
     await expect(page.getByRole("group", { name: "Topics of the interview" })).toBeVisible({
