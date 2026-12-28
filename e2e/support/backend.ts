@@ -574,8 +574,8 @@ export class FakeBackend {
 
   private topics(): Schemas["TopicSummary"][] {
     return [
-      { id: "concurrency", skill: "Concurrency", required: true, weight: 2 },
-      { id: "sql", skill: "SQL", required: false, weight: 1 },
+      { id: "concurrency", skill: "Concurrency", required: true, weight: 60 },
+      { id: "sql", skill: "SQL", required: false, weight: 40 },
     ];
   }
 
@@ -646,7 +646,7 @@ export class FakeBackend {
           topic_id: "concurrency",
           title: "Concurrency",
           required: true,
-          weight: 2,
+          weight: 60,
           verdict: this.isPartial ? "not_assessed" : "adequate",
           explanation: "The answer names the conditions of a deadlock.",
           improvement: null,
@@ -667,7 +667,7 @@ export class FakeBackend {
           topic_id: "sql",
           title: "SQL",
           required: false,
-          weight: 1,
+          weight: 40,
           verdict: "weak",
           explanation: "Indexes were not covered.",
           improvement: "Read about indexes.",
