@@ -9,9 +9,9 @@ const OWNER_KEY = "ait_session_owner";
 /** Why the session of this tab ended without an action in it. */
 export type SessionEnd = "signed_out" | "other_person";
 
-let accessToken = readStoredToken();
 /** The mark of a log-out when the storage did not take it. */
 let isMarkedInMemory = false;
+let accessToken = readStoredToken();
 let generation = 0;
 
 const listeners = new Set<() => void>();
@@ -21,9 +21,24 @@ function notify(): void {
   listeners.forEach((listener) => listener());
 }
 
+function canRestore(): boolean {
+  return !isMarkedInMemory && sharedStorage.get(SIGNED_OUT_KEY) === null;
+}
+
+/** Whether the person of this token has left the browser. */
+function findEnd(token: string): SessionEnd | null {
+  if (!canRestore()) return "signed_out";
+  const owner = sharedStorage.get(OWNER_KEY);
+  return owner !== null && owner !== decodeAccessToken(token)?.id
+    ? "other_person"
+    : null;
+}
+
+/** A reload during a log-out and a tab that the browser opens again still have the token, but no event tells them. */
 function readStoredToken(): string | null {
   const stored = tabStorage.get(STORAGE_KEY);
-  if (!stored?.startsWith("{")) return stored || null;
+  if (!stored) return null;
+  if (!stored.startsWith("{") && !findEnd(stored)) return stored;
   tabStorage.remove(STORAGE_KEY);
   return null;
 }
@@ -86,17 +101,22 @@ export const tokenStore = {
     isMarkedInMemory = !sharedStorage.set(SIGNED_OUT_KEY, "1");
   },
 
-  canRestore: () => !isMarkedInMemory && sharedStorage.get(SIGNED_OUT_KEY) === null,
+  canRestore,
 };
 
-/** The browser sends this event only to the other tabs. */
-function handleOtherTab({ key, newValue }: StorageEvent): void {
-  if (!accessToken || newValue === null) return;
-  if (key === SIGNED_OUT_KEY && !tokenStore.canRestore()) {
-    tokenStore.end("signed_out");
-  } else if (key === OWNER_KEY && newValue !== decodeAccessToken(accessToken)?.id) {
-    tokenStore.end("other_person");
-  }
+function endObsoleteSession(): void {
+  const reason = accessToken && findEnd(accessToken);
+  if (reason) tokenStore.end(reason);
 }
 
-if (typeof window !== "undefined") window.addEventListener("storage", handleOtherTab);
+if (typeof window !== "undefined") {
+  // The browser sends this event only to the other tabs.
+  window.addEventListener("storage", ({ key, newValue }) => {
+    if (newValue !== null && (key === SIGNED_OUT_KEY || key === OWNER_KEY))
+      endObsoleteSession();
+  });
+  // A page that comes back with the button "Back" was asleep and got no events.
+  window.addEventListener("pageshow", ({ persisted }) => {
+    if (persisted) endObsoleteSession();
+  });
+}

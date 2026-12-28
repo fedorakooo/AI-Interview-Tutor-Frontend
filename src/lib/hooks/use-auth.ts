@@ -55,8 +55,13 @@ export function useAuth() {
   };
 
   const loginMutation = useMutation({
-    mutationFn: ({ username, password }: { username: string; password: string }) =>
-      authApi.login(username, password),
+    mutationFn: ({
+      username,
+      password,
+    }: {
+      username: string;
+      password: string;
+    }) => authApi.login(username, password),
     onSuccess: (tokens) => openSession(tokens.access_token),
   });
 
@@ -84,7 +89,10 @@ export function useAuth() {
   const logout = useCallback(() => leave(LOGIN_PATH), [leave]);
 
   /** Sign in as another person and come back to the same page. */
-  const switchAccount = useCallback((target: string) => leave(loginPath(target)), [leave]);
+  const switchAccount = useCallback(
+    (target: string) => leave(loginPath(target)),
+    [leave],
+  );
 
   const claims = accessToken ? decodeAccessToken(accessToken) : null;
 
@@ -99,10 +107,28 @@ export function useAuth() {
     logout,
     switchAccount,
     isLoading:
-      (hasToken && userQuery.isLoading) || loginMutation.isPending || signupMutation.isPending,
+      (hasToken && userQuery.isLoading) ||
+      loginMutation.isPending ||
+      signupMutation.isPending,
     error: hasToken ? userQuery.error : null,
     reload: userQuery.refetch,
   };
+}
+
+/** The cookie can open the session of another person than the one whose data this tab has loaded. */
+export function useCacheOfOnePerson(): void {
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    const readPerson = () =>
+      decodeAccessToken(tokenStore.getAccessToken() ?? "")?.id;
+    let person = readPerson();
+    return tokenStore.subscribe(() => {
+      const next = readPerson();
+      if (!next || next === person) return;
+      if (person) queryClient.removeQueries();
+      person = next;
+    });
+  }, [queryClient]);
 }
 
 /** Another tab has logged out or signed in as somebody else, so nothing of this page may stay. */
@@ -129,7 +155,9 @@ export function useRequiredAuth() {
 
   useEffect(() => {
     let isCurrent = true;
-    const restoring = tokenStore.hasTokens() ? Promise.resolve(null) : refreshAccessToken();
+    const restoring = tokenStore.hasTokens()
+      ? Promise.resolve(null)
+      : refreshAccessToken();
     void restoring.finally(() => {
       if (isCurrent) setIsRestored(true);
     });
@@ -140,7 +168,10 @@ export function useRequiredAuth() {
 
   const isSignedOut = isRestored && !auth.hasToken;
   useEffect(() => {
-    if (isSignedOut) router.replace(exitPath ?? loginPath(`${pathname}${window.location.search}`));
+    if (isSignedOut)
+      router.replace(
+        exitPath ?? loginPath(`${pathname}${window.location.search}`),
+      );
   }, [isSignedOut, pathname, router]);
 
   return { ...auth, isLoading: !isRestored || auth.isLoading };

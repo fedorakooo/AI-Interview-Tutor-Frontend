@@ -6,7 +6,10 @@ let refreshDelay: number;
 let sent: { url: string; authorization: string | null }[];
 
 const encode = (value: object) =>
-  btoa(JSON.stringify(value)).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
+  btoa(JSON.stringify(value))
+    .replaceAll("+", "-")
+    .replaceAll("/", "_")
+    .replaceAll("=", "");
 const tokenOf = (person: string, version = 1) =>
   `${encode({ alg: "none" })}.${encode({ id: person, version })}.signature`;
 
@@ -40,7 +43,8 @@ const server: typeof fetch = async (input, init) => {
     cookie = JSON.parse(String(init?.body)).username;
     return Response.json({ access_token: tokenOf(cookie!) });
   }
-  return authorization?.includes(encode({ alg: "none" })) && !authorization.includes(EXPIRED)
+  return authorization?.includes(encode({ alg: "none" })) &&
+    !authorization.includes(EXPIRED)
     ? Response.json({ ok: true })
     : Response.json({ detail: "Expired" }, { status: 401 });
 };
@@ -49,10 +53,17 @@ const EXPIRED = encode({ id: "alice", version: 0 });
 function createLocks() {
   let tail: Promise<unknown> = Promise.resolve();
   return {
-    request(_name: string, { signal }: { signal?: AbortSignal }, task: () => Promise<unknown>) {
+    request(
+      _name: string,
+      { signal }: { signal?: AbortSignal },
+      task: () => Promise<unknown>,
+    ) {
       return new Promise((resolve, reject) => {
         let isGranted = false;
-        signal?.addEventListener("abort", () => !isGranted && reject(signal.reason));
+        signal?.addEventListener(
+          "abort",
+          () => !isGranted && reject(signal.reason),
+        );
         tail = tail.then(async () => {
           if (signal?.aborted) return;
           isGranted = true;
@@ -77,7 +88,9 @@ async function openTab() {
       tokenStore.clear();
     },
     logIn: async (person: string) =>
-      tokenStore.setAccessToken((await authApi.login(person, "password")).access_token),
+      tokenStore.setAccessToken(
+        (await authApi.login(person, "password")).access_token,
+      ),
   };
 }
 
@@ -91,14 +104,19 @@ const sentTo = (url: string) => sent.filter((request) => request.url === url);
 
 /** The browser tells the other tabs about a change of the storage. */
 function announce(key: string): void {
-  window.dispatchEvent(new StorageEvent("storage", { key, newValue: localStorage.getItem(key) }));
+  window.dispatchEvent(
+    new StorageEvent("storage", { key, newValue: localStorage.getItem(key) }),
+  );
 }
 
 beforeEach(() => {
   vi.useFakeTimers();
   vi.spyOn(AbortSignal, "timeout").mockImplementation((ms) => {
     const controller = new AbortController();
-    setTimeout(() => controller.abort(new DOMException("Too late", "TimeoutError")), ms);
+    setTimeout(
+      () => controller.abort(new DOMException("Too late", "TimeoutError")),
+      ms,
+    );
     return controller.signal;
   });
   cookie = "alice";
@@ -107,7 +125,10 @@ beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
   vi.stubGlobal("fetch", server);
-  Object.defineProperty(navigator, "locks", { value: createLocks(), configurable: true });
+  Object.defineProperty(navigator, "locks", {
+    value: createLocks(),
+    configurable: true,
+  });
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -116,47 +137,50 @@ afterEach(() => {
   Reflect.deleteProperty(navigator, "locks");
 });
 
-describe.each(["with", "without"])("a login %s the locks of the browser", (kind) => {
-  beforeEach(() => {
-    if (kind === "without") Reflect.deleteProperty(navigator, "locks");
-  });
+describe.each(["with", "without"])(
+  "a login %s the locks of the browser",
+  (kind) => {
+    beforeEach(() => {
+      if (kind === "without") Reflect.deleteProperty(navigator, "locks");
+    });
 
-  it("wins over a refresh that started before it", async () => {
-    const tab = await openTab();
-    refreshDelay = 800;
-    const refresh = tab.refreshAccessToken();
-    await vi.advanceTimersByTimeAsync(100);
-    const login = tab.logIn("bob");
-    await vi.advanceTimersByTimeAsync(5_000);
-    await login;
-    // The page behind the form must not open as Alice in the meantime.
-    expect(await refresh).toBeNull();
-    expect(tab.tokenStore.getAccessToken()).toBe(tokenOf("bob"));
-    expect(cookie).toBe("bob");
-  });
+    it("wins over a refresh that started before it", async () => {
+      const tab = await openTab();
+      refreshDelay = 800;
+      const refresh = tab.refreshAccessToken();
+      await vi.advanceTimersByTimeAsync(100);
+      const login = tab.logIn("bob");
+      await vi.advanceTimersByTimeAsync(5_000);
+      await login;
+      // The page behind the form must not open as Alice in the meantime.
+      expect(await refresh).toBeNull();
+      expect(tab.tokenStore.getAccessToken()).toBe(tokenOf("bob"));
+      expect(cookie).toBe("bob");
+    });
 
-  it("wins after a log-out that met a hanging refresh", async () => {
-    const tab = await openTab();
-    tab.tokenStore.setAccessToken(tokenOf("alice"));
-    refreshDelay = 60_000;
-    const refresh = tab.refreshAccessToken();
-    await vi.advanceTimersByTimeAsync(50);
-    const logout = tab.logOut();
-    await vi.advanceTimersByTimeAsync(12_000);
-    await logout;
-    expect(sentTo("/api/auth/logout")).toHaveLength(1);
-    expect(cookie).toBeNull();
+    it("wins after a log-out that met a hanging refresh", async () => {
+      const tab = await openTab();
+      tab.tokenStore.setAccessToken(tokenOf("alice"));
+      refreshDelay = 60_000;
+      const refresh = tab.refreshAccessToken();
+      await vi.advanceTimersByTimeAsync(50);
+      const logout = tab.logOut();
+      await vi.advanceTimersByTimeAsync(12_000);
+      await logout;
+      expect(sentTo("/api/auth/logout")).toHaveLength(1);
+      expect(cookie).toBeNull();
 
-    // The refresh has given up its turn, so the login does not wait for it.
-    let isSignedIn = false;
-    void tab.logIn("bob").then(() => (isSignedIn = true));
-    await vi.advanceTimersByTimeAsync(1_000);
-    expect(isSignedIn).toBe(true);
-    await refresh;
-    expect(tab.tokenStore.getAccessToken()).toBe(tokenOf("bob"));
-    expect(cookie).toBe("bob");
-  });
-});
+      // The refresh has given up its turn, so the login does not wait for it.
+      let isSignedIn = false;
+      void tab.logIn("bob").then(() => (isSignedIn = true));
+      await vi.advanceTimersByTimeAsync(1_000);
+      expect(isSignedIn).toBe(true);
+      await refresh;
+      expect(tab.tokenStore.getAccessToken()).toBe(tokenOf("bob"));
+      expect(cookie).toBe("bob");
+    });
+  },
+);
 
 it("a slow refresh keeps the person signed in", async () => {
   const tab = await openTab();
@@ -204,7 +228,10 @@ describe("a tab of a person who is not signed in any more", () => {
     tab.tokenStore.setAccessToken(OLD);
     tab.tokenStore.subscribeToEnd((reason) => ends.push(reason));
     cookie = "bob";
-    const request = tab.apiRequest("/write", { method: "POST", body: { text: "by Alice" } });
+    const request = tab.apiRequest("/write", {
+      method: "POST",
+      body: { text: "by Alice" },
+    });
     const result = expect(request).rejects.toMatchObject({ status: 401 });
     await vi.advanceTimersByTimeAsync(100);
     await result;
@@ -255,6 +282,57 @@ describe("a tab of a person who is not signed in any more", () => {
     announce("ait_session_owner");
     expect(ends).toEqual(["signed_out", "signed_out", "other_person"]);
     expect(first.tokenStore.getAccessToken()).toBe(tokenOf("bob"));
+  });
+});
+
+describe("a tab that the browser opens again with its old storage", () => {
+  const KEY = "ait_access_token";
+
+  it("keeps the session of the same person", async () => {
+    (await openTab()).tokenStore.setAccessToken(tokenOf("alice"));
+    expect((await openTab()).tokenStore.getAccessToken()).toBe(
+      tokenOf("alice"),
+    );
+  });
+
+  it("does not open the session after a log-out or for another person", async () => {
+    const first = await openTab();
+    first.tokenStore.setAccessToken(tokenOf("alice"));
+    await first.logOut();
+    sessionStorage.setItem(KEY, tokenOf("alice"));
+    expect((await openTab()).tokenStore.hasTokens()).toBe(false);
+
+    await first.logIn("bob");
+    sessionStorage.setItem(KEY, tokenOf("alice"));
+    const second = await openTab();
+    expect(second.tokenStore.hasTokens()).toBe(false);
+    expect(await refreshNow(second)).toBe(tokenOf("bob", 2));
+  });
+
+  it("does not sign the person in again after a reload during a slow log-out", async () => {
+    const tab = await openTab();
+    tab.tokenStore.setAccessToken(tokenOf("alice"));
+    const logOut = tab.logOut();
+    expect(sessionStorage.getItem(KEY)).toBe(tokenOf("alice"));
+    expect((await openTab()).tokenStore.hasTokens()).toBe(false);
+    await vi.advanceTimersByTimeAsync(10);
+    await logOut;
+  });
+
+  it("notices a log-out that happened while the page was asleep", async () => {
+    const tab = await openTab();
+    tab.tokenStore.setAccessToken(tokenOf("alice"));
+    const ends: string[] = [];
+    tab.tokenStore.subscribeToEnd((reason) => ends.push(reason));
+    window.dispatchEvent(
+      new PageTransitionEvent("pageshow", { persisted: true }),
+    );
+    expect(ends).toEqual([]);
+    localStorage.setItem("ait_signed_out", "1");
+    window.dispatchEvent(
+      new PageTransitionEvent("pageshow", { persisted: true }),
+    );
+    expect(ends).toEqual(["signed_out"]);
   });
 });
 
