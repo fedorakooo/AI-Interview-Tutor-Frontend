@@ -111,6 +111,8 @@ test("a person trains from the sign-up to the progress", async ({ page }) => {
     await logOut(page);
     await signIn(page, person);
     await openSection(page, "History");
+    // The overview lists the same three interviews.
+    await expect(page.getByRole("heading", { name: "History" })).toBeVisible();
     await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(3);
     await shoot(page, "history");
   });
