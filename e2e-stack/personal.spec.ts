@@ -2,7 +2,7 @@ import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { confirmEmail, logOut, newPerson, signIn, signUp } from "./support/account";
 import { expectReport, expectReportWithPercent, takeInterview } from "./support/interview";
-import { open, openSection, screenshots, setting } from "./support/stack";
+import { open, openSection, reload, screenshots, setting } from "./support/stack";
 
 const MINUTE = 60_000;
 
@@ -112,5 +112,24 @@ test("a person trains from the sign-up to the progress", async ({ page }) => {
     await openSection(page, "History");
     await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(3);
     await shoot(page, "history");
+  });
+
+  await test.step("a second tab takes the session from the cookie, and the log-out ends it", async () => {
+    const { pathname } = new URL(page.url());
+    // It has nothing but the cookie, so only a refresh by the real Core can open the page.
+    const second = await page.context().newPage();
+    const refresh = second.waitForResponse("**/api/auth/refresh", { timeout: MINUTE });
+    await open(second, pathname);
+    expect((await refresh).status(), "the refresh of the session").toBe(200);
+    await expect(second.getByRole("main").getByRole("listitem")).toHaveCount(3);
+    await shoot(second, "second-tab");
+
+    await logOut(page);
+    await reload(second);
+    await expect(second.getByRole("heading", { name: "Sign in" })).toBeVisible();
+    await open(second, pathname);
+    await expect(second).toHaveURL(/\/login\?redirect=/);
+    await expect(second.getByRole("heading", { name: "Sign in" })).toBeVisible();
+    await shoot(second, "second-tab-after-log-out");
   });
 });
