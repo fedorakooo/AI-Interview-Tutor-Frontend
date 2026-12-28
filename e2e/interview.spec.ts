@@ -163,7 +163,13 @@ test("a CV is uploaded only after the consent and goes into the interview", asyn
   await page
     .getByRole("button", { name: "I agree to the processing of my CV" })
     .click();
-  await page.getByLabel("Upload a CV").setInputFiles({
+  // The browser writes its own words on a visible file input, so people see only the label.
+  await expect(page.getByLabel("Upload a CV")).toHaveCSS("width", "1px");
+  const [chooser] = await Promise.all([
+    page.waitForEvent("filechooser"),
+    page.getByText("Upload a CV").click(),
+  ]);
+  await chooser.setFiles({
     name: "resume.pdf",
     mimeType: "application/pdf",
     buffer: Buffer.from("%PDF-1.4"),
