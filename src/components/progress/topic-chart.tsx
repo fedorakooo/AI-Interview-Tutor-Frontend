@@ -32,7 +32,7 @@ export function TopicChart({ topic }: { topic: TopicProgress }) {
     >
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={points} margin={{ top: 24, right: 24, bottom: 4, left: 8 }}>
-          <CartesianGrid vertical={false} stroke="var(--border)" />
+          <CartesianGrid vertical={false} syncWithTicks stroke="var(--border)" />
           <XAxis
             dataKey="index"
             tickFormatter={(index: number) => {
