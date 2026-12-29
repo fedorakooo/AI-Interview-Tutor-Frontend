@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 /** One browser with a cookie, several tabs with modules of their own, and a server that can be slow. */
 let cookie: string | null;
 let refreshDelay: number;
+let logoutDelay: number;
 let sent: { url: string; authorization: string | null }[];
 
 const encode = (value: object) =>
@@ -13,9 +14,9 @@ const tokenOf = (person: string, version = 1) =>
   `${encode({ alg: "none" })}.${claimsOf(person, version)}.signature`;
 
 /** The answer comes after the delay, unless the page gives up. Then its cookie is lost as well. */
-async function delayed(signal?: AbortSignal | null): Promise<void> {
+async function delayed(ms: number, signal?: AbortSignal | null): Promise<void> {
   await new Promise<void>((resolve, reject) => {
-    const timer = setTimeout(resolve, refreshDelay);
+    const timer = setTimeout(resolve, ms);
     signal?.addEventListener("abort", () => {
       clearTimeout(timer);
       reject(signal.reason);
@@ -30,11 +31,12 @@ const server: typeof fetch = async (input, init) => {
   if (url === "/api/auth/refresh") {
     const person = cookie;
     if (!person) return Response.json({}, { status: 401 });
-    await delayed(init?.signal);
+    await delayed(refreshDelay, init?.signal);
     cookie = person;
     return Response.json({ access_token: tokenOf(person, 2) });
   }
   if (url === "/api/auth/logout") {
+    if (logoutDelay) await delayed(logoutDelay, init?.signal);
     cookie = null;
     return Response.json({ revoked: true });
   }
@@ -49,17 +51,18 @@ const server: typeof fetch = async (input, init) => {
 const EXPIRED = claimsOf("alice", 0);
 
 function createLocks() {
-  let tail: Promise<unknown> = Promise.resolve();
+  const tails = new Map<string, Promise<unknown>>();
   return {
-    request(_name: string, { signal }: { signal?: AbortSignal }, task: () => Promise<unknown>) {
+    request(name: string, { signal }: { signal?: AbortSignal }, task: () => Promise<unknown>) {
       return new Promise((resolve, reject) => {
         let isGranted = false;
         signal?.addEventListener("abort", () => !isGranted && reject(signal.reason));
-        tail = tail.then(async () => {
+        const turn = (tails.get(name) ?? Promise.resolve()).then(async () => {
           if (signal?.aborted) return;
           isGranted = true;
           await task().then(resolve, reject);
         });
+        tails.set(name, turn);
       });
     },
   };
@@ -102,6 +105,7 @@ beforeEach(() => {
   });
   cookie = "alice";
   refreshDelay = 0;
+  logoutDelay = 0;
   sent = [];
   localStorage.clear();
   sessionStorage.clear();
@@ -158,6 +162,34 @@ describe.each(["with", "without"])("a login %s the locks of the browser", (kind)
     expect(tab.tokenStore.getAccessToken()).toBe(tokenOf("bob"));
     expect(cookie).toBe("bob");
   });
+});
+
+it("the late answer to a log-out does not delete the cookie of the next login", async () => {
+  const first = await openTab();
+  first.tokenStore.setAccessToken(tokenOf("alice"));
+  const second = await openTab();
+  refreshDelay = 8_000;
+  logoutDelay = 4_500;
+  void first.refreshAccessToken();
+  await vi.advanceTimersByTimeAsync(50);
+  const logOut = first.logOut();
+  announce("ait_session");
+  await vi.advanceTimersByTimeAsync(1_000);
+  const logIn = second.logIn("bob");
+  await vi.advanceTimersByTimeAsync(20_000);
+  await Promise.all([logOut, logIn]);
+  expect(sentTo("/api/auth/logout")).toHaveLength(1);
+  expect(cookie).toBe("bob");
+  expect(second.tokenStore.getAccessToken()).toBe(tokenOf("bob"));
+});
+
+it("a tab leaves its session when the storage of the browser is cleared", async () => {
+  const tab = await openTab();
+  tab.tokenStore.setAccessToken(tokenOf("alice"));
+  localStorage.clear();
+  window.dispatchEvent(new StorageEvent("storage", { key: null }));
+  expect(tab.tokenStore.hasTokens()).toBe(false);
+  expect(await refreshNow(tab)).toBe(tokenOf("alice", 2));
 });
 
 it("a slow refresh keeps the person signed in", async () => {
@@ -323,6 +355,26 @@ describe("a browser that refuses the storage", () => {
     expect(await refreshNow(tab)).toBeNull();
     await tab.logIn("bob");
     expect(await refreshNow(tab)).toBe(tokenOf("bob", 2));
+  });
+
+  it("keeps a login after a reload when an old log-out has left its mark in a full storage", async () => {
+    const tab = await openTab();
+    tab.tokenStore.setAccessToken(tokenOf("alice"));
+    await tab.logOut();
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("Full", "QuotaExceededError");
+    });
+    await tab.logIn("bob");
+    expect(await refreshNow(await openTab())).toBe(tokenOf("bob", 2));
+  });
+
+  it("signs in when the browser has locks and refuses them", async () => {
+    vi.spyOn(navigator.locks, "request").mockRejectedValue(
+      new DOMException("The request was denied.", "SecurityError"),
+    );
+    const tab = await openTab();
+    await tab.logIn("bob");
+    expect(tab.tokenStore.getAccessToken()).toBe(tokenOf("bob"));
   });
 
   it("opens and signs in when the storage is blocked", async () => {

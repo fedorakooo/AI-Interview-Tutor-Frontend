@@ -24,6 +24,10 @@ function currentMarker(): string | null {
 function setMarker(value: string): void {
   marker = value;
   isMarkerPrivate = !sharedStorage.set(SESSION_KEY, value);
+  if (!isMarkerPrivate || value === SIGNED_OUT) return;
+  // A full storage still holds the old mark of a log-out. It would end the new session at the next reload.
+  sharedStorage.remove(SESSION_KEY);
+  isMarkerPrivate = !sharedStorage.set(SESSION_KEY, value);
 }
 
 function invalidate(): void {
@@ -74,7 +78,8 @@ if (typeof window !== "undefined") {
 
   // The browser sends this event only to the other tabs.
   window.addEventListener("storage", ({ key }) => {
-    if (key === SESSION_KEY) endObsoleteSession();
+    // The key is null when the whole storage was cleared.
+    if (key === SESSION_KEY || key === null) endObsoleteSession();
   });
   // A page that comes back with the button "Back" was asleep and got no events.
   window.addEventListener("pageshow", ({ persisted }) => {

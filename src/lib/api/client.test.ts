@@ -144,6 +144,27 @@ it.each([
   expect(tokenStore.hasTokens()).toBe(true);
 });
 
+it("renews a dead token before the first check of an authenticator code", async () => {
+  tokenStore.setAccessToken(access("first"));
+  fetchMock
+    .mockResolvedValueOnce(answer(401, { detail: "Expired", code: "TOKEN_EXPIRED" }))
+    .mockResolvedValueOnce(answer(200, { access_token: access("first") }))
+    .mockResolvedValueOnce(answer(401, { detail: "Invalid MFA code", code: "INVALID_MFA_CODE" }));
+  await expect(
+    core.post("/api/v1/auth/mfa/verify", { body: { code: "000000" } }),
+  ).rejects.toMatchObject({ errorCode: "INVALID_MFA_CODE" });
+  expect(fetchMock).toHaveBeenCalledTimes(3);
+});
+
+it.each([504, 429, null])("a failed refresh (%s) is no reason to sign out", async (status) => {
+  tokenStore.setAccessToken(access("first"));
+  fetchMock.mockResolvedValueOnce(answer(401));
+  if (status) fetchMock.mockResolvedValueOnce(answer(status));
+  else fetchMock.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+  await expect(apiRequest("/private")).rejects.toMatchObject({ status: 503 });
+  expect(tokenStore.hasTokens()).toBe(true);
+});
+
 it("rejects a stale session version even for the same account", async () => {
   tokenStore.setAccessToken(access("first", 1));
   fetchMock
