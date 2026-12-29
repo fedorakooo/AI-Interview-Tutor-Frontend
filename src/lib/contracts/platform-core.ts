@@ -75,6 +75,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/mfa/recovery-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Replace Recovery Codes
+         * @description Confirm the current authenticator code and invalidate all previous recovery codes.
+         */
+        post: operations["replace_recovery_codes_api_v1_auth_mfa_recovery_codes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/mfa/replacement/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Replacement
+         * @description Start replacement in the same session that redeemed a recovery code.
+         */
+        post: operations["start_replacement_api_v1_auth_mfa_replacement_setup_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/mfa/replacement/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm Replacement
+         * @description Replace the authenticator, revoke prior sessions and issue fresh recovery codes.
+         */
+        post: operations["confirm_replacement_api_v1_auth_mfa_replacement_verify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/mfa/setup": {
         parameters: {
             query?: never;
@@ -101,7 +161,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Mfa Verify */
+        /**
+         * Mfa Verify
+         * @description Return the one-time recovery codes only on first activation.
+         */
         post: operations["mfa_verify_api_v1_auth_mfa_verify_post"];
         delete?: never;
         options?: never;
@@ -1709,6 +1772,8 @@ export interface components {
              * Format: password
              */
             password: string;
+            /** Recovery Code */
+            recovery_code?: string | null;
             /** Totp Code */
             totp_code?: string | null;
             /** Username */
@@ -2511,6 +2576,13 @@ export interface components {
             /** Code */
             code: string;
         };
+        /** MFAVerifyResponse */
+        MFAVerifyResponse: {
+            /** Recovery Codes */
+            recovery_codes?: string[] | null;
+            /** Verified */
+            verified: boolean;
+        };
         /** MemberResponse */
         MemberResponse: {
             /** Email */
@@ -3172,6 +3244,11 @@ export interface components {
             title: string;
             /** Topic Id */
             topic_id: string | null;
+        };
+        /** RecoveryCodesResponse */
+        RecoveryCodesResponse: {
+            /** Recovery Codes */
+            recovery_codes: string[];
         };
         /**
          * Refusal
@@ -4310,6 +4387,92 @@ export interface operations {
             };
         };
     };
+    replace_recovery_codes_api_v1_auth_mfa_recovery_codes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MFAVerifyRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryCodesResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_replacement_api_v1_auth_mfa_replacement_setup_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MFASetupResponse"];
+                };
+            };
+        };
+    };
+    confirm_replacement_api_v1_auth_mfa_replacement_verify_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MFAVerifyRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MFAVerifyResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     mfa_setup_api_v1_auth_mfa_setup_post: {
         parameters: {
             query?: never;
@@ -4349,9 +4512,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: boolean;
-                    };
+                    "application/json": components["schemas"]["MFAVerifyResponse"];
                 };
             };
             /** @description Validation Error */
