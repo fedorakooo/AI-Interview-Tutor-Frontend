@@ -1,17 +1,19 @@
 import { NextRequest } from "next/server";
 import { accessResponse, backendError, requestBackendToken } from "@/lib/auth/bff-server";
+import { loginSchema } from "@/lib/validations/auth";
 
 export async function POST(request: NextRequest) {
-  const body = (await request.json().catch(() => null)) as
-    | { username?: string; password?: string }
-    | null;
-  if (!body?.username || !body.password) {
-    return Response.json({ detail: "Username and password are required" }, { status: 400 });
+  const body = loginSchema.safeParse(await request.json().catch(() => null));
+  if (!body.success) {
+    return Response.json({ detail: "Invalid sign-in details" }, { status: 400 });
   }
 
+  const { username, password, totp_code, recovery_code } = body.data;
   const { response, tokens } = await requestBackendToken("/api/v1/auth/token", {
-    username: body.username,
-    password: body.password,
+    username,
+    password,
+    ...(totp_code ? { totp_code } : {}),
+    ...(recovery_code ? { recovery_code } : {}),
   });
   if (!tokens) return backendError(response);
   return accessResponse(tokens);

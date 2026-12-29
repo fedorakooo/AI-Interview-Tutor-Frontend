@@ -1,16 +1,20 @@
 import { decodeJwt } from "jose";
+import { z } from "zod";
 
 /** Decoded access token payload: decode only, never verify on the client. */
-export interface AccessTokenClaims {
-  id: string;
-  username: string;
-  role: string;
-  is_blocked: boolean;
-}
+const claims = z.object({
+  id: z.string().min(1),
+  auth_version: z.number().int().optional(),
+  username: z.string(),
+  role: z.string(),
+  is_blocked: z.boolean(),
+});
+
+export type AccessTokenClaims = z.infer<typeof claims>;
 
 export function decodeAccessToken(token: string): AccessTokenClaims | null {
   try {
-    return decodeJwt(token) as unknown as AccessTokenClaims;
+    return claims.safeParse(decodeJwt(token)).data ?? null;
   } catch {
     return null;
   }
