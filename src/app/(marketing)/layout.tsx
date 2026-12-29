@@ -13,7 +13,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
     <div className="marketing-shell flex min-h-screen flex-col bg-[radial-gradient(circle_at_top,_rgba(15,118,110,0.18),_transparent_45%),linear-gradient(180deg,#0b1418_0%,#102027_42%,#f4efe6_42%,#f7f3ec_100%)] text-slate-100">
       <header className="border-b border-white/10 bg-[#0b1418]/80 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
-          <Link href="/" className="text-lg font-semibold tracking-tight text-teal-50">
+          <Link href="/" className="text-lg font-semibold tracking-tight whitespace-nowrap text-teal-50">
             AI Interview Tutor
           </Link>
           <nav className="flex items-center gap-2">
@@ -27,7 +27,14 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
             <Link href="/login" className={cn(buttonVariants({ variant: "ghost" }), "text-teal-50")}>
               {t("nav.signIn")}
             </Link>
-            <Link href="/signup" className={cn(buttonVariants(), "bg-amber-400 text-slate-950 hover:bg-amber-300")}>
+            {/* A phone has no room for it, and the page has the same button below. */}
+            <Link
+              href="/signup"
+              className={cn(
+                buttonVariants(),
+                "hidden bg-amber-400 text-slate-950 hover:bg-amber-300 sm:inline-flex",
+              )}
+            >
               {t("nav.getStarted")}
             </Link>
           </nav>

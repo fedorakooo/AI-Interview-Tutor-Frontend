@@ -1,4 +1,5 @@
 export const HOME_PATH = "/dashboard";
+export const LOGIN_PATH = "/login";
 
 /** Accept only a path of this site, because the value comes from the address of the page. */
 export function safeRedirect(target: string | null | undefined): string {
@@ -13,5 +14,5 @@ export function safeRedirect(target: string | null | undefined): string {
 }
 
 export function loginPath(target: string): string {
-  return `/login?${new URLSearchParams({ redirect: target })}`;
+  return `${LOGIN_PATH}?${new URLSearchParams({ redirect: target })}`;
 }

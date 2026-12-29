@@ -59,6 +59,8 @@ function TopicProgressCard({ topic }: { topic: TopicProgress }) {
   const { t, locale } = useI18n();
   const { paths } = useWorkspace();
   const assessed = topic.results.filter(({ verdict }) => verdict !== "not_assessed");
+  const hasChart = assessed.length > 1;
+  const partialCount = topic.results.filter((result) => result.is_report_partial).length;
 
   return (
     <Card>
@@ -72,12 +74,25 @@ function TopicProgressCard({ topic }: { topic: TopicProgress }) {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        {assessed.length > 1 ? (
+        {hasChart ? (
           <TopicChart topic={topic} />
         ) : (
           <p className="text-sm text-muted-foreground">{t("progress.needMore")}</p>
         )}
-        <details open={assessed.length < 2}>
+        {/* The table can be closed, and a point has its details only under a pointer. */}
+        {partialCount > 0 && (
+          <p className="text-sm text-muted-foreground">
+            {t("progress.partialCount", {
+              count: partialCount,
+              total: topic.results.length,
+            })}
+            {/* A result without a verdict has no point. */}
+            {hasChart &&
+              assessed.some((result) => result.is_report_partial) &&
+              ` ${t("progress.partialPoints")}`}
+          </p>
+        )}
+        <details open={!hasChart}>
           <summary className="cursor-pointer text-sm font-medium">{t("progress.table")}</summary>
           <Table>
             <TableHeader>

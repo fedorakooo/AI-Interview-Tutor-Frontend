@@ -67,7 +67,5 @@ export const queryKeys = {
   },
   admin: {
     users: (params?: object) => ["admin", "users", params] as const,
-    opsFlags: ["admin", "ops", "flags"] as const,
-    opsHealth: ["admin", "ops", "health"] as const,
   },
 };
