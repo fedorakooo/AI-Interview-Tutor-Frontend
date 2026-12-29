@@ -4,7 +4,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { authApi } from "@/lib/api/auth";
-import { AppError, refreshAccessToken } from "@/lib/api/client";
+import { AppError } from "@/lib/api/client";
+import { refreshAccessToken } from "@/lib/auth/session";
 import type { CoreSchemas } from "@/lib/api/core";
 import { userApi } from "@/lib/api/user";
 import { decodeAccessToken, isPlatformAdmin } from "@/lib/auth/jwt";
@@ -16,6 +17,9 @@ const USER_BLOCKED = "USER_BLOCKED";
 
 /** Where a person who has just logged out goes. Otherwise the login would lead the next person to the same page. */
 let exitPath: string | null = null;
+const forgetExit = () => {
+  exitPath = null;
+};
 
 export function useAuth() {
   const router = useRouter();
@@ -32,9 +36,11 @@ export function useAuth() {
   const userQuery = useQuery({
     queryKey: queryKeys.user.me,
     queryFn: async () => {
+      const session = tokenStore.sessionSignal();
       try {
         return await userApi.getMe();
       } catch (error) {
+        if (!tokenStore.isCurrent(session)) throw error;
         if (error instanceof AppError && error.errorCode === USER_BLOCKED) {
           setIsBlocked(true);
         } else if (error instanceof AppError && error.status === 401) {
@@ -47,51 +53,37 @@ export function useAuth() {
     retry: false,
   });
 
-  const openSession = (accessTokenValue: string) => {
-    // The cache can hold the data of the person who used this tab before.
-    queryClient.removeQueries();
-    exitPath = null;
-    tokenStore.setAccessToken(accessTokenValue);
-  };
-
   const loginMutation = useMutation({
-    mutationFn: ({
-      username,
-      password,
-    }: {
-      username: string;
-      password: string;
-    }) => authApi.login(username, password),
-    onSuccess: (tokens) => openSession(tokens.access_token),
+    mutationFn: authApi.login,
+    gcTime: 0,
+    onMutate: () => queryClient.removeQueries(),
+    onSuccess: forgetExit,
   });
 
   const signupMutation = useMutation({
     mutationFn: async (data: CoreSchemas["UserCreateRequest"]) => {
       await authApi.signup(data);
-      return authApi.login(data.username, data.password);
+      queryClient.removeQueries();
+      return authApi.login(data);
     },
-    onSuccess: (tokens) => openSession(tokens.access_token),
+    onSuccess: forgetExit,
   });
 
-  const leave = useCallback(
-    async (path: string) => {
-      exitPath = path;
-      // A late answer would delete the cookie of the next login.
+  const endSession = useCallback(
+    async (destination: string) => {
+      exitPath = destination;
       await authApi.logout();
-      tokenStore.clear();
       setIsBlocked(false);
       queryClient.clear();
-      router.push(path);
+      router.push(destination);
     },
     [queryClient, router],
   );
 
-  const logout = useCallback(() => leave(LOGIN_PATH), [leave]);
-
-  /** Sign in as another person and come back to the same page. */
+  const logout = useCallback(() => endSession(LOGIN_PATH), [endSession]);
   const switchAccount = useCallback(
-    (target: string) => leave(loginPath(target)),
-    [leave],
+    (target: string) => endSession(loginPath(target)),
+    [endSession],
   );
 
   const claims = accessToken ? decodeAccessToken(accessToken) : null;
@@ -107,9 +99,7 @@ export function useAuth() {
     logout,
     switchAccount,
     isLoading:
-      (hasToken && userQuery.isLoading) ||
-      loginMutation.isPending ||
-      signupMutation.isPending,
+      (hasToken && userQuery.isLoading) || loginMutation.isPending || signupMutation.isPending,
     error: hasToken ? userQuery.error : null,
     reload: userQuery.refetch,
   };
@@ -119,8 +109,7 @@ export function useAuth() {
 export function useCacheOfOnePerson(): void {
   const queryClient = useQueryClient();
   useEffect(() => {
-    const readPerson = () =>
-      decodeAccessToken(tokenStore.getAccessToken() ?? "")?.id;
+    const readPerson = () => decodeAccessToken(tokenStore.getAccessToken() ?? "")?.id;
     let person = readPerson();
     return tokenStore.subscribe(() => {
       const next = readPerson();
@@ -131,7 +120,7 @@ export function useCacheOfOnePerson(): void {
   }, [queryClient]);
 }
 
-/** Another tab has logged out or signed in as somebody else, so nothing of this page may stay. */
+/** Another tab has logged out or signed in, so nothing of this page may stay. */
 export function useSessionEnd(): void {
   const queryClient = useQueryClient();
   useEffect(
@@ -155,9 +144,7 @@ export function useRequiredAuth() {
 
   useEffect(() => {
     let isCurrent = true;
-    const restoring = tokenStore.hasTokens()
-      ? Promise.resolve(null)
-      : refreshAccessToken();
+    const restoring = tokenStore.hasTokens() ? Promise.resolve(null) : refreshAccessToken();
     void restoring.finally(() => {
       if (isCurrent) setIsRestored(true);
     });
@@ -168,10 +155,7 @@ export function useRequiredAuth() {
 
   const isSignedOut = isRestored && !auth.hasToken;
   useEffect(() => {
-    if (isSignedOut)
-      router.replace(
-        exitPath ?? loginPath(`${pathname}${window.location.search}`),
-      );
+    if (isSignedOut) router.replace(exitPath ?? loginPath(`${pathname}${window.location.search}`));
   }, [isSignedOut, pathname, router]);
 
   return { ...auth, isLoading: !isRestored || auth.isLoading };

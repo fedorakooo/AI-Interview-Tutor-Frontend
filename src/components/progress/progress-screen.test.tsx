@@ -38,12 +38,8 @@ it.each([
     };
     renderInWorkspace(<ProgressScreen />, {
       routes: (request) =>
-        request.startsWith("GET /training-progress")
-          ? { topics: [topic] }
-          : null,
+        request.startsWith("GET /training-progress") ? { topics: [topic] } : null,
     });
-    expect(
-      await screen.findByText(/Results from partial reports/),
-    ).toHaveTextContent(text);
+    expect(await screen.findByText(/Results from partial reports/)).toHaveTextContent(text);
   },
 );

@@ -1,51 +1,85 @@
-import { decodeAccessToken } from "@/lib/auth/jwt";
 import { sharedStorage, tabStorage } from "@/lib/storage";
 
 const STORAGE_KEY = "ait_access_token";
-const SIGNED_OUT_KEY = "ait_signed_out";
-/** The id of the person whose session this browser has. The other tabs notice when it changes. */
-const OWNER_KEY = "ait_session_owner";
+// Only an opaque change marker is shared. Each tab keeps its own access token.
+const SESSION_KEY = "ait_session";
+const SIGNED_OUT = "signed-out";
 
 /** Why the session of this tab ended without an action in it. */
-export type SessionEnd = "signed_out" | "other_person";
+export type SessionEnd = "signed_out" | "other_session";
 
-/** The mark of a log-out when the storage did not take it. */
-let isMarkedInMemory = false;
-let accessToken = readStoredToken();
-let generation = 0;
+let accessToken: string | null = null;
+let session = new AbortController();
+let marker: string | null = null;
+/** The browser did not take the marker, so only this tab knows it. */
+let isMarkerPrivate = false;
 
 const listeners = new Set<() => void>();
 const endListeners = new Set<(reason: SessionEnd) => void>();
 
-function notify(): void {
+function currentMarker(): string | null {
+  return isMarkerPrivate ? marker : sharedStorage.get(SESSION_KEY);
+}
+
+function setMarker(value: string): void {
+  marker = value;
+  isMarkerPrivate = !sharedStorage.set(SESSION_KEY, value);
+}
+
+function invalidate(): void {
+  const previous = session;
+  session = new AbortController();
+  previous.abort();
+}
+
+function store(token: string | null): void {
+  accessToken = token;
+  if (token) {
+    tabStorage.set(STORAGE_KEY, token);
+    tabStorage.set(SESSION_KEY, marker ?? "");
+  } else {
+    tabStorage.remove(STORAGE_KEY);
+    tabStorage.remove(SESSION_KEY);
+  }
   listeners.forEach((listener) => listener());
 }
 
-function canRestore(): boolean {
-  return !isMarkedInMemory && sharedStorage.get(SIGNED_OUT_KEY) === null;
+function clear(): void {
+  invalidate();
+  store(null);
 }
 
-/** Whether the person of this token has left the browser. */
-function findEnd(token: string): SessionEnd | null {
-  if (!canRestore()) return "signed_out";
-  const owner = sharedStorage.get(OWNER_KEY);
-  return owner !== null && owner !== decodeAccessToken(token)?.id
-    ? "other_person"
-    : null;
+function end(reason: SessionEnd): void {
+  clear();
+  endListeners.forEach((listener) => listener(reason));
 }
 
-/** A reload during a log-out and a tab that the browser opens again still have the token, but no event tells them. */
-function readStoredToken(): string | null {
+/** Another tab has logged out or signed in since this one read the marker. */
+function endObsoleteSession(): void {
+  const current = currentMarker();
+  if (marker === current) return;
+  marker = current;
+  if (accessToken) end(marker === SIGNED_OUT ? "signed_out" : "other_session");
+  else clear();
+}
+
+if (typeof window !== "undefined") {
+  marker = currentMarker();
   const stored = tabStorage.get(STORAGE_KEY);
-  if (!stored) return null;
-  if (!stored.startsWith("{") && !findEnd(stored)) return stored;
-  tabStorage.remove(STORAGE_KEY);
-  return null;
-}
+  // A reload during a log-out and a tab that the browser opens again still have the token of a session that has ended.
+  const isCurrentSession =
+    marker !== SIGNED_OUT && (tabStorage.get(SESSION_KEY) || null) === marker;
+  if (stored && !stored.startsWith("{") && isCurrentSession) accessToken = stored;
+  else store(null);
 
-function forgetToken(): void {
-  accessToken = null;
-  tabStorage.remove(STORAGE_KEY);
+  // The browser sends this event only to the other tabs.
+  window.addEventListener("storage", ({ key }) => {
+    if (key === SESSION_KEY) endObsoleteSession();
+  });
+  // A page that comes back with the button "Back" was asleep and got no events.
+  window.addEventListener("pageshow", ({ persisted }) => {
+    if (persisted) endObsoleteSession();
+  });
 }
 
 export const tokenStore = {
@@ -53,70 +87,33 @@ export const tokenStore = {
     listeners.add(listener);
     return () => listeners.delete(listener);
   },
-
-  /** The listener must leave the page, because the page still shows the data of the previous person. */
+  /** The listener must leave the page, because the page still shows the data of the previous session. */
   subscribeToEnd(listener: (reason: SessionEnd) => void): () => void {
     endListeners.add(listener);
     return () => endListeners.delete(listener);
   },
-
   getServerSnapshot: () => null,
-
   getAccessToken: () => accessToken,
-
-  setAccessToken: (access: string) => {
-    accessToken = access;
-    isMarkedInMemory = false;
-    sharedStorage.remove(SIGNED_OUT_KEY);
-    const owner = decodeAccessToken(access)?.id;
-    if (owner) sharedStorage.set(OWNER_KEY, owner);
-    tabStorage.set(STORAGE_KEY, access);
-    notify();
-  },
-
-  clear: () => {
-    forgetToken();
-    notify();
-  },
-
-  end: (reason: SessionEnd) => {
-    forgetToken();
-    endListeners.forEach((listener) => listener(reason));
-    notify();
-  },
-
   hasTokens: () => !!accessToken,
-
-  /** A login or a log-out starts a new generation. The answer to an older refresh is worth nothing then. */
-  getGeneration: () => generation,
-  startGeneration: () => {
-    generation += 1;
+  sessionSignal: () => session.signal,
+  isCurrent: (signal: AbortSignal) => !signal.aborted && marker === currentMarker(),
+  canRestore: () => marker !== SIGNED_OUT,
+  setAccessToken(token: string): void {
+    invalidate();
+    setMarker(crypto.randomUUID());
+    store(token);
   },
-
+  /** A new token of the same session. */
+  rotate: (token: string) => store(token),
   /**
    * A script cannot delete the refresh cookie, so it survives a log-out that the server did not answer. This mark stops
-   * every tab from opening the session again until the next login.
+   * every tab from opening the session again until the next login. The page keeps its token until the log-out is over.
    */
-  forbidRestoring: () => {
-    isMarkedInMemory = !sharedStorage.set(SIGNED_OUT_KEY, "1");
+  forbidRestoring(): void {
+    invalidate();
+    setMarker(SIGNED_OUT);
   },
-
-  canRestore,
+  invalidate,
+  clear,
+  end,
 };
-
-function endObsoleteSession(): void {
-  const reason = accessToken && findEnd(accessToken);
-  if (reason) tokenStore.end(reason);
-}
-
-if (typeof window !== "undefined") {
-  // The browser sends this event only to the other tabs.
-  window.addEventListener("storage", ({ key, newValue }) => {
-    if (newValue !== null && (key === SIGNED_OUT_KEY || key === OWNER_KEY))
-      endObsoleteSession();
-  });
-  // A page that comes back with the button "Back" was asleep and got no events.
-  window.addEventListener("pageshow", ({ persisted }) => {
-    if (persisted) endObsoleteSession();
-  });
-}

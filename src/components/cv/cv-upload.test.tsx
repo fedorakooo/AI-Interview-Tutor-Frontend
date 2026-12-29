@@ -22,13 +22,9 @@ it("takes a dropped file, and the browser does not leave the page for it", async
   // fireEvent returns false when the page took the event over from the browser.
   expect(fireEvent.dragOver(target)).toBe(false);
   const wrong = new File(["text"], "notes.txt", { type: "text/plain" });
-  expect(fireEvent.drop(target, { dataTransfer: { files: [wrong] } })).toBe(
-    false,
-  );
+  expect(fireEvent.drop(target, { dataTransfer: { files: [wrong] } })).toBe(false);
   expect(await screen.findByRole("alert")).toBeVisible();
-  expect(requests.filter((request) => request.startsWith("POST"))).toHaveLength(
-    0,
-  );
+  expect(requests.filter((request) => request.startsWith("POST"))).toHaveLength(0);
 
   const file = new File(["%PDF-1.4"], "resume.pdf", {
     type: "application/pdf",

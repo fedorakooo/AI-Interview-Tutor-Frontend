@@ -6,7 +6,7 @@ import { tokenStore } from "@/lib/auth/token-store";
 import { useCacheOfOnePerson } from "./use-auth";
 
 const tokenOf = (id: string) =>
-  `${btoa('{"alg":"none"}')}.${btoa(JSON.stringify({ id }))}.signature`;
+  `e30.${btoa(JSON.stringify({ id, username: id, role: "USER", is_blocked: false })).replace(/=+$/, "")}.signature`;
 
 afterEach(() => {
   tokenStore.clear();

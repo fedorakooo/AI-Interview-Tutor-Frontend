@@ -1,5 +1,8 @@
+import { decodeAccessToken } from "@/lib/auth/jwt";
+import { withSessionLock } from "@/lib/auth/session";
 import { tokenStore } from "@/lib/auth/token-store";
-import { AppError, NETWORK_ERROR, parseError, withRefreshLock } from "./client";
+import type { LoginFormValues } from "@/lib/validations/auth";
+import { AppError, NETWORK_ERROR, parseError } from "./client";
 import { core, type CoreSchemas } from "./core";
 
 export type AccessTokenResponse = Pick<CoreSchemas["TokenResponse"], "access_token" | "auth_type">;
@@ -15,30 +18,39 @@ export const authApi = {
   signup: (data: CoreSchemas["UserCreateRequest"]) =>
     core.post("/api/v1/auth/signup", { body: data, auth: false }),
 
-  async login(username: string, password: string): Promise<AccessTokenResponse> {
-    tokenStore.startGeneration();
-    // A refresh that is still running would write the cookie of the previous person over the new one.
-    const response = await withRefreshLock(() =>
-      fetch("/api/auth/login", {
+  login({ username, password, totp_code, recovery_code }: LoginFormValues) {
+    tokenStore.invalidate();
+    return withSessionLock(async (): Promise<AccessTokenResponse> => {
+      const response = await fetch("/api/auth/login", {
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify({
+          username,
+          password,
+          ...(totp_code ? { totp_code } : {}),
+          recovery_code,
+        }),
         signal: AbortSignal.timeout(LOGIN_TIMEOUT_MS),
-      }),
-    ).catch(() => {
-      throw new AppError("The server is not reachable", 0, NETWORK_ERROR);
+      }).catch(() => {
+        throw new AppError("The server is not reachable", 0, NETWORK_ERROR);
+      });
+      const body = await response.json().catch(() => null);
+      if (!response.ok) throw parseError(response.status, body);
+      if (
+        typeof body?.access_token !== "string" ||
+        !decodeAccessToken(body.access_token) ||
+        body.auth_type !== "BEARER"
+      ) {
+        throw parseError(502, null);
+      }
+      tokenStore.setAccessToken(body.access_token);
+      return body;
     });
-    if (!response.ok) {
-      const errBody = await response.json().catch(() => ({}));
-      throw parseError(response.status, errBody);
-    }
-    return response.json() as Promise<AccessTokenResponse>;
   },
 
   /** Never fails and never hangs: the person leaves this browser even without a network. */
   async logout(): Promise<void> {
-    tokenStore.startGeneration();
     tokenStore.forbidRestoring();
     const request = () =>
       fetch("/api/auth/logout", {
@@ -47,7 +59,8 @@ export const authApi = {
         signal: AbortSignal.timeout(LOGOUT_TIMEOUT_MS),
       }).catch(() => undefined);
     // Without its turn the request still goes, because the session must be closed on the server.
-    await withRefreshLock(request, AbortSignal.timeout(LOGOUT_TURN_TIMEOUT_MS)).catch(request);
+    await withSessionLock(request, AbortSignal.timeout(LOGOUT_TURN_TIMEOUT_MS)).catch(request);
+    tokenStore.clear();
   },
 
   requestPasswordReset: (email: string) =>

@@ -21,6 +21,7 @@ export function LoginForm() {
   const { login } = useAuth();
   const { t } = useI18n();
   const [failure, setFailure] = useState<unknown>(null);
+  const [recovering, setRecovering] = useState(false);
   useRedirectSignedIn(target);
 
   const {
@@ -29,6 +30,7 @@ export function LoginForm() {
     formState: { errors, isSubmitting },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
+    shouldUnregister: true,
     defaultValues: { username: "", password: "" },
   });
 
@@ -60,6 +62,40 @@ export function LoginForm() {
         error={errors.password}
         {...register("password")}
       />
+      {recovering ? (
+        <FormField
+          key="recovery"
+          id="recovery_code"
+          label="auth.recoveryCode"
+          type="password"
+          autoComplete="one-time-code"
+          error={errors.recovery_code}
+          {...register("recovery_code")}
+        />
+      ) : (
+        <FormField
+          key="totp"
+          id="totp_code"
+          label="auth.optionalCode"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          error={errors.totp_code}
+          {...register("totp_code")}
+        />
+      )}
+      <Button
+        type="button"
+        variant="link"
+        disabled={isSubmitting}
+        className="h-auto p-0"
+        onClick={() => {
+          setFailure(null);
+          setRecovering(!recovering);
+        }}
+      >
+        {t(recovering ? "auth.useAuthenticator" : "auth.useRecovery")}
+      </Button>
+      {recovering && <p className="text-sm text-muted-foreground">{t("auth.recoveryHint")}</p>}
 
       {failure !== null && (
         <p role="alert" className="text-sm text-destructive">

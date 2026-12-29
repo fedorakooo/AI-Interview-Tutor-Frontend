@@ -32,8 +32,9 @@ const eslintConfig = [
       "**/*.test.{ts,tsx}",
       "src/test/**",
       "src/lib/api/client.ts",
-      // These two only talk to the routes of this app in src/app/api/auth, which take their addresses from the contract.
+      // These three only talk to the routes of this app in src/app/api/auth, which take their addresses from the contract.
       "src/lib/api/auth.ts",
+      "src/lib/auth/session.ts",
       "src/lib/auth/bff-server.ts",
     ],
     rules: { "no-restricted-globals": ["error", { name: "fetch", message: USE_CORE }] },

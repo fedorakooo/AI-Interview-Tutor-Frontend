@@ -10,16 +10,11 @@ import type { TranslationKey } from "@/lib/i18n/dictionaries";
 import { useI18n } from "@/lib/i18n/provider";
 import { errorMessage } from "@/lib/utils/error-message";
 import { cn } from "@/lib/utils";
-import {
-  useAcceptConsent,
-  useCvConsent,
-  useUploadCv,
-} from "@/lib/workspace/queries";
+import { useAcceptConsent, useCvConsent, useUploadCv } from "@/lib/workspace/queries";
 
 /** The gateway refuses a big file without the headers that a browser needs to show the answer. */
 function checkFile(file: File): TranslationKey | null {
-  if (!file.name.toLowerCase().endsWith(".pdf"))
-    return "error.UNSUPPORTED_MEDIA_TYPE";
+  if (!file.name.toLowerCase().endsWith(".pdf")) return "error.UNSUPPORTED_MEDIA_TYPE";
   if (file.size === 0) return "error.FILE_EMPTY";
   return file.size > MAX_CV_BYTES ? "error.FILE_TOO_LARGE" : null;
 }
@@ -36,12 +31,7 @@ export function CvUpload() {
 
   if (consent.isPending) return <LoadingState rows={1} />;
   if (!consent.data) {
-    return (
-      <ErrorState
-        error={consent.error}
-        onRetry={() => void consent.refetch()}
-      />
-    );
+    return <ErrorState error={consent.error} onRetry={() => void consent.refetch()} />;
   }
 
   if (!consent.data.accepted_at) {
@@ -61,11 +51,7 @@ export function CvUpload() {
             {errorMessage(accept.error, t)}
           </p>
         )}
-        <Button
-          size="sm"
-          disabled={accept.isPending}
-          onClick={() => accept.mutate(document)}
-        >
+        <Button size="sm" disabled={accept.isPending} onClick={() => accept.mutate(document)}>
           {t("consent.accept")}
         </Button>
       </section>
