@@ -1,3 +1,4 @@
+import { focusManager } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/lib/i18n/provider";
@@ -128,6 +129,24 @@ it("replaces an interrupted setup and waits for recovery codes to be saved befor
     "http://localhost/api/v1/auth/mfa/verify",
     expect.objectContaining({ method: "POST", body: JSON.stringify({ code: "012345" }) }),
   );
+});
+
+it("starts no request in the background while the recovery codes are shown", async () => {
+  const { send } = show();
+  send
+    .mockResolvedValueOnce(setupResponse("KEY"))
+    .mockResolvedValueOnce(Response.json({ verified: true, recovery_codes: codes }));
+  const returnToTab = vi.fn();
+  const unsubscribe = focusManager.subscribe(returnToTab);
+  fireEvent.click(screen.getByRole("button", { name: start }));
+  await screen.findByText("KEY");
+  enterCode();
+  await screen.findByRole("list", { name: "Recovery codes" });
+  fireEvent(window, new Event("visibilitychange"));
+  expect(returnToTab).not.toHaveBeenCalledWith(true);
+  fireEvent.click(screen.getByRole("button", { name: saved }));
+  expect(focusManager.isFocused()).toBe(true);
+  unsubscribe();
 });
 
 it("clears an expired setup and offers another attempt", async () => {
