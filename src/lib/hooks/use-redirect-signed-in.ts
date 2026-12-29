@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { refreshAccessToken } from "@/lib/api/client";
+import { refreshAccessToken } from "@/lib/auth/session";
 
 /** Skip the form when the refresh cookie still works. A token without the cookie would only bounce between two pages. */
 export function useRedirectSignedIn(target: string): void {

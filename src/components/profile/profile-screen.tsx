@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/common/states";
 import { AccountForm } from "@/components/profile/account-form";
 import { DataExport } from "@/components/profile/data-export";
 import { DeleteAccount } from "@/components/profile/delete-account";
+import { MfaSetup } from "@/components/profile/mfa-setup";
 import { SourceFormatSelect } from "@/components/report/source-format-select";
 import {
   Card,
@@ -17,7 +18,7 @@ import { useI18n } from "@/lib/i18n/provider";
 
 export function ProfileScreen() {
   const { t } = useI18n();
-  const { user, logout } = useAuth();
+  const { user, isAdmin, logout } = useAuth();
   if (!user) return null;
 
   return (
@@ -47,6 +48,7 @@ export function ProfileScreen() {
           <SourceFormatSelect />
         </CardContent>
       </Card>
+      {isAdmin && <MfaSetup key={user.id} onEnabled={logout} />}
       <DataExport />
       <DeleteAccount onDeleted={logout} />
     </div>

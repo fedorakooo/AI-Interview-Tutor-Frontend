@@ -4,7 +4,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { authApi } from "@/lib/api/auth";
-import { AppError, refreshAccessToken } from "@/lib/api/client";
+import { AppError } from "@/lib/api/client";
+import { refreshAccessToken } from "@/lib/auth/session";
 import type { CoreSchemas } from "@/lib/api/core";
 import { userApi } from "@/lib/api/user";
 import { decodeAccessToken, isPlatformAdmin } from "@/lib/auth/jwt";
@@ -29,9 +30,11 @@ export function useAuth() {
   const userQuery = useQuery({
     queryKey: queryKeys.user.me,
     queryFn: async () => {
+      const session = tokenStore.sessionSignal();
       try {
         return await userApi.getMe();
       } catch (error) {
+        if (!tokenStore.isCurrent(session)) throw error;
         if (error instanceof AppError && error.errorCode === USER_BLOCKED) {
           setIsBlocked(true);
         } else if (error instanceof AppError && error.status === 401) {
@@ -44,44 +47,34 @@ export function useAuth() {
     retry: false,
   });
 
-  const openSession = (accessTokenValue: string) => {
-    // The cache can hold the data of the person who used this tab before.
-    queryClient.removeQueries();
-    tokenStore.setAccessToken(accessTokenValue);
-  };
-
   const loginMutation = useMutation({
-    mutationFn: ({ username, password }: { username: string; password: string }) =>
-      authApi.login(username, password),
-    onSuccess: (tokens) => openSession(tokens.access_token),
+    mutationFn: authApi.login,
+    gcTime: 0,
+    onMutate: () => queryClient.removeQueries(),
   });
 
   const signupMutation = useMutation({
     mutationFn: async (data: CoreSchemas["UserCreateRequest"]) => {
       await authApi.signup(data);
-      return authApi.login(data.username, data.password);
+      queryClient.removeQueries();
+      return authApi.login(data);
     },
-    onSuccess: (tokens) => openSession(tokens.access_token),
   });
 
-  const logout = useCallback(() => {
-    void authApi.logout();
-    tokenStore.clear();
-    setIsBlocked(false);
-    queryClient.clear();
-    router.push("/login");
-  }, [queryClient, router]);
-
-  /** Sign in as another person and come back to the same page. */
-  const switchAccount = useCallback(
-    async (target: string) => {
-      // The login page would restore the session while its cookie still works.
+  const endSession = useCallback(
+    async (destination: string) => {
       await authApi.logout();
-      tokenStore.clear();
+      setIsBlocked(false);
       queryClient.clear();
-      router.push(loginPath(target));
+      router.push(destination);
     },
     [queryClient, router],
+  );
+
+  const logout = useCallback(() => endSession("/login"), [endSession]);
+  const switchAccount = useCallback(
+    (target: string) => endSession(loginPath(target)),
+    [endSession],
   );
 
   const claims = accessToken ? decodeAccessToken(accessToken) : null;

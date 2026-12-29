@@ -1,3 +1,4 @@
+import { refreshAccessToken } from "@/lib/auth/session";
 import { env } from "@/lib/env";
 import { tokenStore } from "@/lib/auth/token-store";
 
@@ -14,41 +15,6 @@ export class AppError extends Error {
     super(message);
     this.name = "AppError";
   }
-}
-
-let refreshPromise: Promise<string | null> | null = null;
-
-async function requestAccessToken(): Promise<string | null> {
-  const previous = tokenStore.getAccessToken();
-  const res = await fetch("/api/auth/refresh", {
-    method: "POST",
-    credentials: "same-origin",
-  }).catch(() => null);
-
-  if (!res) return null;
-  if (!res.ok) {
-    // A login can finish while this request runs. Its token must stay.
-    if (res.status === 401 && tokenStore.getAccessToken() === previous) tokenStore.clear();
-    return null;
-  }
-
-  const data = (await res.json()) as { access_token: string };
-  tokenStore.setAccessToken(data.access_token);
-  return data.access_token;
-}
-
-/**
- * Exchange the refresh cookie for a new access token. The cookie works once, so parallel callers share one request and
- * parallel tabs take turns.
- */
-export async function refreshAccessToken(): Promise<string | null> {
-  refreshPromise ??= (async () =>
-    typeof navigator !== "undefined" && navigator.locks
-      ? await navigator.locks.request("ait-refresh", requestAccessToken)
-      : await requestAccessToken())().finally(() => {
-    refreshPromise = null;
-  });
-  return refreshPromise;
 }
 
 export function parseError(status: number, body: unknown): AppError {
@@ -71,7 +37,8 @@ export interface RequestOptions extends Omit<RequestInit, "body"> {
 async function send(url: string, init: RequestInit): Promise<Response> {
   try {
     return await fetch(url, init);
-  } catch {
+  } catch (error) {
+    if (init.signal?.aborted) throw error;
     throw new AppError("The server is not reachable", 0, NETWORK_ERROR);
   }
 }
@@ -79,6 +46,13 @@ async function send(url: string, init: RequestInit): Promise<Response> {
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { auth = true, body, form, headers, ...init } = options;
 
+  const session = tokenStore.sessionSignal();
+  function checkSession() {
+    if (auth && !tokenStore.isCurrent(session)) {
+      throw new AppError("Your session changed. Please try again.", 401, "SESSION_CHANGED");
+    }
+  }
+  checkSession();
   const reqHeaders = new Headers(headers);
 
   if (form) {
@@ -87,10 +61,8 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     reqHeaders.set("Content-Type", "application/json");
   }
 
-  if (auth) {
-    const token = tokenStore.getAccessToken();
-    if (token) reqHeaders.set("Authorization", `Bearer ${token}`);
-  }
+  const token = auth ? tokenStore.getAccessToken() : null;
+  if (token) reqHeaders.set("Authorization", `Bearer ${token}`);
 
   let reqBody: BodyInit | undefined;
   if (form) {
@@ -102,21 +74,37 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   }
 
   const url = `${env.NEXT_PUBLIC_API_BASE_URL}${path}`;
-  let response = await send(url, { ...init, headers: reqHeaders, body: reqBody });
+  const signal =
+    auth && init.signal ? AbortSignal.any([session, init.signal]) : auth ? session : init.signal;
+  const request = () => send(url, { ...init, signal, headers: reqHeaders, body: reqBody });
+  let response = await request();
+  checkSession();
 
-  if (response.status === 401 && auth) {
+  // A rejected authenticator code also returns 401. Never replay that proof.
+  if (
+    response.status === 401 &&
+    token &&
+    path !== "/api/v1/auth/mfa/verify" &&
+    path !== "/api/v1/auth/mfa/replacement/verify" &&
+    path !== "/api/v1/auth/mfa/recovery-codes"
+  ) {
     const newToken = await refreshAccessToken();
+    checkSession();
     if (newToken) {
       reqHeaders.set("Authorization", `Bearer ${newToken}`);
-      response = await send(url, { ...init, headers: reqHeaders, body: reqBody });
+      response = await request();
+      checkSession();
     }
   }
 
   if (!response.ok) {
     const errBody = await response.json().catch(() => ({}));
+    checkSession();
     throw parseError(response.status, errBody);
   }
 
   if (response.status === 204) return undefined as T;
-  return response.json() as Promise<T>;
+  const result = await response.json();
+  checkSession();
+  return result as T;
 }

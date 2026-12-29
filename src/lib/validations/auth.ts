@@ -40,10 +40,28 @@ export const signupSchema = profileSchema.extend({
   password: passwordSchema,
 });
 
-export const loginSchema = z.object({
-  username: z.string().min(1, message("validation.required")),
-  password: z.string().min(1, message("validation.required")),
-});
+export const authenticatorCode = z
+  .string()
+  .regex(/^[0-9]{6}$/, message("validation.authenticatorCode"));
+
+export const loginSchema = z
+  .object({
+    username: z.string().min(1, message("validation.required")),
+    password: z.string().min(1, message("validation.required")),
+    totp_code: z
+      .union([z.literal(""), authenticatorCode], { error: message("validation.authenticatorCode") })
+      .optional(),
+    recovery_code: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .regex(/^[a-f0-9]{8}(?:-[a-f0-9]{8}){3}$/, message("validation.recoveryCode"))
+      .optional(),
+  })
+  .refine((value) => !(value.totp_code && value.recovery_code), {
+    path: ["recovery_code"],
+    message: message("validation.recoveryCode"),
+  });
 
 export const resetPasswordRequestSchema = z.object({ email: emailSchema });
 

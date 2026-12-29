@@ -26,10 +26,10 @@ const NOW = "2026-12-01T10:00:00Z";
 /** What the Backend writes instead of a limit that is not in force. Nobody may see it. */
 export const UNLIMITED = 2147483647;
 
-function accessToken({ id, username }: Person): string {
+function accessToken({ id, username }: Person, role: string): string {
   const encode = (value: object) =>
     Buffer.from(JSON.stringify(value)).toString("base64url");
-  const claims = { id, username, role: "USER", is_blocked: false };
+  const claims = { id, username, role, is_blocked: false };
   return `${encode({ alg: "none" })}.${encode(claims)}.signature`;
 }
 
@@ -47,6 +47,7 @@ type InterviewEvent =
  * a reload of the page meets the same interview.
  */
 export class FakeBackend {
+  platformRole: "USER" | "PLATFORM_ADMIN" = "USER";
   isEmailVerified = true;
   hasConsent = false;
   isReportReady = true;
@@ -128,7 +129,7 @@ export class FakeBackend {
     }
     await this.signIn();
     return route.fulfill({
-      json: { access_token: accessToken(this.person), auth_type: "BEARER" },
+      json: { access_token: accessToken(this.person, this.platformRole), auth_type: "BEARER" },
     });
   }
 
