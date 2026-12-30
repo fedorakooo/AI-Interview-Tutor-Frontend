@@ -189,7 +189,7 @@ describe("InterviewConnection", () => {
     expect(connection.getState().connection).toBe("connecting");
   });
 
-  it("ignores malformed frames without moving the replay cursor or closing the socket", async () => {
+  it("warns about malformed frames without moving the replay cursor or closing the socket", async () => {
     await goOnline();
     const before = connection.getState();
     const ids = { turn_id: crypto.randomUUID(), message_id: eventId(3) };
@@ -210,12 +210,15 @@ describe("InterviewConnection", () => {
       { ...READY, question_count: "5" },
     ]) {
       FakeSocket.last.receive(invalid);
-      expect(connection.getState()).toBe(before);
+      expect(connection.getState()).toEqual({ ...before, notice: "invalid_frame" });
       expect(FakeSocket.last.close).not.toHaveBeenCalled();
     }
 
+    FakeSocket.last.receive({ type: "pong" });
+    expect(connection.getState().notice).toBe("invalid_frame");
     FakeSocket.last.receive(question(3));
     expect(connection.getState().lastEvent).toEqual({ id: eventId(3), seq: 3 });
+    expect(connection.getState().notice).toBeNull();
   });
 
   it("accepts a transcript, hint, streamed reply and error from the current protocol", async () => {

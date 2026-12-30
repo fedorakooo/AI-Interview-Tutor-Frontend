@@ -36,7 +36,7 @@ export type StopReason =
   | "outdated"
   | "unreachable";
 
-export type Notice = "hint_unavailable" | "hint_failed" | "not_accepted" | "end_failed";
+export type Notice = "hint_unavailable" | "hint_failed" | "not_accepted" | "end_failed" | "invalid_frame";
 
 export type ConversationState = {
   /** "connecting" lasts until the server has replayed everything that the client missed. */
@@ -59,6 +59,7 @@ export type ConversationState = {
 };
 
 export type ConversationEvent =
+  | { type: "invalid_frame" }
   | { type: "connecting" }
   | { type: "frame"; frame: ServerFrame }
   | { type: "lost"; closeCode?: number }
@@ -104,8 +105,15 @@ export function reduceConversation(
   switch (event.type) {
     case "connecting":
       return { ...state, connection: "connecting", draft: null, isReplyFailed: false };
-    case "frame":
-      return reduceFrame(state, event.frame);
+    case "invalid_frame":
+      return state.notice ? state : { ...state, notice: "invalid_frame" };
+    case "frame": {
+      const next = reduceFrame(state, event.frame);
+      if (next.notice === "invalid_frame" && (next.lastEvent !== state.lastEvent || event.frame.type === "ready")) {
+        return { ...next, notice: null };
+      }
+      return next;
+    }
     case "lost":
       return lose(state, event.closeCode);
     case "refused":

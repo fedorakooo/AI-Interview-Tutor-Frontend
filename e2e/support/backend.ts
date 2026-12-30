@@ -74,6 +74,7 @@ export class FakeBackend {
   cvUploads = 0;
   connectionTokens: string[] = [];
   hellos: { token: string; last_event_id: string | null }[] = [];
+  corruptNextReply = false;
   requests: { method: string; path: string; body: unknown }[] = [];
   /** Every address that the page has asked for, with the sockets. */
   urls: string[] = [];
@@ -484,10 +485,12 @@ export class FakeBackend {
           const question =
             answers === 0 ? "What is a deadlock?" : "Thank you, that is all";
           const seq = this.events.length + 1;
-          sendEvent(
-            add({ seq, role: "interviewer", text: question, turnId }),
-            true,
-          );
+          const reply = add({ seq, role: "interviewer", text: question, turnId });
+          if (this.corruptNextReply) {
+            this.corruptNextReply = false;
+            return send({ type: "session_completed", event_id: interviewEventId(seq) });
+          }
+          sendEvent(reply, true);
           if (answers > 0) finish();
           return;
         }
