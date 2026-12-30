@@ -4240,6 +4240,13 @@ export interface operations {
                     "application/json": components["schemas"]["FeedbackListResponse"];
                 };
             };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Only for the platform team */
             403: {
                 headers: {
@@ -4277,6 +4284,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["TranscriptResponse"];
                 };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Only for the platform team and only with the permission of the author */
             403: {
@@ -5060,6 +5074,13 @@ export interface operations {
                     "application/json": components["schemas"]["PaymentIssuesResponse"];
                 };
             };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Only for the platform team */
             403: {
                 headers: {
@@ -5097,6 +5118,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PaymentIssueResponse"];
                 };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Only for the platform team */
             403: {
@@ -5145,6 +5173,13 @@ export interface operations {
                     "application/json": components["schemas"]["PlanRequestsResponse"];
                 };
             };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Only for the platform team */
             403: {
                 headers: {
@@ -5186,6 +5221,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PlanRequestDetailsResponse"];
                 };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Only for the platform team */
             403: {
@@ -5242,6 +5284,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SubscriptionResponse"];
                 };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Only for the platform team */
             403: {

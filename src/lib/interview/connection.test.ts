@@ -45,18 +45,19 @@ class FakeSocket {
 const READY = {
   type: "ready",
   protocol_version: 1,
-  attempt_id: "s",
+  attempt_id: crypto.randomUUID(),
   language: "en",
   question_count: 5,
   duration_minutes: 30,
   last_event_id: null,
 };
 const PONG = { type: "pong" };
-const question = (seq: number, turnId = "opening") => ({
+const eventId = (seq: number) => `00000000-0000-4000-8000-${String(seq).padStart(12, "0")}`;
+const question = (seq: number) => ({
   type: "interviewer_message_completed",
-  turn_id: turnId,
-  message_id: `event-${seq}`,
-  event_id: `event-${seq}`,
+  turn_id: crypto.randomUUID(),
+  message_id: eventId(seq),
+  event_id: eventId(seq),
   seq,
   text: `Question ${seq}`,
 });
@@ -113,7 +114,7 @@ describe("InterviewConnection", () => {
     FakeSocket.last.open();
     FakeSocket.last.receive(READY, PONG);
     expect(FakeSocket.last.sent).toEqual([
-      { type: "hello", protocol_version: 1, token: "token-2", last_event_id: "event-2" },
+      { type: "hello", protocol_version: 1, token: "token-2", last_event_id: eventId(2) },
       { type: "ping" },
       answer,
     ]);
@@ -188,11 +189,63 @@ describe("InterviewConnection", () => {
     expect(connection.getState().connection).toBe("connecting");
   });
 
+  it("ignores malformed frames without moving the replay cursor or closing the socket", async () => {
+    await goOnline();
+    const before = connection.getState();
+    const ids = { turn_id: crypto.randomUUID(), message_id: eventId(3) };
+    const event = { event_id: eventId(3), seq: 3 };
+    const entry = { type: "transcript_entry", ...event, text: "Hello", role: "candidate" };
+    for (const invalid of [
+      { type: "session_completed", event_id: eventId(3) },
+      { type: "session_completed", seq: 3, event_id: "broken" },
+      { ...question(3), seq: 1.5 },
+      { ...question(3), text: null },
+      { type: "hint", ...event, turn_id: ids.turn_id, text: [] },
+      { type: "interviewer_message_started", message_id: ids.message_id },
+      { type: "interviewer_message_delta", ...ids, delta: 1 },
+      { ...entry, occurred_at: "invalid" },
+      { ...entry, occurred_at: "2026-01-01T10:00:00Z", role: "admin" },
+      { type: "error", code: "session_completed" },
+      { ...READY, protocol_version: 2 },
+      { ...READY, question_count: "5" },
+    ]) {
+      FakeSocket.last.receive(invalid);
+      expect(connection.getState()).toBe(before);
+      expect(FakeSocket.last.close).not.toHaveBeenCalled();
+    }
+
+    FakeSocket.last.receive(question(3));
+    expect(connection.getState().lastEvent).toEqual({ id: eventId(3), seq: 3 });
+  });
+
+  it("accepts a transcript, hint, streamed reply and error from the current protocol", async () => {
+    await goOnline();
+    const turn_id = crypto.randomUUID();
+    const message_id = eventId(5);
+    FakeSocket.last.receive(
+      { type: "hint", event_id: eventId(3), seq: 3, text: "Hint", turn_id },
+      {
+        type: "transcript_entry",
+        event_id: eventId(4),
+        seq: 4,
+        role: "candidate",
+        text: "Reply",
+        occurred_at: "2026-01-01T01:02:03.123456+01:00",
+      },
+      { type: "interviewer_message_started", turn_id, message_id },
+      { type: "interviewer_message_delta", turn_id, message_id, delta: "Next" },
+    );
+    expect(connection.getState().entries.map((entry) => entry.text)).toEqual(["Question 2", "Hint", "Reply"]);
+    expect(connection.getState().draft?.text).toBe("Next");
+    FakeSocket.last.receive({ type: "error", code: "session_replaced", message: "Other tab", retryable: false });
+    expect(connection.getState().outcome).toEqual({ kind: "stopped", reason: "replaced" });
+  });
+
   it("closes the socket after the end and opens no other", async () => {
     await goOnline();
     connection.end();
     expect(FakeSocket.last.sent.at(-1)).toEqual({ type: "end_session" });
-    FakeSocket.last.receive({ type: "session_completed", event_id: "event-3", seq: 3 });
+    FakeSocket.last.receive({ type: "session_completed", event_id: eventId(3), seq: 3 });
     expect(FakeSocket.last.close).toHaveBeenCalled();
     await settle(120_000);
     expect(FakeSocket.all).toHaveLength(1);

@@ -1,4 +1,4 @@
-import { PERSONAL, SESSION } from "./support/backend";
+import { interviewEventId, PERSONAL, SESSION } from "./support/backend";
 import { expect, test } from "./support/test";
 
 const INTERVIEW = `/w/${PERSONAL}/interviews/${SESSION}`;
@@ -102,7 +102,7 @@ test("a lost network is visible, and the interview goes on with a new token", as
     page.getByRole("log").getByText("Tell me about yourself"),
   ).toHaveCount(1);
   expect(backend.hellos.length).toBeGreaterThan(before);
-  expect(backend.hellos.at(-1)?.last_event_id).toBe("event-1");
+  expect(backend.hellos.at(-1)?.last_event_id).toBe(interviewEventId(1));
   const tokens = backend.hellos.map(({ token }) => token);
   expect(new Set(tokens).size).toBe(tokens.length);
 });

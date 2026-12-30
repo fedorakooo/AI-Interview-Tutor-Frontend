@@ -22,6 +22,8 @@ type Schemas = components["schemas"];
 export const PERSONAL = "11111111-1111-4111-8111-111111111111";
 export { TEAM };
 export const SESSION = "33333333-3333-4333-8333-333333333333";
+export const interviewEventId = (seq: number) =>
+  `00000000-0000-4000-8000-${String(seq).padStart(12, "0")}`;
 export const BASE_URL = `http://localhost:${process.env.E2E_PORT ?? 3000}`;
 const NOW = "2026-12-01T10:00:00Z";
 /** What the Backend writes instead of a limit that is not in force. Nobody may see it. */
@@ -396,7 +398,7 @@ export class FakeBackend {
     this.urls.push(socket.url());
     const send = (message: object) => socket.send(JSON.stringify(message));
     const sendEvent = (event: InterviewEvent, isLive: boolean) => {
-      const eventId = `event-${event.seq}`;
+      const eventId = interviewEventId(event.seq);
       if (event.role === "completed") {
         send({ type: "session_completed", event_id: eventId, seq: event.seq });
       } else if (isLive) {
@@ -454,7 +456,7 @@ export class FakeBackend {
             last_event_id: message.last_event_id,
           });
           const last = this.events.findIndex(
-            ({ seq }) => `event-${seq}` === message.last_event_id,
+            ({ seq }) => interviewEventId(seq) === message.last_event_id,
           );
           this.events
             .slice(last + 1)
@@ -462,7 +464,7 @@ export class FakeBackend {
           if (this.events.length === 0) {
             const text = "Tell me about yourself";
             sendEvent(
-              add({ seq: 1, role: "interviewer", text, turnId: "opening" }),
+              add({ seq: 1, role: "interviewer", text, turnId: crypto.randomUUID() }),
               true,
             );
           }
@@ -493,7 +495,7 @@ export class FakeBackend {
           return send({
             type: "hint",
             turn_id: message.turn_id,
-            event_id: "hint",
+            event_id: crypto.randomUUID(),
             seq: this.events.length + 1,
             text: "Think about two locks",
           });
