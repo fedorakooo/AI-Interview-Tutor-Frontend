@@ -12,6 +12,7 @@ import {
   type StopReason,
   type Turn,
 } from "./conversation";
+import { parseFrame } from "./server-frame";
 
 /** A refusal that a new token cannot fix. Any other error of `fetchToken` is repeated. */
 export class ConnectionRefusedError extends Error {
@@ -233,15 +234,5 @@ export class InterviewConnection {
     if (next === this.state) return;
     this.state = next;
     this.listeners.forEach((listener) => listener());
-  }
-}
-
-function parseFrame(data: unknown): ServerFrame | null {
-  if (typeof data !== "string") return null;
-  try {
-    const frame: unknown = JSON.parse(data);
-    return frame && typeof frame === "object" && "type" in frame ? (frame as ServerFrame) : null;
-  } catch {
-    return null;
   }
 }

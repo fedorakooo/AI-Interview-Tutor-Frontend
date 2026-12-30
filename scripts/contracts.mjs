@@ -70,6 +70,7 @@ async function generateProtocol() {
   return (
     HEADER +
     `export const PROTOCOL_VERSION = ${schemas["x-protocol-version"]};\n` +
+    `export const ERROR_CODES = ${JSON.stringify(schemas.$defs.ErrorCode.enum)} as const;\n` +
     `export const SESSION_REPLACED_CLOSE_CODE = ${schemas["x-session-replaced-close-code"]};\n\n` +
     astToString(ast)
   );
