@@ -19,6 +19,7 @@ import {
   type Locale,
   type Translate,
 } from "@/lib/i18n/dictionaries";
+import { sharedStorage } from "@/lib/storage";
 
 type I18nContextValue = {
   locale: Locale;
@@ -30,13 +31,13 @@ const I18nContext = createContext<I18nContextValue | null>(null);
 
 function persistLocale(locale: Locale): void {
   if (typeof window === "undefined") return;
-  localStorage.setItem(LOCALE_STORAGE_KEY, locale);
+  sharedStorage.set(LOCALE_STORAGE_KEY, locale);
   document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
 }
 
 function readInitialLocale(): Locale {
   if (typeof window === "undefined") return DEFAULT_LOCALE;
-  const stored = localStorage.getItem(LOCALE_STORAGE_KEY);
+  const stored = sharedStorage.get(LOCALE_STORAGE_KEY);
   if (isLocale(stored)) return stored;
   const cookie = document.cookie
     .split("; ")

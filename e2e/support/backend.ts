@@ -15,12 +15,15 @@ import {
   type DeployedEntitlements,
   type Person,
 } from "./organization";
+import { PERSONAL_PROGRESS, TEAM_PROGRESS } from "./progress";
 
 type Schemas = components["schemas"];
 
 export const PERSONAL = "11111111-1111-4111-8111-111111111111";
 export { TEAM };
 export const SESSION = "33333333-3333-4333-8333-333333333333";
+export const interviewEventId = (seq: number) =>
+  `00000000-0000-4000-8000-${String(seq).padStart(12, "0")}`;
 export const BASE_URL = `http://localhost:${process.env.E2E_PORT ?? 3000}`;
 const NOW = "2026-12-01T10:00:00Z";
 /** What the Backend writes instead of a limit that is not in force. Nobody may see it. */
@@ -52,6 +55,16 @@ export class FakeBackend {
   hasConsent = false;
   isReportReady = true;
   isPartial = false;
+  /** The state of a report whose scores are known already. */
+  reportStatus: Schemas["AssessmentStatus"] = "ready";
+  areSourcesFailing = false;
+  hasSources = true;
+  progress: Record<string, Schemas["TrainingProgressResponse"]["topics"]> = {
+    [PERSONAL]: PERSONAL_PROGRESS,
+    [TEAM]: TEAM_PROGRESS,
+  };
+  /** The answer to a log-out waits for it. */
+  logoutGate: Promise<void> = Promise.resolve();
   usedInterviews = 0;
   /** Null for the Backend that has no such routes and fields yet. */
   learning: FakeLearning | null = null;
@@ -102,6 +115,10 @@ export class FakeBackend {
     await this.context.clearCookies({ name: "ait_refresh" });
   }
 
+  async hasSession(): Promise<boolean> {
+    return (await this.context.cookies()).some(({ name }) => name === "ait_refresh");
+  }
+
   startInterview(): void {
     this.status = "in_progress";
   }
@@ -115,12 +132,11 @@ export class FakeBackend {
   private async handleAuth(route: Route): Promise<void> {
     const url = route.request().url();
     if (url.endsWith("/logout")) {
+      await this.logoutGate;
       await this.signOut();
-      return route.fulfill({ status: 204 });
+      return route.fulfill({ json: { revoked: true } });
     }
-    const isSignedIn = (await this.context.cookies()).some(
-      ({ name }) => name === "ait_refresh",
-    );
+    const isSignedIn = await this.hasSession();
     if (url.endsWith("/refresh") && !isSignedIn) {
       return route.fulfill({
         status: 401,
@@ -261,7 +277,7 @@ export class FakeBackend {
       case "GET /training-catalogue":
         return [200, [this.template()]];
       case "GET /training-progress":
-        return [200, this.progress()];
+        return [200, { topics: this.progress[workspaceId] ?? [] }];
       case "GET /interview-sessions":
         return [
           200,
@@ -304,7 +320,9 @@ export class FakeBackend {
       case `GET ${session}/report`:
         return [200, this.report()];
       case `GET ${session}/sources`:
-        return [200, this.sources()];
+        return this.areSourcesFailing
+          ? [500, { detail: "Internal Server Error" }]
+          : [200, this.hasSources ? this.sources() : { topics: [] }];
       case `GET ${session}/report-feedback`:
         return this.feedback
           ? [200, this.feedback]
@@ -380,7 +398,7 @@ export class FakeBackend {
     this.urls.push(socket.url());
     const send = (message: object) => socket.send(JSON.stringify(message));
     const sendEvent = (event: InterviewEvent, isLive: boolean) => {
-      const eventId = `event-${event.seq}`;
+      const eventId = interviewEventId(event.seq);
       if (event.role === "completed") {
         send({ type: "session_completed", event_id: eventId, seq: event.seq });
       } else if (isLive) {
@@ -438,7 +456,7 @@ export class FakeBackend {
             last_event_id: message.last_event_id,
           });
           const last = this.events.findIndex(
-            ({ seq }) => `event-${seq}` === message.last_event_id,
+            ({ seq }) => interviewEventId(seq) === message.last_event_id,
           );
           this.events
             .slice(last + 1)
@@ -446,7 +464,7 @@ export class FakeBackend {
           if (this.events.length === 0) {
             const text = "Tell me about yourself";
             sendEvent(
-              add({ seq: 1, role: "interviewer", text, turnId: "opening" }),
+              add({ seq: 1, role: "interviewer", text, turnId: crypto.randomUUID() }),
               true,
             );
           }
@@ -477,7 +495,7 @@ export class FakeBackend {
           return send({
             type: "hint",
             turn_id: message.turn_id,
-            event_id: "hint",
+            event_id: crypto.randomUUID(),
             seq: this.events.length + 1,
             text: "Think about two locks",
           });
@@ -559,8 +577,8 @@ export class FakeBackend {
 
   private topics(): Schemas["TopicSummary"][] {
     return [
-      { id: "concurrency", skill: "Concurrency", required: true, weight: 2 },
-      { id: "sql", skill: "SQL", required: false, weight: 1 },
+      { id: "concurrency", skill: "Concurrency", required: true, weight: 60 },
+      { id: "sql", skill: "SQL", required: false, weight: 40 },
     ];
   }
 
@@ -609,7 +627,7 @@ export class FakeBackend {
       start_deadline: NOW,
       report: isCompleted
         ? {
-            status: this.isReportReady ? "ready" : "collecting",
+            status: this.isReportReady ? this.reportStatus : "collecting",
             is_partial: this.isReportReady ? this.isPartial : null,
             overall_score: this.isReportReady && !this.isPartial ? 72 : null,
           }
@@ -620,7 +638,7 @@ export class FakeBackend {
   private report(): Schemas["ReportResponse"] {
     return {
       session_id: SESSION,
-      status: "ready",
+      status: this.reportStatus,
       overall_score: this.isPartial ? null : 72,
       is_partial: this.isPartial,
       summary: "A solid base with a gap in SQL.",
@@ -631,7 +649,7 @@ export class FakeBackend {
           topic_id: "concurrency",
           title: "Concurrency",
           required: true,
-          weight: 2,
+          weight: 60,
           verdict: this.isPartial ? "not_assessed" : "adequate",
           explanation: "The answer names the conditions of a deadlock.",
           improvement: null,
@@ -652,7 +670,7 @@ export class FakeBackend {
           topic_id: "sql",
           title: "SQL",
           required: false,
-          weight: 1,
+          weight: 40,
           verdict: "weak",
           explanation: "Indexes were not covered.",
           improvement: "Read about indexes.",
@@ -684,36 +702,6 @@ export class FakeBackend {
             },
           ],
         },
-      ],
-    };
-  }
-
-  private progress(): Schemas["TrainingProgressResponse"] {
-    const result = {
-      session_id: SESSION,
-      finished_at: NOW,
-      is_assisted: false,
-      is_report_partial: false,
-    };
-    const topic = {
-      topic_id: "sql",
-      is_recurring_weakness: false,
-      change: "improved" as const,
-      results: [
-        {
-          ...result,
-          session_id: "first",
-          level: "junior" as const,
-          verdict: "weak" as const,
-        },
-        { ...result, level: "middle" as const, verdict: "strong" as const },
-      ],
-    };
-    // Two templates use the same topic id.
-    return {
-      topics: [
-        { ...topic, template_id: "template-1", title: "SQL for analysts" },
-        { ...topic, template_id: "template-2", title: "SQL for backend" },
       ],
     };
   }

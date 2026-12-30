@@ -32,7 +32,7 @@ export function TopicChart({ topic }: { topic: TopicProgress }) {
     >
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={points} margin={{ top: 24, right: 24, bottom: 4, left: 8 }}>
-          <CartesianGrid vertical={false} stroke="var(--border)" />
+          <CartesianGrid vertical={false} syncWithTicks stroke="var(--border)" />
           <XAxis
             dataKey="index"
             tickFormatter={(index: number) => {
@@ -68,6 +68,7 @@ export function TopicChart({ topic }: { topic: TopicProgress }) {
                     {formatDate(point.finishedAt, locale)} · {t(`level.${point.level}`)}
                   </p>
                   {point.isAssisted && <p>{t("report.withHint")}</p>}
+                  {point.isReportPartial && <p>{t("progress.partial")}</p>}
                 </div>
               );
             }}
@@ -77,7 +78,21 @@ export function TopicChart({ topic }: { topic: TopicProgress }) {
             type="linear"
             stroke="var(--foreground)"
             strokeWidth={2}
-            dot={{ r: 4, fill: "var(--foreground)", stroke: "var(--card)", strokeWidth: 2 }}
+            dot={({ key, cx, cy, payload }) => {
+              const { value, isReportPartial } = payload as ChartPoint;
+              if (value === null) return <g key={key} />;
+              return (
+                <circle
+                  key={key}
+                  cx={cx}
+                  cy={cy}
+                  r={4}
+                  fill={isReportPartial ? "var(--card)" : "var(--foreground)"}
+                  stroke={isReportPartial ? "var(--foreground)" : "var(--card)"}
+                  strokeWidth={2}
+                />
+              );
+            }}
             activeDot={{ r: 6 }}
             isAnimationActive={false}
           >

@@ -1,4 +1,4 @@
-import { PERSONAL, SESSION } from "./support/backend";
+import { interviewEventId, PERSONAL, SESSION } from "./support/backend";
 import { expect, test } from "./support/test";
 
 const INTERVIEW = `/w/${PERSONAL}/interviews/${SESSION}`;
@@ -102,7 +102,7 @@ test("a lost network is visible, and the interview goes on with a new token", as
     page.getByRole("log").getByText("Tell me about yourself"),
   ).toHaveCount(1);
   expect(backend.hellos.length).toBeGreaterThan(before);
-  expect(backend.hellos.at(-1)?.last_event_id).toBe("event-1");
+  expect(backend.hellos.at(-1)?.last_event_id).toBe(interviewEventId(1));
   const tokens = backend.hellos.map(({ token }) => token);
   expect(new Set(tokens).size).toBe(tokens.length);
 });
@@ -136,10 +136,20 @@ test("an interview without a CV works after the consent is refused", async ({
   await expect(page.getByRole("radio", { name: "Without a CV" })).toBeChecked();
   await page.getByRole("button", { name: "Start the interview" }).click();
   await expect(page).toHaveURL(INTERVIEW);
-  expect(backend.hasConsent).toBe(false);
   expect(backend.bodyOf("POST", "/interview-sessions")).toMatchObject({
     cv_id: null,
   });
+
+  await page.getByLabel("Your answer").fill("I write Python");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByText("What is a deadlock?")).toBeVisible();
+  await page.getByRole("button", { name: "I don't know, next" }).click();
+  await expect(page).toHaveURL(`${INTERVIEW}/report`);
+  await expect(page.getByText("72%", { exact: true })).toBeVisible();
+
+  expect(backend.hasConsent).toBe(false);
+  const sent = backend.requests.filter(({ method }) => method === "POST").map(({ path }) => path);
+  expect(sent.filter((path) => /consents|cvs/.test(path))).toEqual([]);
 });
 
 test("a CV is uploaded only after the consent and goes into the interview", async ({
@@ -153,7 +163,13 @@ test("a CV is uploaded only after the consent and goes into the interview", asyn
   await page
     .getByRole("button", { name: "I agree to the processing of my CV" })
     .click();
-  await page.getByLabel("Upload a CV").setInputFiles({
+  // The browser writes its own words on a visible file input, so people see only the label.
+  await expect(page.getByLabel("Upload a CV")).toHaveCSS("width", "1px");
+  const [chooser] = await Promise.all([
+    page.waitForEvent("filechooser"),
+    page.getByText("Upload a CV").click(),
+  ]);
+  await chooser.setFiles({
     name: "resume.pdf",
     mimeType: "application/pdf",
     buffer: Buffer.from("%PDF-1.4"),

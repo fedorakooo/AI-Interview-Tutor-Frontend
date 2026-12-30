@@ -9,11 +9,17 @@ import { refreshAccessToken } from "@/lib/auth/session";
 import type { CoreSchemas } from "@/lib/api/core";
 import { userApi } from "@/lib/api/user";
 import { decodeAccessToken, isPlatformAdmin } from "@/lib/auth/jwt";
-import { loginPath } from "@/lib/auth/redirect";
+import { HOME_PATH, LOGIN_PATH, loginPath } from "@/lib/auth/redirect";
 import { tokenStore } from "@/lib/auth/token-store";
 import { queryKeys } from "@/lib/query-keys";
 
 const USER_BLOCKED = "USER_BLOCKED";
+
+/** Where a person who has just logged out goes. Otherwise the login would lead the next person to the same page. */
+let exitPath: string | null = null;
+const forgetExit = () => {
+  exitPath = null;
+};
 
 export function useAuth() {
   const router = useRouter();
@@ -51,6 +57,7 @@ export function useAuth() {
     mutationFn: authApi.login,
     gcTime: 0,
     onMutate: () => queryClient.removeQueries(),
+    onSuccess: forgetExit,
   });
 
   const signupMutation = useMutation({
@@ -59,10 +66,12 @@ export function useAuth() {
       queryClient.removeQueries();
       return authApi.login(data);
     },
+    onSuccess: forgetExit,
   });
 
   const endSession = useCallback(
     async (destination: string) => {
+      exitPath = destination;
       await authApi.logout();
       setIsBlocked(false);
       queryClient.clear();
@@ -71,7 +80,7 @@ export function useAuth() {
     [queryClient, router],
   );
 
-  const logout = useCallback(() => endSession("/login"), [endSession]);
+  const logout = useCallback(() => endSession(LOGIN_PATH), [endSession]);
   const switchAccount = useCallback(
     (target: string) => endSession(loginPath(target)),
     [endSession],
@@ -96,6 +105,36 @@ export function useAuth() {
   };
 }
 
+/** The cookie can open the session of another person than the one whose data this tab has loaded. */
+export function useCacheOfOnePerson(): void {
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    const readPerson = () => decodeAccessToken(tokenStore.getAccessToken() ?? "")?.id;
+    let person = readPerson();
+    return tokenStore.subscribe(() => {
+      const next = readPerson();
+      if (!next || next === person) return;
+      if (person) queryClient.removeQueries();
+      person = next;
+    });
+  }, [queryClient]);
+}
+
+/** Another tab has logged out or signed in, so nothing of this page may stay. */
+export function useSessionEnd(): void {
+  const queryClient = useQueryClient();
+  useEffect(
+    () =>
+      tokenStore.subscribeToEnd((reason) => {
+        exitPath = reason === "signed_out" ? LOGIN_PATH : HOME_PATH;
+        queryClient.clear();
+        // A full load also drops the forms and the open connections.
+        window.location.replace(exitPath);
+      }),
+    [queryClient],
+  );
+}
+
 /** For the pages behind the login. A new tab has no access token, so the refresh cookie is tried first. */
 export function useRequiredAuth() {
   const auth = useAuth();
@@ -116,7 +155,7 @@ export function useRequiredAuth() {
 
   const isSignedOut = isRestored && !auth.hasToken;
   useEffect(() => {
-    if (isSignedOut) router.replace(loginPath(`${pathname}${window.location.search}`));
+    if (isSignedOut) router.replace(exitPath ?? loginPath(`${pathname}${window.location.search}`));
   }, [isSignedOut, pathname, router]);
 
   return { ...auth, isLoading: !isRestored || auth.isLoading };

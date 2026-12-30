@@ -1,13 +1,15 @@
 "use client";
 
+import { Upload } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { ErrorState, LoadingState } from "@/components/common/states";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { MAX_CV_BYTES } from "@/lib/api/workspaces";
 import type { TranslationKey } from "@/lib/i18n/dictionaries";
 import { useI18n } from "@/lib/i18n/provider";
 import { errorMessage } from "@/lib/utils/error-message";
+import { cn } from "@/lib/utils";
 import { useAcceptConsent, useCvConsent, useUploadCv } from "@/lib/workspace/queries";
 
 /** The gateway refuses a big file without the headers that a browser needs to show the answer. */
@@ -66,8 +68,16 @@ export function CvUpload() {
   };
 
   return (
-    <div className="space-y-2">
-      <Label htmlFor={id}>{t("cv.upload")}</Label>
+    <div
+      className="relative space-y-2"
+      // Without this the browser leaves the page and opens the dropped file.
+      onDragOver={(event) => event.preventDefault()}
+      onDrop={(event) => {
+        event.preventDefault();
+        if (!upload.isPending) handleFile(event.dataTransfer.files[0]);
+      }}
+    >
+      {/* A visible file input has texts in the language of the browser, not of the page. */}
       <input
         ref={input}
         id={id}
@@ -76,8 +86,18 @@ export function CvUpload() {
         disabled={upload.isPending}
         aria-describedby={`${id}-hint`}
         onChange={(event) => handleFile(event.target.files?.[0])}
-        className="block w-full rounded-lg border border-input p-2 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-secondary file:px-3 file:py-1 focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="peer sr-only"
       />
+      <Label
+        htmlFor={id}
+        className={cn(
+          buttonVariants({ variant: "outline" }),
+          "cursor-pointer peer-focus-visible:border-ring peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50 peer-disabled:pointer-events-none",
+        )}
+      >
+        <Upload aria-hidden />
+        {t("cv.upload")}
+      </Label>
       <p id={`${id}-hint`} className="text-sm text-muted-foreground">
         {t(upload.isPending ? "cv.uploading" : "cv.uploadHint")}
       </p>

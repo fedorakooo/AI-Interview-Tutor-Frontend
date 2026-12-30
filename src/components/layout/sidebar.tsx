@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut, Plus, Shield, User, Wrench } from "lucide-react";
+import { LogOut, Plus, Shield, User } from "lucide-react";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import type { NavigationItem } from "@/components/layout/navigation";
@@ -8,7 +8,6 @@ import { workspaceNavigation } from "@/components/layout/navigation";
 import { WorkspaceSwitcher } from "@/components/layout/workspace-switcher";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { featureFlags } from "@/lib/feature-flags";
 import { useAuth } from "@/lib/hooks/use-auth";
 import { useI18n } from "@/lib/i18n/provider";
 import { cn } from "@/lib/utils";
@@ -38,9 +37,6 @@ export function Sidebar({ className, onNavigate }: SidebarProps) {
     { href: "/organizations/new", label: "nav.newOrganization", icon: Plus },
     { href: "/profile", label: "nav.profile", icon: User },
     ...(isAdmin ? [{ href: "/admin/users", label: "nav.adminUsers", icon: Shield } as const] : []),
-    ...(isAdmin && featureFlags.adminOps()
-      ? [{ href: "/admin/ops", label: "nav.adminOps", icon: Wrench } as const]
-      : []),
   ];
 
   const renderItem = ({ href, label, icon: Icon, isExact }: NavigationItem) => {
@@ -97,7 +93,7 @@ export function Sidebar({ className, onNavigate }: SidebarProps) {
           className="w-full justify-start"
           onClick={() => {
             onNavigate?.();
-            logout();
+            void logout();
           }}
         >
           <LogOut className="mr-2 size-4" />

@@ -33,20 +33,28 @@ type WithRequired<Key extends string, Value> = [Value] extends [undefined]
 type IdempotencyKey<O> = O extends { parameters: { header: { "Idempotency-Key": infer K } } }
   ? K
   : undefined;
-type FormBody<O> = O extends { requestBody: { content: { "multipart/form-data": unknown } } }
+type FileBody<O> = O extends { requestBody: { content: { "multipart/form-data": unknown } } }
   ? FormData
   : undefined;
+type FormBody<O> = O extends {
+  requestBody: { content: { "application/x-www-form-urlencoded": infer B } };
+}
+  ? B
+  : undefined;
 
-type CoreOptions<O> = WithRequired<"path", Parameters<O, "path">> &
+type QueryOptions<O> = O extends { parameters: infer P } ? Pick<P, "query" & keyof P> : never;
+
+type CoreOptions<O> = QueryOptions<O> &
+  WithRequired<"path", Parameters<O, "path">> &
   WithRequired<"body", JsonBody<O>> &
   WithRequired<"idempotencyKey", IdempotencyKey<O>> &
-  WithRequired<"file", FormBody<O>> & {
-    query?: O extends { parameters: { query?: infer Q } } ? Q : undefined;
+  WithRequired<"file", FileBody<O>> &
+  WithRequired<"form", FormBody<O>> & {
     auth?: boolean;
   };
 type Arguments<O> = object extends CoreOptions<O> ? [options?: CoreOptions<O>] : [options: CoreOptions<O>];
 
-function buildPath(
+export function buildPath(
   template: string,
   path: Record<string, string> | undefined,
   query: Record<string, unknown> | undefined,
@@ -56,7 +64,9 @@ function buildPath(
   );
   const search = new URLSearchParams();
   for (const [name, value] of Object.entries(query ?? {})) {
-    if (value !== undefined && value !== null) search.set(name, String(value));
+    for (const item of Array.isArray(value) ? value : [value]) {
+      if (item !== undefined && item !== null) search.append(name, String(item));
+    }
   }
   return search.size > 0 ? `${filled}?${search}` : filled;
 }
@@ -66,17 +76,19 @@ function request<M extends Method>(method: M) {
     template: P,
     ...[options]: Arguments<Operation<P, M>>
   ): Promise<Result<Operation<P, M>>> => {
-    const { path, query, body, file, idempotencyKey, auth } = (options ?? {}) as {
+    const { path, query, body, file, form, idempotencyKey, auth } = (options ?? {}) as {
       path?: Record<string, string>;
       query?: Record<string, unknown>;
       body?: unknown;
       file?: FormData;
+      form?: Record<string, string>;
       idempotencyKey?: string;
       auth?: boolean;
     };
     return apiRequest(buildPath(template, path, query), {
       method: method.toUpperCase(),
       body: file ?? body,
+      form,
       auth,
       headers: idempotencyKey ? { "Idempotency-Key": idempotencyKey } : undefined,
     });

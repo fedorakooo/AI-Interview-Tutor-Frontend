@@ -43,6 +43,25 @@ async function send(url: string, init: RequestInit): Promise<Response> {
   }
 }
 
+const CODE_CHECKS = [
+  "/api/v1/auth/mfa/verify",
+  "/api/v1/auth/mfa/replacement/verify",
+  "/api/v1/auth/mfa/recovery-codes",
+];
+
+/** A wrong authenticator code also gives 401. Never repeat it: only a request with a dead token was not checked yet. */
+async function isTokenRefused(path: string, response: Response): Promise<boolean> {
+  if (!CODE_CHECKS.includes(path)) return true;
+  const { errorCode } = parseError(
+    401,
+    await response
+      .clone()
+      .json()
+      .catch(() => null),
+  );
+  return errorCode === "TOKEN_EXPIRED" || errorCode === "INVALID_TOKEN";
+}
+
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { auth = true, body, form, headers, ...init } = options;
 
@@ -80,16 +99,13 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   let response = await request();
   checkSession();
 
-  // A rejected authenticator code also returns 401. Never replay that proof.
-  if (
-    response.status === 401 &&
-    token &&
-    path !== "/api/v1/auth/mfa/verify" &&
-    path !== "/api/v1/auth/mfa/replacement/verify" &&
-    path !== "/api/v1/auth/mfa/recovery-codes"
-  ) {
+  if (response.status === 401 && token && (await isTokenRefused(path, response))) {
     const newToken = await refreshAccessToken();
     checkSession();
+    // The session can still be alive: the refresh failed for a moment. A 401 would sign the person out.
+    if (!newToken && tokenStore.hasTokens()) {
+      throw new AppError("The session cannot be renewed now", 503);
+    }
     if (newToken) {
       reqHeaders.set("Authorization", `Bearer ${newToken}`);
       response = await request();
