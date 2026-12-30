@@ -1970,7 +1970,7 @@ export interface components {
             /**
              * Correlation Id
              * Format: uuid
-             * @description The id that an interview takes
+             * @description Links the CV analysis job to its result.
              */
             correlation_id: string;
             /**
@@ -1988,6 +1988,7 @@ export interface components {
             /**
              * Id
              * Format: uuid
+             * @description CV document ID. Pass this value as cv_id when starting an interview.
              */
             id: string;
             /** Original Filename */
@@ -2009,7 +2010,7 @@ export interface components {
             /**
              * Correlation Id
              * Format: uuid
-             * @description The id that an interview takes
+             * @description Links the CV analysis job to its result.
              */
             correlation_id: string;
             /**
@@ -2025,6 +2026,7 @@ export interface components {
             /**
              * Id
              * Format: uuid
+             * @description CV document ID. Pass this value as cv_id when starting an interview.
              */
             id: string;
             /** Original Filename */
@@ -3486,7 +3488,10 @@ export interface components {
          * @description An unknown field is an error, so nobody can think that their own topics or questions were accepted.
          */
         SessionFromDraftRequest: {
-            /** Cv Id */
+            /**
+             * Cv Id
+             * @description CvResponse.id of the CV to attach to this interview.
+             */
             cv_id?: string | null;
             /**
              * Topic Ids
@@ -3499,7 +3504,10 @@ export interface components {
          * @description A system template needs ``level`` and ``language``. A template of an organization already has them.
          */
         SessionRequest: {
-            /** Cv Id */
+            /**
+             * Cv Id
+             * @description CvResponse.id of the CV to attach to this interview.
+             */
             cv_id?: string | null;
             language?: components["schemas"]["InterviewLanguage"] | null;
             level?: components["schemas"]["InterviewLevel"] | null;
