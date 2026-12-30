@@ -42,17 +42,19 @@ type FormBody<O> = O extends {
   ? B
   : undefined;
 
-type CoreOptions<O> = WithRequired<"path", Parameters<O, "path">> &
+type QueryOptions<O> = O extends { parameters: infer P } ? Pick<P, "query" & keyof P> : never;
+
+type CoreOptions<O> = QueryOptions<O> &
+  WithRequired<"path", Parameters<O, "path">> &
   WithRequired<"body", JsonBody<O>> &
   WithRequired<"idempotencyKey", IdempotencyKey<O>> &
   WithRequired<"file", FileBody<O>> &
   WithRequired<"form", FormBody<O>> & {
-    query?: O extends { parameters: { query?: infer Q } } ? Q : undefined;
     auth?: boolean;
   };
 type Arguments<O> = object extends CoreOptions<O> ? [options?: CoreOptions<O>] : [options: CoreOptions<O>];
 
-function buildPath(
+export function buildPath(
   template: string,
   path: Record<string, string> | undefined,
   query: Record<string, unknown> | undefined,
@@ -62,7 +64,9 @@ function buildPath(
   );
   const search = new URLSearchParams();
   for (const [name, value] of Object.entries(query ?? {})) {
-    if (value !== undefined && value !== null) search.set(name, String(value));
+    for (const item of Array.isArray(value) ? value : [value]) {
+      if (item !== undefined && item !== null) search.append(name, String(item));
+    }
   }
   return search.size > 0 ? `${filled}?${search}` : filled;
 }
