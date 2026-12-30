@@ -146,7 +146,8 @@ export class InterviewConnection {
     socket.onmessage = (message: MessageEvent<unknown>) => {
       if (generation !== this.generation) return;
       const frame = parseFrame(message.data);
-      if (frame) this.handleFrame(frame);
+      if (!frame) return this.dispatch({ type: "invalid_frame" });
+      this.handleFrame(frame);
     };
     socket.onclose = (event) => {
       if (generation === this.generation) this.handleLost(event.code);

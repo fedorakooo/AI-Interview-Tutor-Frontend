@@ -107,6 +107,26 @@ test("a lost network is visible, and the interview goes on with a new token", as
   expect(new Set(tokens).size).toBe(tokens.length);
 });
 
+test("a malformed reply offers recovery from the last confirmed event", async ({ page, backend }) => {
+  await backend.signIn();
+  backend.startInterview();
+  backend.corruptNextReply = true;
+  await page.goto(INTERVIEW);
+  const log = page.getByRole("log");
+  await expect(log.getByText("Tell me about yourself")).toBeVisible();
+  await page.getByLabel("Your answer").fill("I write Python");
+  await page.getByRole("button", { name: "Send" }).click();
+
+  const warning = page.getByRole("alert").filter({ hasText: "could not be read" });
+  await expect(warning).toBeVisible();
+  await warning.getByRole("button", { name: "Try again" }).click();
+  await expect(log.getByText("What is a deadlock?")).toBeVisible();
+  await expect(warning).toBeHidden();
+  await expect(log.getByText("I write Python")).toHaveCount(1);
+  expect(backend.hellos.at(-1)?.last_event_id).toBe(interviewEventId(1));
+  await expect(page).toHaveURL(INTERVIEW);
+});
+
 test("the token is never a part of an address", async ({ page, backend }) => {
   await backend.signIn();
   backend.startInterview();
