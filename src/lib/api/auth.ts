@@ -1,5 +1,5 @@
 import { decodeAccessToken } from "@/lib/auth/jwt";
-import { withSessionLock } from "@/lib/auth/session";
+import { withLateLogoutLock, withSessionLock } from "@/lib/auth/session";
 import { tokenStore } from "@/lib/auth/token-store";
 import type { LoginFormValues } from "@/lib/validations/auth";
 import { AppError, NETWORK_ERROR, parseError } from "./client";
@@ -20,7 +20,7 @@ export const authApi = {
 
   login({ username, password, totp_code, recovery_code }: LoginFormValues) {
     tokenStore.invalidate();
-    return withSessionLock(async (): Promise<AccessTokenResponse> => {
+    const openSession = async (): Promise<AccessTokenResponse> => {
       const response = await fetch("/api/auth/login", {
         method: "POST",
         credentials: "same-origin",
@@ -46,7 +46,8 @@ export const authApi = {
       }
       tokenStore.setAccessToken(body.access_token);
       return body;
-    });
+    };
+    return withSessionLock(() => withLateLogoutLock(openSession));
   },
 
   /** Never fails and never hangs: the person leaves this browser even without a network. */
@@ -58,8 +59,11 @@ export const authApi = {
         credentials: "same-origin",
         signal: AbortSignal.timeout(LOGOUT_TIMEOUT_MS),
       }).catch(() => undefined);
-    // Without its turn the request still goes, because the session must be closed on the server.
-    await withSessionLock(request, AbortSignal.timeout(LOGOUT_TURN_TIMEOUT_MS)).catch(request);
+    // Without its turn the request still goes, because the session must be closed on the server. The next login waits
+    // for it, or the late answer would delete the cookie of that login.
+    await withSessionLock(request, AbortSignal.timeout(LOGOUT_TURN_TIMEOUT_MS)).catch(() =>
+      withLateLogoutLock(request),
+    );
     tokenStore.clear();
   },
 

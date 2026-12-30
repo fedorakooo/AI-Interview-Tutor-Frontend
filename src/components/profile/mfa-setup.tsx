@@ -1,5 +1,6 @@
 "use client";
 
+import { focusManager } from "@tanstack/react-query";
 import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useState, type FormEvent } from "react";
 import { FormField } from "@/components/common/form-field";
@@ -50,6 +51,15 @@ export function MfaSetup({ onEnabled }: { onEnabled: () => void | Promise<void> 
     }, SETUP_LIFETIME_MS);
     return () => clearTimeout(timer);
   }, [step]);
+
+  const isSaving = step.kind === "save";
+  useEffect(() => {
+    if (!isSaving) return;
+    // The new authenticator has ended this session on the server. A request in the background, for example after a look
+    // into the password manager, would open the login page, and the codes are shown only once.
+    focusManager.setFocused(false);
+    return () => focusManager.setFocused(undefined);
+  }, [isSaving]);
 
   function requireRecoveryLogin() {
     setStep({ kind: "start" });
