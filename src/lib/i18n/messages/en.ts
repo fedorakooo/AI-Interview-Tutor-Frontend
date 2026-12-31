@@ -282,6 +282,7 @@ export const en = {
   "stopped.forbidden": "This interview is not available to you",
   "stopped.outdated": "The app was updated. Reload the page to continue",
   "stopped.unreachable": "We could not restore the connection",
+  "notice.invalid_frame": "One interview message could not be read. Retry to reconnect and receive it again.",
   "notice.hint_unavailable": "There is no hint for this question.",
   "notice.hint_failed": "Could not prepare the hint. Try again.",
   "notice.not_accepted": "The server did not accept the last action.",

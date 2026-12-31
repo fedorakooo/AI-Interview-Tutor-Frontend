@@ -46,10 +46,10 @@ export function ConnectionBanner({
       </Alert>
     );
   }
-  if (isReplyFailed) {
+  if (isReplyFailed || notice === "invalid_frame") {
     return (
       <Alert variant="destructive">
-        <AlertTitle>{t("interview.replyFailed")}</AlertTitle>
+        <AlertTitle>{t(isReplyFailed ? "interview.replyFailed" : "notice.invalid_frame")}</AlertTitle>
         <AlertDescription>
           <Button size="sm" variant="outline" onClick={onRetry}>
             {t("common.retry")}
