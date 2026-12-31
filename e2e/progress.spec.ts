@@ -1,5 +1,5 @@
 import { PERSONAL, TEAM } from "./support/backend";
-import { result, topic } from "./support/progress";
+import { createResult, createTopic } from "./support/progress";
 import { expect, test } from "./support/test";
 
 const PROGRESS = `/w/${PERSONAL}/progress`;
@@ -8,7 +8,7 @@ test.beforeEach(({ backend }) => backend.signIn());
 
 test("two results show both verdicts and the change", async ({ page, backend }) => {
   backend.progress[PERSONAL] = [
-    topic("SQL", [result("first", 1), result("second", 3, { verdict: "strong" })], {
+    createTopic("SQL", [createResult("first", 1), createResult("second", 3, { verdict: "strong" })], {
       change: "improved",
     }),
   ];
@@ -30,7 +30,7 @@ test("two results show both verdicts and the change", async ({ page, backend }) 
 
 test("one result promises no growth and no decline", async ({ page, backend }) => {
   backend.progress[PERSONAL] = [
-    topic("SQL", [result("empty", 1, { verdict: "not_assessed" }), result("only", 2)]),
+    createTopic("SQL", [createResult("empty", 1, { verdict: "not_assessed" }), createResult("only", 2)]),
   ];
   await page.goto(PROGRESS);
   await expect(page.getByText(/A chart appears after two assessed interviews/)).toBeVisible();
@@ -41,11 +41,11 @@ test("one result promises no growth and no decline", async ({ page, backend }) =
 
 test("a partial report is marked while the table is closed", async ({ page, backend }) => {
   backend.progress[PERSONAL] = [
-    topic(
+    createTopic(
       "SQL",
       [
-        result("full", 1, { verdict: "adequate" }),
-        result("partial", 3, { verdict: "strong", is_report_partial: true }),
+        createResult("full", 1, { verdict: "adequate" }),
+        createResult("partial", 3, { verdict: "strong", is_report_partial: true }),
       ],
       { change: "improved" },
     ),

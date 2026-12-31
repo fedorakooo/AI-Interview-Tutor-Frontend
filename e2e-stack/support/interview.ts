@@ -19,7 +19,7 @@ export interface InterviewSteps {
   onStep?: (step: "opening" | "reloaded" | "hint" | "skipped") => Promise<void>;
 }
 
-function conversation(page: Page) {
+function openConversation(page: Page) {
   const messages = page.getByRole("log", { name: "Interview conversation" }).locator(":scope > div");
   const skip = page.getByRole("button", { name: "I don't know, next" });
   const isOver = () => REPORT_URL.test(page.url());
@@ -36,7 +36,7 @@ function conversation(page: Page) {
     return !isOver();
   };
 
-  const question = async () => {
+  const readQuestion = async () => {
     const asked = messages.filter({ has: page.getByText("Interviewer", { exact: true }) });
     return asked.last().locator("p").nth(1).innerText();
   };
@@ -50,12 +50,12 @@ function conversation(page: Page) {
     return hint.isVisible();
   };
 
-  return { messages, skip, waitForTurn, question, askForHint };
+  return { messages, skip, waitForTurn, readQuestion, askForHint };
 }
 
 /** Answer until the interview ends by itself and the page of the report opens. */
 export async function takeInterview(page: Page, { usesEverything, onStep }: InterviewSteps = {}) {
-  const { messages, skip, waitForTurn, question, askForHint } = conversation(page);
+  const { messages, skip, waitForTurn, readQuestion, askForHint } = openConversation(page);
   const chooseAnswer = createAnswers();
   let hasReloaded = !usesEverything;
   let hasHint = !usesEverything;
@@ -86,7 +86,7 @@ export async function takeInterview(page: Page, { usesEverything, onStep }: Inte
     }
 
     const count = await messages.count();
-    const text = await question();
+    const text = await readQuestion();
     if (!hasSkipped && turn >= 4 && (turn >= 8 || OPTIONAL_TOPIC.test(text))) {
       await skip.click();
       hasSkipped = true;

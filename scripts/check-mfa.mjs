@@ -20,11 +20,11 @@ let step = "open profile";
 try {
   let page = await browser.newPage({ locale: "en-US" });
   const click = (name) => page.getByRole("button", { name, exact: true }).click();
-  const logout = async (button = "Log out") => {
+  const logOut = async (button = "Log out") => {
     await click(button);
     await page.waitForURL(/\/login/);
   };
-  async function login({ otp, recovery, status = 200, viaDashboard = false } = {}) {
+  async function logIn({ otp, recovery, status = 200, viaDashboard = false } = {}) {
     await page.goto(origin + (viaDashboard ? "/login" : "/login?redirect=%2Fprofile"));
     await page.getByLabel("Username").fill(MFA_USERNAME);
     await page.getByLabel("Password").fill(MFA_PASSWORD);
@@ -50,7 +50,7 @@ try {
     }
   }
 
-  async function issue(otp, button) {
+  async function saveCodes(otp, button) {
     await page.getByLabel("Authenticator code").fill(otp.generate());
     await click(button);
     const list = page.getByRole("list", { name: "Recovery codes" });
@@ -64,11 +64,11 @@ try {
     } finally {
       await file.delete();
     }
-    await logout("I’ve saved my codes");
+    await logOut("I’ve saved my codes");
     return codes;
   }
 
-  async function scan(button) {
+  async function scanSecret(button) {
     await click(button);
     const qr = page.getByRole("img", { name: "Authenticator QR code" });
     const { data, width, height } = PNG.sync.read(await qr.screenshot());
@@ -77,59 +77,59 @@ try {
     return otp;
   }
 
-  await login();
+  await logIn();
   step = "scan rendered QR";
-  const otp = await scan("Set up two-factor authentication");
+  const otp = await scanSecret("Set up two-factor authentication");
   step = "activate MFA and save codes";
-  const codes = await issue(otp, "Enable two-factor authentication");
+  const codes = await saveCodes(otp, "Enable two-factor authentication");
   step = "reject password alone";
-  await login({ status: 401 });
+  await logIn({ status: 401 });
   step = "accept authenticator";
-  await login({ otp });
-  await logout();
+  await logIn({ otp });
+  await logOut();
   step = "accept recovery code";
-  await login({ recovery: codes[0] });
-  await logout();
+  await logIn({ recovery: codes[0] });
+  await logOut();
   step = "reject reuse";
-  await login({ recovery: codes[0], status: 401 });
+  await logIn({ recovery: codes[0], status: 401 });
   step = "sign in to replace codes";
-  await login({ otp });
+  await logIn({ otp });
   step = "replace and save codes";
   await click("Set up two-factor authentication");
-  const fresh = await issue(otp, "Generate new recovery codes");
+  const fresh = await saveCodes(otp, "Generate new recovery codes");
   step = "reject unused previous code";
-  await login({ recovery: codes[1], status: 401 });
+  await logIn({ recovery: codes[1], status: 401 });
   step = "accept replacement code";
-  await login({ recovery: fresh[0], viaDashboard: true });
+  await logIn({ recovery: fresh[0], viaDashboard: true });
   step = "scan QR for the new device";
-  const replacement = await scan("Replace lost authenticator");
+  const replacement = await scanSecret("Replace lost authenticator");
   const recoveryPage = page;
   page = await browser.newPage({ locale: "en-US" });
   step = "old device still works before confirmation";
-  await login({ otp });
+  await logIn({ otp });
   step = "deny replacement in a normal session";
   await click("Replace lost authenticator");
   await page.getByText(/^Sign out and sign in with a recovery code/).waitFor();
   const oldPage = page;
   page = recoveryPage;
   step = "confirm replacement and save new codes";
-  const finalCodes = await issue(replacement, "Confirm new authenticator");
+  const finalCodes = await saveCodes(replacement, "Confirm new authenticator");
   step = "revoke independent session";
   await oldPage.reload();
   await oldPage.waitForURL(/\/login/);
   await oldPage.close();
   step = "reject lost device";
-  await login({ otp, status: 401 });
+  await logIn({ otp, status: 401 });
   step = "reject unused pre-replacement code";
-  await login({ recovery: fresh[1], status: 401 });
+  await logIn({ recovery: fresh[1], status: 401 });
   step = "accept new authenticator";
-  await login({ otp: replacement });
-  await logout();
+  await logIn({ otp: replacement });
+  await logOut();
   step = "accept new recovery code";
-  await login({ recovery: finalCodes[0] });
-  await logout();
+  await logIn({ recovery: finalCodes[0] });
+  await logOut();
   step = "reject replay after replacement";
-  await login({ recovery: finalCodes[0], status: 401 });
+  await logIn({ recovery: finalCodes[0], status: 401 });
   console.log("Live MFA flow passed");
 } catch (error) {
   // Playwright errors can include the values passed to fill().

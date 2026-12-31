@@ -1,5 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-import { openSection, paceAuth, setting } from "./stack";
+import { getSetting, openSection, paceAuth } from "./stack";
 
 /**
  * An organization can invite people only with a plan. Its owner asks for the pilot in the app, and
@@ -10,12 +10,12 @@ export async function getPilot(page: Page, workspaceId: string) {
   await page.getByRole("button", { name: "Request the pilot" }).click();
   await expect(page.getByText(/^Your request of .+ is open/)).toBeVisible();
 
-  const api = `${setting("STACK_API_URL").replace(/\/$/, "")}/api/v1`;
+  const api = `${getSetting("STACK_API_URL").replace(/\/$/, "")}/api/v1`;
   await paceAuth();
   const login = await page.request.post(`${api}/auth/token`, {
     form: {
-      username: setting("STACK_ADMIN_USERNAME"),
-      password: setting("STACK_ADMIN_PASSWORD"),
+      username: getSetting("STACK_ADMIN_USERNAME"),
+      password: getSetting("STACK_ADMIN_PASSWORD"),
     },
   });
   expect(login.status(), "the sign-in of the platform administrator").toBe(200);

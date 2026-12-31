@@ -2,7 +2,7 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { expect, type Page } from "@playwright/test";
 
-export function setting(name: string): string {
+export function getSetting(name: string): string {
   const value = process.env[name];
   if (!value) throw new Error(`Set ${name}. The README describes the variables of this run.`);
   return value;
@@ -22,7 +22,7 @@ export async function paceAuth(requests = 1) {
 /** Open an address. A full page load restores the session, which is a request to a sign-in route. */
 export async function open(page: Page, address: string) {
   await paceAuth();
-  await page.goto(new URL(address, setting("STACK_UI_URL")).toString());
+  await page.goto(new URL(address, getSetting("STACK_UI_URL")).toString());
 }
 
 export async function reload(page: Page) {
@@ -39,13 +39,13 @@ export async function openSection(page: Page, name: string) {
 
 const WORKSPACE_URL = /\/w\/([0-9a-f-]{36})/;
 
-export async function currentWorkspaceId(page: Page): Promise<string> {
+export async function getCurrentWorkspaceId(page: Page): Promise<string> {
   await expect(page).toHaveURL(WORKSPACE_URL);
   return page.url().match(WORKSPACE_URL)?.[1] ?? "";
 }
 
 /** Numbered pictures of the main steps. Without STACK_SCREENS, there are none. */
-export function screenshots(scenario: string) {
+export function createScreenshots(scenario: string) {
   let count = 0;
   return async (page: Page, step: string) => {
     const folder = process.env.STACK_SCREENS;

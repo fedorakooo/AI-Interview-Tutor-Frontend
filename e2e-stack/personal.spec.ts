@@ -1,8 +1,8 @@
 import path from "node:path";
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { confirmEmail, logOut, newPerson, signIn, signUp } from "./support/account";
+import { confirmEmail, createPerson, logOut, signIn, signUp } from "./support/account";
 import { expectReport, expectReportWithPercent, takeInterview } from "./support/interview";
-import { open, openSection, reload, screenshots, setting } from "./support/stack";
+import { createScreenshots, getSetting, open, openSection, reload } from "./support/stack";
 
 const MINUTE = 60_000;
 
@@ -36,10 +36,10 @@ async function startPythonInterview(page: Page, cvName?: string) {
 
 // The trial has three interviews, and this scenario takes all of them.
 test("a person trains from the sign-up to the progress", async ({ page }) => {
-  const person = newPerson("Robin");
-  const cvPath = setting("STACK_CV_PATH");
+  const person = createPerson("Robin");
+  const cvPath = getSetting("STACK_CV_PATH");
   const cvName = path.basename(cvPath);
-  const shoot = screenshots("personal");
+  const shoot = createScreenshots("personal");
   const start = page.getByRole("button", { name: "Start the interview" });
 
   await test.step("sign up and confirm the email", async () => {

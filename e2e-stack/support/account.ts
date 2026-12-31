@@ -1,6 +1,6 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { expect, type Page } from "@playwright/test";
-import { open, paceAuth, setting } from "./stack";
+import { getSetting, open, paceAuth } from "./stack";
 
 export interface Person {
   firstName: string;
@@ -12,7 +12,7 @@ export interface Person {
 }
 
 /** Every run has new people, so it does not depend on the data of the previous one. */
-export function newPerson(firstName: string): Person {
+export function createPerson(firstName: string): Person {
   const id = randomUUID().replaceAll("-", "").slice(0, 12);
   const username = `${firstName.toLowerCase()}${id}`;
   return {
@@ -53,8 +53,8 @@ export async function logOut(page: Page) {
 }
 
 /** The path of the link from the newest letter with this subject. */
-export async function linkFromEmail(page: Page, email: string, subject: RegExp): Promise<string> {
-  const address = new URL("/messages", setting("STACK_MAIL_URL"));
+export async function readLinkFromEmail(page: Page, email: string, subject: RegExp): Promise<string> {
+  const address = new URL("/messages", getSetting("STACK_MAIL_URL"));
   address.searchParams.set("to", email);
   let link: string | undefined;
   await expect
@@ -75,7 +75,7 @@ export async function linkFromEmail(page: Page, email: string, subject: RegExp):
 }
 
 export async function confirmEmail(page: Page, person: Person) {
-  await open(page, await linkFromEmail(page, person.email, /verify your email/i));
+  await open(page, await readLinkFromEmail(page, person.email, /verify your email/i));
   await paceAuth();
   await page.getByRole("button", { name: "Confirm my email" }).click();
   await expect(page.getByText("Your email is confirmed.")).toBeVisible();
