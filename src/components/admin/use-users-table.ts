@@ -37,6 +37,11 @@ export function useUsersTable() {
   });
   const totalPages = Math.max(1, Math.ceil((query.data?.total ?? 0) / PAGE_SIZE));
 
+  // Editing a name can remove the last matching user from this page.
+  if (query.isSuccess && !query.isFetching && options.page > totalPages) {
+    setOptions({ ...options, page: totalPages });
+  }
+
   return {
     query,
     listParams,

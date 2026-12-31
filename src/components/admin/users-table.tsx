@@ -78,7 +78,6 @@ export function UsersTable() {
         user={selectedUser}
         open={editOpen}
         onOpenChange={setEditOpen}
-        listParams={listParams}
       />
     </div>
   );
