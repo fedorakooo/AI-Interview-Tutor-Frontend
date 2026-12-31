@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -24,46 +23,19 @@ import {
 } from "@/components/ui/select";
 import { ErrorState } from "@/components/common/states";
 import { EditUserDialog } from "@/components/admin/edit-user-dialog";
-import { userApi, type SortOrder, type User, type UserSortField } from "@/lib/api/user";
-import { queryKeys } from "@/lib/query-keys";
-
-const PAGE_SIZE = 10;
+import type { User, UserSortField, SortOrder } from "@/lib/api/user";
+import { useUsersTable } from "./use-users-table";
 
 function formatDate(iso: string): string {
   return new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(iso));
 }
 
 export function UsersTable() {
-  const [page, setPage] = useState(1);
-  const [search, setSearch] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [sortBy, setSortBy] = useState<UserSortField>("created_at");
-  const [orderBy, setOrderBy] = useState<SortOrder>("DESC");
+  const { query, listParams, search, setSearch, totalPages, setPage, setSortBy, setOrderBy } = useUsersTable();
+  const { page, sort_by: sortBy, order_by: orderBy } = listParams;
+  const { data, isLoading, isError, error, refetch } = query;
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [editOpen, setEditOpen] = useState(false);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearch(search);
-      setPage(1);
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [search]);
-
-  const listParams = {
-    page,
-    limit: PAGE_SIZE,
-    filter_by_name: debouncedSearch || undefined,
-    sort_by: sortBy,
-    order_by: orderBy,
-  };
-
-  const { data, isLoading, isError, error, refetch } = useQuery({
-    queryKey: queryKeys.admin.users(listParams),
-    queryFn: () => userApi.listUsers(listParams),
-  });
-
-  const totalPages = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1;
 
   const openEdit = (user: User) => {
     setSelectedUser(user);
@@ -135,13 +107,14 @@ function UserFilters({
           aria-label="Search by name"
           placeholder="Search by name..."
           value={search}
+          maxLength={100}
           onChange={(e) => onSearch(e.target.value)}
           className="pl-9"
         />
       </div>
 
       <div className="flex gap-2">
-        <Select value={sortBy} onValueChange={(v) => onSortBy(v as UserSortField)}>
+        <Select value={sortBy} onValueChange={(value) => value && onSortBy(value)}>
           <SelectTrigger className="w-[140px]" aria-label="Sort by">
             <SelectValue placeholder="Sort by" />
           </SelectTrigger>
@@ -153,7 +126,7 @@ function UserFilters({
           </SelectContent>
         </Select>
 
-        <Select value={orderBy} onValueChange={(v) => onOrderBy(v as SortOrder)}>
+        <Select value={orderBy} onValueChange={(value) => value && onOrderBy(value)}>
           <SelectTrigger className="w-[110px]" aria-label="Sort order">
             <SelectValue />
           </SelectTrigger>
