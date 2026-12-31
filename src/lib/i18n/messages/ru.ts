@@ -251,6 +251,7 @@ export const ru: Record<keyof typeof en, string> = {
   "interview.lostBody": "Ваши ответы сохранены. Можно продолжать писать.",
   "interview.replyFailed": "Интервьюер не смог ответить. Ваш ответ не потерян.",
   "interview.answer": "Ваш ответ",
+  "interview.answerTooLong": "Сократите ответ до {limit} символов.",
   "interview.answerHint": "Ctrl+Enter отправляет ответ.",
   "interview.send": "Отправить",
   "interview.hint": "Подсказка",
