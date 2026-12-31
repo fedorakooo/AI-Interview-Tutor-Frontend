@@ -1,9 +1,3 @@
-// Keeps the types of the Backend API and of the interview protocol in step with committed copies of their schemas.
-//
-//   sync [backend]           copy the schemas from a Backend checkout and generate the types
-//   generate                 generate the types from the committed copies
-//   check                    fail when the committed types differ from the committed copies (runs in CI)
-//   check --backend [path]   also fail when the copies differ from a Backend checkout
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";

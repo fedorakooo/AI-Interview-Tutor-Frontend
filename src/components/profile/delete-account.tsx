@@ -2,6 +2,7 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
+import { InlineError } from "@/components/common/inline-error";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -13,7 +14,6 @@ import {
 } from "@/components/ui/dialog";
 import { userApi } from "@/lib/api/user";
 import { useI18n } from "@/lib/i18n/provider";
-import { errorMessage } from "@/lib/utils/error-message";
 
 export function DeleteAccount({ onDeleted }: { onDeleted: () => void }) {
   const { t } = useI18n();
@@ -39,11 +39,7 @@ export function DeleteAccount({ onDeleted }: { onDeleted: () => void }) {
             <DialogTitle>{t("profile.deleteTitle")}</DialogTitle>
             <DialogDescription>{t("profile.deleteBody")}</DialogDescription>
           </DialogHeader>
-          {remove.isError && (
-            <p role="alert" className="text-sm text-destructive">
-              {errorMessage(remove.error, t)}
-            </p>
-          )}
+          {remove.isError && <InlineError error={remove.error} />}
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsOpen(false)}>
               {t("common.cancel")}

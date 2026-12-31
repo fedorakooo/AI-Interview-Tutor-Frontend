@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { InlineError } from "@/components/common/inline-error";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { SetupOptions } from "@/components/interview/setup-options";
 import { DurationSelect } from "@/components/templates/duration-select";
@@ -14,7 +15,6 @@ import { Textarea } from "@/components/ui/textarea";
 import type { TemplateContent } from "@/lib/api/templates";
 import { useI18n } from "@/lib/i18n/provider";
 import { cleanContent, findProblems, isSameContent, MAX_QUESTIONS } from "@/lib/templates/content";
-import { errorMessage } from "@/lib/utils/error-message";
 
 export function TemplateEditor({
   initial,
@@ -160,11 +160,7 @@ export function TemplateEditor({
               </AlertDescription>
             </Alert>
           )}
-          {error !== null && (
-            <p role="alert" className="text-sm text-destructive">
-              {errorMessage(error, t)}
-            </p>
-          )}
+          {error !== null && <InlineError error={error} />}
           <Button type="submit" size="lg" disabled={isSaving || (!isDirty && !canSaveUnchanged)}>
             {t(isSaving ? "auth.saving" : "template.save")}
           </Button>

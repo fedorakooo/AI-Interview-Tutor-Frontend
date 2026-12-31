@@ -3,6 +3,7 @@
 import { Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
+import { InlineError } from "@/components/common/inline-error";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/common/states";
 import { InviteForm } from "@/components/organization/invite-form";
 import { RoleSelect } from "@/components/organization/role-select";
@@ -53,11 +54,7 @@ function Members() {
       <h2 id="members" className="text-xl font-semibold">
         {t("members.active")}
       </h2>
-      {changeRole.isError && (
-        <p role="alert" className="text-sm text-destructive">
-          {errorMessage(changeRole.error, t)}
-        </p>
-      )}
+      {changeRole.isError && <InlineError error={changeRole.error} />}
       {isPending ? (
         <LoadingState />
       ) : !data ? (

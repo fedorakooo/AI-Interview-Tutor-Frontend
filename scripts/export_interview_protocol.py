@@ -1,8 +1,3 @@
-"""Print the JSON Schema of the interview WebSocket protocol. Needs only pydantic.
-
-Usage: python export_interview_protocol.py <Backend>/apps/interview-runtime/src/api/v1/schemas/interview_protocol.py
-"""
-
 import importlib.util
 import json
 import sys

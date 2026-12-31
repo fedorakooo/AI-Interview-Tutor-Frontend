@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { InlineError } from "@/components/common/inline-error";
 import { InvitationNotice } from "@/components/auth/invitation-notice";
 import { FormField } from "@/components/common/form-field";
 import { Button } from "@/components/ui/button";
@@ -12,7 +13,6 @@ import { safeRedirect } from "@/lib/auth/redirect";
 import { useAuth } from "@/lib/hooks/use-auth";
 import { useRedirectSignedIn } from "@/lib/hooks/use-redirect-signed-in";
 import { useI18n } from "@/lib/i18n/provider";
-import { errorMessage } from "@/lib/utils/error-message";
 import { loginSchema, type LoginFormValues } from "@/lib/validations/auth";
 
 export function LoginForm() {
@@ -97,11 +97,7 @@ export function LoginForm() {
       </Button>
       {recovering && <p className="text-sm text-muted-foreground">{t("auth.recoveryHint")}</p>}
 
-      {failure !== null && (
-        <p role="alert" className="text-sm text-destructive">
-          {errorMessage(failure, t)}
-        </p>
-      )}
+      {failure !== null && <InlineError error={failure} />}
       <Button type="submit" className="w-full" disabled={isSubmitting}>
         {t(isSubmitting ? "auth.signingIn" : "auth.signIn")}
       </Button>

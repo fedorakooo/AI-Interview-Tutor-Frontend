@@ -6,6 +6,7 @@ const USE_CORE = "Use `core` from @/lib/api/core: it takes only the routes of th
 const eslintConfig = [
   ...nextConfig,
   prettier,
+  { rules: { "no-else-return": ["error", { allowElseIf: false }], "no-lonely-if": "error" } },
   {
     files: ["src/**/*.{ts,tsx}"],
     ignores: [

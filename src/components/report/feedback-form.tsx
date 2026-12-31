@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { InlineError } from "@/components/common/inline-error";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/lib/i18n/provider";
-import { errorMessage } from "@/lib/utils/error-message";
 import { useFeedback, useSendFeedback } from "@/lib/workspace/queries";
 
 const MAX_COMMENT_LENGTH = 2_000;
@@ -72,11 +72,7 @@ export function FeedbackForm({ sessionId }: { sessionId: string }) {
         />
         {t("feedback.access")}
       </Label>
-      {send.isError && (
-        <p role="alert" className="text-sm text-destructive">
-          {errorMessage(send.error, t)}
-        </p>
-      )}
+      {send.isError && <InlineError error={send.error} />}
       <div className="flex gap-2">
         <Button type="submit" disabled={!comment || send.isPending}>
           {t("feedback.send")}

@@ -45,6 +45,8 @@ See the [environment template](.env.local.example) for the defaults. The plan pa
 
 ## Development
 
+See the [project map](CLAUDE.md) and [naming and structure rules](AGENTS.md#naming-and-structure).
+
 Run `make help` for available targets. Use `make check` to validate contracts, lint, type-check and run unit tests. Use `make build` for the production build.
 
 ## Testing
@@ -78,6 +80,10 @@ npx playwright test -c playwright.stack.config.ts
 | `STACK_SCREENS` | Optional folder for a picture of each main step |
 
 `E2E_CHANNEL` works here too.
+
+### Live MFA check
+
+`npm run test:mfa:live` signs in to a local build that is connected to a disposable Backend. It enables MFA permanently, so give it a new platform administrator in `MFA_USERNAME` and `MFA_PASSWORD`. `MFA_ORIGIN` is the address of the app, `http://127.0.0.1:37422` by default.
 
 ### Contracts with the Backend
 

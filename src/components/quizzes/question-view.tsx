@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineError } from "@/components/common/inline-error";
 import { AnswerForm } from "@/components/quizzes/answer-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -10,7 +11,6 @@ import { useI18n } from "@/lib/i18n/provider";
 import { useRateFlashcard } from "@/lib/quizzes/queries";
 import { latestAttempt, questionState } from "@/lib/quizzes/state";
 import { cn } from "@/lib/utils";
-import { errorMessage } from "@/lib/utils/error-message";
 
 export function QuestionView({ question, title }: { question: QuizQuestion; title: string }) {
   const { t, locale } = useI18n();
@@ -151,11 +151,7 @@ function RateCard({ question }: { question: QuizQuestion }) {
           </Button>
         ))}
       </div>
-      {rate.isError && (
-        <p role="alert" className="text-sm text-destructive">
-          {errorMessage(rate.error, t)}
-        </p>
-      )}
+      {rate.isError && <InlineError error={rate.error} />}
     </fieldset>
   );
 }
