@@ -2,18 +2,11 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
-import { InlineError } from "@/components/common/inline-error";
+import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { userApi } from "@/lib/api/user";
 import { useI18n } from "@/lib/i18n/provider";
+import { errorMessage } from "@/lib/utils/error-message";
 
 export function DeleteAccount({ onDeleted }: { onDeleted: () => void }) {
   const { t } = useI18n();
@@ -33,27 +26,16 @@ export function DeleteAccount({ onDeleted }: { onDeleted: () => void }) {
         {t("profile.delete")}
       </Button>
 
-      <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t("profile.deleteTitle")}</DialogTitle>
-            <DialogDescription>{t("profile.deleteBody")}</DialogDescription>
-          </DialogHeader>
-          {remove.isError && <InlineError error={remove.error} />}
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsOpen(false)}>
-              {t("common.cancel")}
-            </Button>
-            <Button
-              variant="destructive"
-              disabled={remove.isPending}
-              onClick={() => remove.mutate()}
-            >
-              {t("profile.delete")}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmDialog
+        open={isOpen}
+        title={t("profile.deleteTitle")}
+        description={t("profile.deleteBody")}
+        action={t("profile.delete")}
+        error={remove.isError ? errorMessage(remove.error, t) : null}
+        isPending={remove.isPending}
+        onConfirm={() => remove.mutate()}
+        onClose={() => setIsOpen(false)}
+      />
     </section>
   );
 }
