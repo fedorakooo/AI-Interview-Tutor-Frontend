@@ -252,6 +252,7 @@ export const en = {
   "interview.replyFailed":
     "The interviewer could not reply. Your answer is not lost.",
   "interview.answer": "Your answer",
+  "interview.answerTooLong": "Shorten your answer to {limit} characters or fewer.",
   "interview.answerHint": "Ctrl+Enter sends the answer.",
   "interview.send": "Send",
   "interview.hint": "Hint",

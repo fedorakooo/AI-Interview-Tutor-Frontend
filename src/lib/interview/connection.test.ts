@@ -102,6 +102,14 @@ describe("InterviewConnection", () => {
     expect(connection.getState().connection).toBe("online");
   });
 
+  it("reports whether the conversation accepted the draft for delivery", async () => {
+    expect(connection.answer("Offline")).toBe(false);
+    await goOnline();
+    expect(connection.answer("First")).toBe(true);
+    expect(connection.answer("Second")).toBe(false);
+    expect(connection.getState().turn?.text).toBe("First");
+  });
+
   it("returns with a new token, the last event and the same answer", async () => {
     await goOnline();
     connection.answer("My answer");
