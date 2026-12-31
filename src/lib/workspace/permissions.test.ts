@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { workspaceNavigation } from "@/components/layout/navigation";
+import { buildWorkspaceNavigation } from "@/components/layout/navigation";
 import { canManageRole, getWorkspacePermissions, type Workspace } from "./permissions";
 
 vi.mock("@/extension/navigation", () => ({ extensionNavigation: () => [] }));
@@ -54,7 +54,7 @@ describe("permissions of an organization", () => {
 });
 
 it("shows a member only the sections that open for them", () => {
-  const labels = workspaceNavigation(workspace({})).map(({ label }) => label);
+  const labels = buildWorkspaceNavigation(workspace({})).map(({ label }) => label);
   expect(labels).toEqual([
     "nav.overview",
     "nav.history",
@@ -65,7 +65,7 @@ it("shows a member only the sections that open for them", () => {
 });
 
 it("shows the sections that the Backend has", () => {
-  const labels = workspaceNavigation(workspace({}), { knowledge: true, quizzes: true }).map(
+  const labels = buildWorkspaceNavigation(workspace({}), { knowledge: true, quizzes: true }).map(
     ({ label }) => label,
   );
   expect(labels).toEqual(expect.arrayContaining(["nav.knowledge", "nav.quizzes"]));
@@ -74,7 +74,7 @@ it("shows the sections that the Backend has", () => {
 it("names the page about the plan after what the installation has", () => {
   const owner = workspace({ role: "owner" });
   const labels = (label: "usage.title" | null) =>
-    workspaceNavigation(owner, undefined, label).map((item) => item.label);
+    buildWorkspaceNavigation(owner, undefined, label).map((item) => item.label);
   expect(labels("usage.title")).toContain("usage.title");
   expect(labels("usage.title")).not.toContain("nav.plan");
   // Unknown yet: the wrong name must not flash.

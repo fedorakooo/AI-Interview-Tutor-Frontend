@@ -11,7 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Quiz } from "@/lib/api/quizzes";
 import { useI18n } from "@/lib/i18n/provider";
 import { useDeleteQuiz, useQuiz } from "@/lib/quizzes/queries";
-import { nextQuestion, questionState, type QuestionState } from "@/lib/quizzes/state";
+import { findNextQuestion, getQuestionState, type QuestionState } from "@/lib/quizzes/state";
 import { cn } from "@/lib/utils";
 import { errorMessage } from "@/lib/utils/error-message";
 import { useWorkspace } from "@/lib/workspace/provider";
@@ -78,9 +78,9 @@ function ReadyQuiz({ quiz }: { quiz: Quiz }) {
   const { t } = useI18n();
   const { questions, result } = quiz;
   const { answered, total } = result;
-  const [index, setIndex] = useState(() => nextQuestion(questions) ?? 0);
+  const [index, setIndex] = useState(() => findNextQuestion(questions) ?? 0);
   const question = questions[index];
-  const next = nextQuestion(questions, index);
+  const next = findNextQuestion(questions, index);
 
   return (
     <>
@@ -91,7 +91,7 @@ function ReadyQuiz({ quiz }: { quiz: Quiz }) {
       <nav aria-label={t("quiz.questions")}>
         <ol className="flex flex-wrap gap-2">
           {questions.map((item, position) => {
-            const state = questionState(item);
+            const state = getQuestionState(item);
             return (
               <li key={item.id}>
                 <button
@@ -120,7 +120,7 @@ function ReadyQuiz({ quiz }: { quiz: Quiz }) {
           title={t("quiz.question", { number: index + 1, total: questions.length })}
         />
       )}
-      {question && next !== null && questionState(question) !== "open" && (
+      {question && next !== null && getQuestionState(question) !== "open" && (
         <div>
           <Button onClick={() => setIndex(next)}>{t("quiz.next")}</Button>
         </div>

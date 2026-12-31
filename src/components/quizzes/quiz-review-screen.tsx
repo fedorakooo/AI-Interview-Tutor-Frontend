@@ -8,7 +8,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import type { DueFlashcard } from "@/lib/api/quizzes";
 import { useI18n } from "@/lib/i18n/provider";
 import { useQuiz, useQuizReviews } from "@/lib/quizzes/queries";
-import { questionState } from "@/lib/quizzes/state";
+import { getQuestionState } from "@/lib/quizzes/state";
 import { useWorkspace } from "@/lib/workspace/provider";
 
 export function QuizReviewScreen() {
@@ -71,7 +71,7 @@ function ReviewCard({
   const { t } = useI18n();
   const { data: quiz, isPending, error, refetch } = useQuiz(card.quiz_id);
   const question = quiz?.questions.find(({ id }) => id === card.question_id);
-  const isDone = !!question && !question.can_answer && questionState(question) !== "rating";
+  const isDone = !!question && !question.can_answer && getQuestionState(question) !== "rating";
 
   return (
     <div className="space-y-4">

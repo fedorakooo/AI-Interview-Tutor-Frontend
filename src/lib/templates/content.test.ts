@@ -8,7 +8,7 @@ import {
   isSameContent,
   removeTopic,
   shareEvenly,
-  totalWeight,
+  sumWeights,
 } from "./content";
 
 const empty = createContent({ level: "middle", language: "en" });
@@ -45,7 +45,7 @@ describe("topics", () => {
     const { topics } = addTopic(addTopic(valid.template));
     const shared = shareEvenly(topics);
     expect(shared.map(({ weight }) => weight)).toEqual([34, 33, 33]);
-    expect(totalWeight(shared)).toBe(100);
+    expect(sumWeights(shared)).toBe(100);
   });
 });
 

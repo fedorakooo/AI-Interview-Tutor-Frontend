@@ -27,7 +27,7 @@ export type InterviewTopic = Pick<WeakTopic, "session_id" | "topic_id">;
 const OWN_TOPIC = "own";
 const DEFAULT_COUNT = 5;
 
-const topicKey = ({ session_id: sessionId, topic_id: topicId }: InterviewTopic) =>
+const getTopicKey = ({ session_id: sessionId, topic_id: topicId }: InterviewTopic) =>
   `${sessionId}:${topicId}`;
 
 export function QuizForm({ initialTopic }: { initialTopic?: InterviewTopic }) {
@@ -46,19 +46,19 @@ export function QuizForm({ initialTopic }: { initialTopic?: InterviewTopic }) {
       ) : !options.data ? (
         <ErrorState error={options.error} onRetry={() => void options.refetch()} />
       ) : options.data.is_available ? (
-        <Fields
+        <QuizFields
           weakTopics={options.data.weak_topics}
           initialTopic={initialTopic}
           allowance={entitlements?.is_unlimited ? null : (entitlements?.quizzes ?? null)}
         />
       ) : (
-        <Unavailable entitlements={entitlements} />
+        <QuizUnavailable entitlements={entitlements} />
       )}
     </section>
   );
 }
 
-function Unavailable({ entitlements }: { entitlements: Entitlements | undefined }) {
+function QuizUnavailable({ entitlements }: { entitlements: Entitlements | undefined }) {
   const { t } = useI18n();
   const { paths } = useWorkspace();
   const quizzes = entitlements?.quizzes;
@@ -83,7 +83,7 @@ function Unavailable({ entitlements }: { entitlements: Entitlements | undefined 
   );
 }
 
-function Fields({
+function QuizFields({
   weakTopics,
   initialTopic,
   allowance,
@@ -97,7 +97,7 @@ function Fields({
   const create = useCreateQuiz();
 
   const isListed =
-    initialTopic && weakTopics.some((topic) => topicKey(topic) === topicKey(initialTopic));
+    initialTopic && weakTopics.some((topic) => getTopicKey(topic) === getTopicKey(initialTopic));
   const topics = [
     // The link of a report can lead here with a topic that is not weak any more.
     ...(initialTopic && !isListed
@@ -106,12 +106,12 @@ function Fields({
     ...weakTopics,
   ];
   const first = initialTopic ?? weakTopics[0];
-  const [source, setSource] = useState(first ? topicKey(first) : OWN_TOPIC);
+  const [source, setSource] = useState(first ? getTopicKey(first) : OWN_TOPIC);
   const [ownTopic, setOwnTopic] = useState("");
   const [chosen, setChosen] = useState<SetupOptionsValue | null>(null);
   const [count, setCount] = useState(DEFAULT_COUNT);
 
-  const selected = topics.find((topic) => topicKey(topic) === source);
+  const selected = topics.find((topic) => getTopicKey(topic) === source);
   const options = chosen ?? { level: selected?.level ?? "middle", language: locale };
   const title = ownTopic.trim();
   const isReady =
@@ -151,10 +151,10 @@ function Fields({
         >
           {topics.map((topic) => (
             <Label
-              key={topicKey(topic)}
+              key={getTopicKey(topic)}
               className="flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 font-normal has-data-checked:border-primary"
             >
-              <RadioGroupItem value={topicKey(topic)} />
+              <RadioGroupItem value={getTopicKey(topic)} />
               <span className="min-w-0 break-words">{topic.title}</span>
               {topic.is_recurring && <Badge variant="outline">{t("quiz.recurring")}</Badge>}
             </Label>

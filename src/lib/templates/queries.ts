@@ -30,10 +30,10 @@ export function useTemplates(includeArchived: boolean) {
 async function readTemplate(workspaceId: string, templateId: string): Promise<TemplateDetails> {
   const template = await templatesApi.get(workspaceId, templateId);
   if (template.has_draft || template.version === null) {
-    const draft = await templatesApi.draft(workspaceId, templateId);
+    const draft = await templatesApi.getDraft(workspaceId, templateId);
     return { template, content: draft.content, needsReview: draft.needs_review };
   }
-  const { content } = await templatesApi.version(workspaceId, templateId, template.version);
+  const { content } = await templatesApi.getVersion(workspaceId, templateId, template.version);
   return { template, content, needsReview: false };
 }
 

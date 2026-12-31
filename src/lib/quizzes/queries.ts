@@ -22,7 +22,7 @@ import { createKeyKeeper } from "@/lib/interview/idempotency";
 import { queryKeys } from "@/lib/query-keys";
 import { useRefreshLostAccess } from "@/lib/workspace/organization";
 import { useWorkspace } from "@/lib/workspace/provider";
-import { isQuizPending, latestAttempt, replaceQuestion } from "./state";
+import { getLatestAttempt, isQuizPending, replaceQuestion } from "./state";
 
 const QUIZ_POLL_MS = 3_000;
 const keys = queryKeys.workspace;
@@ -31,7 +31,7 @@ export function useQuizOptions() {
   const { workspace } = useWorkspace();
   return useQuery({
     queryKey: keys.quizOptions(workspace.id),
-    queryFn: () => quizzesApi.options(workspace.id),
+    queryFn: () => quizzesApi.getOptions(workspace.id),
     staleTime: 0,
   });
 }
@@ -40,7 +40,7 @@ export function useQuizReviews() {
   const { workspace } = useWorkspace();
   return useQuery({
     queryKey: keys.quizReviews(workspace.id),
-    queryFn: () => quizzesApi.reviews(workspace.id),
+    queryFn: () => quizzesApi.getReviews(workspace.id),
     staleTime: 0,
   });
 }
@@ -149,7 +149,7 @@ export function useRateFlashcard(question: QuizQuestion) {
   const { workspace } = useWorkspace();
   return useMutation({
     mutationFn: (rating: FlashcardRating) =>
-      quizzesApi.rate(workspace.id, question.quiz_id, latestAttempt(question)?.id ?? "", rating),
+      quizzesApi.rate(workspace.id, question.quiz_id, getLatestAttempt(question)?.id ?? "", rating),
     ...useApplyAnswered(),
   });
 }

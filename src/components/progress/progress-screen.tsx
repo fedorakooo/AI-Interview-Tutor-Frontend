@@ -27,7 +27,7 @@ const TopicChart = dynamic(() => import("./topic-chart").then((module) => module
 });
 
 /** Two templates can use the same topic id, so it identifies a topic only together with the template. */
-export function topicKey({ template_id: templateId, topic_id: topicId }: TopicProgress): string {
+export function getTopicKey({ template_id: templateId, topic_id: topicId }: TopicProgress): string {
   return `${templateId ?? "text"}:${topicId}`;
 }
 
@@ -47,7 +47,7 @@ export function ProgressScreen() {
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
           {data.topics.map((topic) => (
-            <TopicProgressCard key={topicKey(topic)} topic={topic} />
+            <TopicProgressCard key={getTopicKey(topic)} topic={topic} />
           ))}
         </div>
       )}

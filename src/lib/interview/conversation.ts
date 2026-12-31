@@ -120,7 +120,7 @@ export function reduceConversation(
       return stopConversation(state, event.reason);
     case "turn_sent": {
       if (!canAnswer(state) || (event.turn.kind === "hint" && !canRequestHint(state))) return state;
-      const turn = { ...event.turn, afterSeq: lastSeq(state) };
+      const turn = { ...event.turn, afterSeq: getLastSeq(state) };
       return { ...state, turn, notice: null };
     }
     case "end_requested":
@@ -211,7 +211,7 @@ function reduceError(state: ConversationState, code: ErrorCode): ConversationSta
       return {
         ...state,
         turn: turn?.kind === "hint" ? null : turn,
-        questionWithoutHint: lastMessage(state)?.seq ?? null,
+        questionWithoutHint: findLastMessage(state)?.seq ?? null,
         notice: "hint_unavailable",
       };
     case "invalid_message":
@@ -227,7 +227,7 @@ function reduceError(state: ConversationState, code: ErrorCode): ConversationSta
       };
     default:
       if (turn?.kind === "hint") return { ...state, turn: null, notice: "hint_failed" };
-      if (turn || state.connection !== "online" || lastMessage(state)?.kind !== "interviewer") {
+      if (turn || state.connection !== "online" || findLastMessage(state)?.kind !== "interviewer") {
         return { ...state, draft: null, isReplyFailed: true, isEnding: false };
       }
       return state.isEnding ? { ...state, isEnding: false, notice: "end_failed" } : state;
@@ -305,11 +305,11 @@ function settleTurn(state: ConversationState): ConversationState {
   return addEntry(settled, { eventId: null, seq, kind: "candidate", text: turn.text });
 }
 
-function lastSeq(state: ConversationState): number {
+function getLastSeq(state: ConversationState): number {
   return state.entries.at(-1)?.seq ?? 0;
 }
 
-function lastMessage(state: ConversationState): Entry | undefined {
+function findLastMessage(state: ConversationState): Entry | undefined {
   return state.entries.findLast((entry) => entry.kind !== "hint");
 }
 
@@ -320,12 +320,12 @@ export function canAnswer(state: ConversationState): boolean {
     state.turn === null &&
     state.draft === null &&
     !state.isEnding &&
-    lastMessage(state)?.kind === "interviewer"
+    findLastMessage(state)?.kind === "interviewer"
   );
 }
 
 export function canRequestHint(state: ConversationState): boolean {
-  const question = lastMessage(state);
+  const question = findLastMessage(state);
   return (
     canAnswer(state) &&
     // The opening question asks about the person, so it has no hint.
@@ -338,7 +338,7 @@ export function canRequestHint(state: ConversationState): boolean {
 export function isAwaitingReply(state: ConversationState): boolean {
   if (state.outcome || state.isReplyFailed) return false;
   if (state.connection !== "online") return false;
-  return state.turn ? state.turn.kind !== "hint" : lastMessage(state)?.kind === "candidate";
+  return state.turn ? state.turn.kind !== "hint" : findLastMessage(state)?.kind === "candidate";
 }
 
 /** What must be sent again after the server has replayed the conversation. Every frame is safe to repeat. */

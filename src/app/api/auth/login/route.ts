@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { accessResponse, backendError, requestBackendToken } from "@/lib/auth/bff-server";
+import { createAccessResponse, createErrorResponse, requestBackendToken } from "@/lib/auth/bff-server";
 import { loginSchema } from "@/lib/validations/auth";
 
 export async function POST(request: NextRequest) {
@@ -15,6 +15,6 @@ export async function POST(request: NextRequest) {
     ...(totp_code ? { totp_code } : {}),
     ...(recovery_code ? { recovery_code } : {}),
   });
-  if (!tokens) return backendError(response);
-  return accessResponse(tokens);
+  if (!tokens) return createErrorResponse(response);
+  return createAccessResponse(tokens);
 }

@@ -15,7 +15,7 @@ const REVOKE_ATTEMPTS = 2;
 const REVOKE_TIMEOUT_MS = 2_000;
 const REVOKE_PAUSE_MS = 500;
 
-function backendUrl(path: keyof paths): string {
+function buildBackendUrl(path: keyof paths): string {
   const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
   if (!baseUrl) throw new Error("NEXT_PUBLIC_API_BASE_URL is not configured");
   return new URL(path, baseUrl).toString();
@@ -37,7 +37,7 @@ function postForm(
   fields: Record<string, string>,
   signal?: AbortSignal,
 ): Promise<Response> {
-  return fetch(backendUrl(path), {
+  return fetch(buildBackendUrl(path), {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams(fields),
@@ -75,12 +75,12 @@ export async function requestBackendToken(
   return { response, tokens };
 }
 
-export async function backendError(response: Response): Promise<NextResponse> {
+export async function createErrorResponse(response: Response): Promise<NextResponse> {
   const body = await response.json().catch(() => ({ detail: "Authentication request failed" }));
   return NextResponse.json(body, { status: response.status });
 }
 
-export function accessResponse(tokens: TokenResponse): NextResponse {
+export function createAccessResponse(tokens: TokenResponse): NextResponse {
   const response = NextResponse.json({
     access_token: tokens.access_token,
     auth_type: tokens.auth_type,

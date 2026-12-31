@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
-  accessResponse,
-  backendError,
+  createAccessResponse,
+  createErrorResponse,
   REFRESH_TIMEOUT_MS,
   refreshCookie,
   requestBackendToken,
@@ -24,12 +24,12 @@ export async function POST(request: NextRequest) {
   }
   const { response, tokens } = answer;
   if (!tokens) {
-    const error = await backendError(response);
+    const error = await createErrorResponse(response);
     // An outage or a rate limit must not sign the person out.
     if (response.status === 401 || response.status === 403) {
       error.cookies.set(refreshCookie.name, "", { ...refreshCookie.options, maxAge: 0 });
     }
     return error;
   }
-  return accessResponse(tokens);
+  return createAccessResponse(tokens);
 }

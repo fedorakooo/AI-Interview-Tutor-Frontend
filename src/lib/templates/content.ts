@@ -40,7 +40,7 @@ export function createContent(options: Pick<Snapshot, "level" | "language">): Te
   };
 }
 
-export function totalWeight(topics: TemplateTopic[]): number {
+export function sumWeights(topics: TemplateTopic[]): number {
   return topics.reduce((sum, { weight }) => sum + (Number.isFinite(weight) ? weight : 0), 0);
 }
 
@@ -52,7 +52,7 @@ export function shareEvenly(topics: TemplateTopic[]): TemplateTopic[] {
 }
 
 export function addTopic(template: Snapshot): Snapshot {
-  const free = 100 - totalWeight(template.topics);
+  const free = 100 - sumWeights(template.topics);
   return { ...template, topics: [...template.topics, createTopic(Math.max(free, 1), false)] };
 }
 
@@ -120,7 +120,7 @@ export function findProblems(content: TemplateContent): TranslationKey[] {
     [!isWholeWithin(template.question_count, MAX_QUESTIONS), "template.problem.questionCount"],
     [topics.some(({ skill }) => !skill), "template.problem.topicName"],
     [topics.some(({ weight }) => !isWholeWithin(weight, 100)), "template.problem.weight"],
-    [totalWeight(topics) !== 100, "template.problem.total"],
+    [sumWeights(topics) !== 100, "template.problem.total"],
     [!topics.some(({ required }) => required), "template.problem.required"],
     [
       lists.some(
