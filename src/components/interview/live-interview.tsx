@@ -56,8 +56,7 @@ export function LiveInterview({ interview }: { interview: Interview }) {
 
   const send = () => {
     if (!isReady || !text) return;
-    connection.answer(text);
-    setAnswer("");
+    if (connection.answer(text)) setAnswer("");
   };
 
   return (

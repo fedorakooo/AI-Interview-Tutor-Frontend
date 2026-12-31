@@ -75,8 +75,8 @@ export class InterviewConnection {
     this.closeSocket();
   }
 
-  answer(text: string): void {
-    this.sendTurn("answer", text);
+  answer(text: string): boolean {
+    return this.sendTurn("answer", text);
   }
 
   skip(text: string): void {
@@ -208,12 +208,13 @@ export class InterviewConnection {
     }, PING_INTERVAL_MS);
   }
 
-  private sendTurn(kind: Turn["kind"], text: string): void {
+  private sendTurn(kind: Turn["kind"], text: string): boolean {
     const turn = { turnId: crypto.randomUUID(), kind, text };
     this.dispatch({ type: "turn_sent", turn });
-    if (this.state.turn?.turnId !== turn.turnId) return;
+    if (this.state.turn?.turnId !== turn.turnId) return false;
     this.send(turnFrame(turn));
     this.watchSilence();
+    return true;
   }
 
   private send(frame: ClientFrame): void {
