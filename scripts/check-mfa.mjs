@@ -1,11 +1,10 @@
-// Run against a local build connected to a disposable Backend and a fresh platform admin.
-// This enables MFA permanently for that account. Never capture traces or log credentials.
 import { readFile } from "node:fs/promises";
 import { chromium } from "@playwright/test";
 import jsQR from "jsqr";
 import { PNG } from "pngjs";
 import { URI, TOTP } from "otpauth";
 
+// The run enables MFA permanently for this account, so it must be disposable. Never capture traces or log credentials.
 const { MFA_USERNAME, MFA_PASSWORD, E2E_CHANNEL } = process.env;
 const origin = new URL(process.env.MFA_ORIGIN ?? "http://127.0.0.1:37422").origin;
 if (
