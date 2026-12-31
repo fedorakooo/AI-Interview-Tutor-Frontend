@@ -75,6 +75,7 @@ export class FakeBackend {
   connectionTokens: string[] = [];
   hellos: { token: string; last_event_id: string | null }[] = [];
   corruptNextReply = false;
+  rejectNextAnswer = false;
   requests: { method: string; path: string; body: unknown }[] = [];
   /** Every address that the page has asked for, with the sockets. */
   urls: string[] = [];
@@ -475,6 +476,15 @@ export class FakeBackend {
           return send({ type: "pong" });
         case "candidate_message":
         case "skip_question": {
+          if (message.type === "candidate_message" && this.rejectNextAnswer) {
+            this.rejectNextAnswer = false;
+            return send({
+              type: "error",
+              code: "turn_conflict",
+              message: "Answer was not accepted",
+              retryable: false,
+            });
+          }
           this.status = "in_progress";
           const text = message.text ?? "I don't know, next question";
           const turnId = message.turn_id;

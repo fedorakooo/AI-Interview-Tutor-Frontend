@@ -107,6 +107,33 @@ test("a lost network is visible, and the interview goes on with a new token", as
   expect(new Set(tokens).size).toBe(tokens.length);
 });
 
+test("a rejected answer is restored beside the draft without truncation", async ({ page, backend }) => {
+  await backend.signIn();
+  backend.startInterview();
+  backend.rejectNextAnswer = true;
+  await page.goto(INTERVIEW);
+  const field = page.getByLabel("Your answer");
+  const send = page.getByRole("button", { name: "Send" });
+  await field.fill("First answer");
+  await send.click();
+  const restore = page.getByRole("button", { name: "Put it back into the answer field" });
+  await expect(restore).toBeVisible();
+
+  const draft = "b".repeat(8000);
+  await field.fill(draft);
+  await restore.click();
+  await expect(field).toHaveValue("First answer\n" + draft);
+  await expect(send).toBeDisabled();
+  await expect(page.getByText(/Shorten your answer/)).toBeVisible();
+  await field.press("Control+Enter");
+  await expect(field).toHaveValue("First answer\n" + draft);
+
+  await field.fill("First answer, revised");
+  await field.press("Control+Enter");
+  await expect(page.getByRole("log").getByText("What is a deadlock?")).toBeVisible();
+  await expect(field).toHaveValue("");
+});
+
 test("a malformed reply offers recovery from the last confirmed event", async ({ page, backend }) => {
   await backend.signIn();
   backend.startInterview();
