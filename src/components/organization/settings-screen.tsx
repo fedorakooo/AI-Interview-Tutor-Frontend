@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { FormField } from "@/components/common/form-field";
+import { InlineError } from "@/components/common/inline-error";
 import { EmptyState, PageHeader } from "@/components/common/states";
 import { CloseOrganization } from "@/components/organization/close-organization";
 import { TransferOwnership } from "@/components/organization/transfer-ownership";
@@ -11,7 +12,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { useI18n } from "@/lib/i18n/provider";
-import { errorMessage } from "@/lib/utils/error-message";
 import { organizationSchema, type OrganizationFormValues } from "@/lib/validations/organization";
 import { useUpdateOrganization } from "@/lib/workspace/organization";
 import { useWorkspace } from "@/lib/workspace/provider";
@@ -88,11 +88,7 @@ function RenameForm() {
             error={errors.name}
             {...register("name")}
           />
-          {update.isError && (
-            <p role="alert" className="text-sm text-destructive">
-              {errorMessage(update.error, t)}
-            </p>
-          )}
+          {update.isError && <InlineError error={update.error} />}
           {update.isSuccess && !isDirty && (
             <p role="status" className="text-sm text-muted-foreground">
               {t("profile.saved")}
@@ -129,11 +125,7 @@ function SelfTraining() {
           />
           {t("organization.selfTrainingAllow")}
         </Label>
-        {update.isError && (
-          <p role="alert" className="text-sm text-destructive">
-            {errorMessage(update.error, t)}
-          </p>
-        )}
+        {update.isError && <InlineError error={update.error} />}
         {update.isSuccess && (
           <p role="status" className="text-sm text-muted-foreground">
             {t("profile.saved")}

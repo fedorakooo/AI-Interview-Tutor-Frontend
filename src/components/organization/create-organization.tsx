@@ -3,10 +3,10 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { FormField } from "@/components/common/form-field";
+import { InlineError } from "@/components/common/inline-error";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useI18n } from "@/lib/i18n/provider";
-import { errorMessage } from "@/lib/utils/error-message";
 import { organizationSchema, type OrganizationFormValues } from "@/lib/validations/organization";
 import { useCreateOrganization } from "@/lib/workspace/organization";
 
@@ -43,11 +43,7 @@ export function CreateOrganization() {
             error={errors.name}
             {...register("name")}
           />
-          {create.isError && (
-            <p role="alert" className="text-sm text-destructive">
-              {errorMessage(create.error, t)}
-            </p>
-          )}
+          {create.isError && <InlineError error={create.error} />}
           <Button type="submit" disabled={create.isPending || create.isSuccess}>
             {t("organization.create")}
           </Button>

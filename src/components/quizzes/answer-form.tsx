@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { InlineError } from "@/components/common/inline-error";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -10,7 +11,6 @@ import { MAX_QUIZ_ANSWER_LENGTH, type QuizAnswer, type QuizQuestion } from "@/li
 import { useI18n } from "@/lib/i18n/provider";
 import { useAnswerQuestion } from "@/lib/quizzes/queries";
 import { latestAttempt } from "@/lib/quizzes/state";
-import { errorMessage } from "@/lib/utils/error-message";
 
 const CHOICE = "flex items-center gap-3 rounded-lg border px-3 py-2 font-normal";
 
@@ -100,11 +100,7 @@ export function AnswerForm({ question }: { question: QuizQuestion }) {
           )}
         </div>
       )}
-      {answer.isError && (
-        <p role="alert" className="text-sm text-destructive">
-          {errorMessage(answer.error, t)}
-        </p>
-      )}
+      {answer.isError && <InlineError error={answer.error} />}
       <Button type="submit" disabled={!isReady || answer.isPending}>
         {t(answer.isPending ? "quiz.sending" : isCard ? "quiz.showBack" : "quiz.send")}
       </Button>

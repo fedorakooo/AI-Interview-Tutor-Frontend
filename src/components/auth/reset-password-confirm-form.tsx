@@ -5,10 +5,10 @@ import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { FormField } from "@/components/common/form-field";
+import { InlineError } from "@/components/common/inline-error";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { authApi } from "@/lib/api/auth";
 import { useI18n } from "@/lib/i18n/provider";
-import { errorMessage } from "@/lib/utils/error-message";
 import {
   resetPasswordConfirmSchema,
   type ResetPasswordConfirmValues,
@@ -69,11 +69,7 @@ export function ResetPasswordConfirmForm({ token }: { token: string }) {
         error={errors.confirm_password}
         {...register("confirm_password")}
       />
-      {failure !== null && (
-        <p role="alert" className="text-sm text-destructive">
-          {errorMessage(failure, t)}
-        </p>
-      )}
+      {failure !== null && <InlineError error={failure} />}
       <Button type="submit" className="w-full" disabled={isSubmitting}>
         {t(isSubmitting ? "auth.saving" : "auth.resetPassword")}
       </Button>

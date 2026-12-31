@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
+import { InlineError } from "@/components/common/inline-error";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/common/states";
 import { TemplateBadges } from "@/components/templates/template-badges";
 import { TemplateEditor } from "@/components/templates/template-editor";
@@ -101,11 +102,7 @@ function TemplateView({ details }: { details: TemplateDetails }) {
               {t("profile.saved")}
             </p>
           )}
-          {publish.isError && (
-            <p role="alert" className="text-sm text-destructive">
-              {errorMessage(publish.error, t)}
-            </p>
-          )}
+          {publish.isError && <InlineError error={publish.error} />}
           {publish.isSuccess && (
             <p role="status" className="text-sm">
               {t("template.published", { number: publish.data.number })}
