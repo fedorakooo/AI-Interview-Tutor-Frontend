@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { InlineError } from "@/components/common/inline-error";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/common/states";
 import { InterviewRow } from "@/components/interview/interview-row";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n/provider";
-import { errorMessage } from "@/lib/utils/error-message";
 import { useWorkspace } from "@/lib/workspace/provider";
 import { useInterviews } from "@/lib/workspace/queries";
 
@@ -41,11 +41,7 @@ export function HistoryScreen() {
               <InterviewRow key={interview.id} interview={interview} />
             ))}
           </ul>
-          {query.isFetchNextPageError && (
-            <p role="alert" className="text-sm text-destructive">
-              {errorMessage(query.error, t)}
-            </p>
-          )}
+          {query.isFetchNextPageError && <InlineError error={query.error} />}
           {query.hasNextPage && (
             <Button
               variant="outline"

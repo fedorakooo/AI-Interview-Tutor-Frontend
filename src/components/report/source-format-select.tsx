@@ -1,6 +1,7 @@
 "use client";
 
 import { useId } from "react";
+import { InlineError } from "@/components/common/inline-error";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -11,7 +12,6 @@ import {
 } from "@/components/ui/select";
 import { SOURCE_FORMATS, type SourceFormat } from "@/lib/api/interviews";
 import { useI18n } from "@/lib/i18n/provider";
-import { errorMessage } from "@/lib/utils/error-message";
 import { useSaveSourcePreferences, useSourcePreferences } from "@/lib/workspace/queries";
 
 const ANY = "any";
@@ -51,11 +51,7 @@ export function SourceFormatSelect() {
           ))}
         </SelectContent>
       </Select>
-      {save.isError && (
-        <p role="alert" className="text-sm text-destructive">
-          {errorMessage(save.error, t)}
-        </p>
-      )}
+      {save.isError && <InlineError error={save.error} />}
     </div>
   );
 }

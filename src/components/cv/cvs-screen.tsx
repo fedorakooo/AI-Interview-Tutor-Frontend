@@ -2,6 +2,7 @@
 
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
+import { InlineError } from "@/components/common/inline-error";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/common/states";
 import { CvStatusBadge } from "@/components/cv/cv-status";
 import { CvUpload } from "@/components/cv/cv-upload";
@@ -18,7 +19,6 @@ import type { Cv } from "@/lib/api/workspaces";
 import { isTranslationKey } from "@/lib/i18n/dictionaries";
 import { formatDate } from "@/lib/i18n/format";
 import { useI18n } from "@/lib/i18n/provider";
-import { errorMessage } from "@/lib/utils/error-message";
 import { useCvs, useDeleteCv } from "@/lib/workspace/queries";
 
 export function CvsScreen() {
@@ -77,11 +77,7 @@ export function CvsScreen() {
             <DialogTitle>{t("cv.deleteTitle")}</DialogTitle>
             <DialogDescription>{t("cv.deleteBody")}</DialogDescription>
           </DialogHeader>
-          {remove.isError && (
-            <p role="alert" className="text-sm text-destructive">
-              {errorMessage(remove.error, t)}
-            </p>
-          )}
+          {remove.isError && <InlineError error={remove.error} />}
           <DialogFooter>
             <Button variant="outline" onClick={() => setSelected(null)}>
               {t("common.cancel")}

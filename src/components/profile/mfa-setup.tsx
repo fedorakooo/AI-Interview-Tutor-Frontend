@@ -1,9 +1,9 @@
 "use client";
 
-import { focusManager } from "@tanstack/react-query";
 import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useState, type FormEvent } from "react";
 import { FormField } from "@/components/common/form-field";
+import { RecoveryCodes } from "@/components/profile/recovery-codes";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AppError } from "@/lib/api/client";
@@ -27,15 +27,6 @@ type Step =
   | { kind: "save"; codes: string[] }
   | { kind: "done" };
 
-function downloadCodes(codes: string[]) {
-  const file = new Blob([codes.join("\n") + "\n"], { type: "text/plain;charset=utf-8" });
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(file);
-  link.download = "interview-tutor-recovery-codes.txt";
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 0);
-}
-
 export function MfaSetup({ onEnabled }: { onEnabled: () => void | Promise<void> }) {
   const { t } = useI18n();
   // Keep the setup key and recovery codes out of the query cache and browser storage.
@@ -52,21 +43,12 @@ export function MfaSetup({ onEnabled }: { onEnabled: () => void | Promise<void> 
     return () => clearTimeout(timer);
   }, [step]);
 
-  const isSaving = step.kind === "save";
-  useEffect(() => {
-    if (!isSaving) return;
-    // The new authenticator has ended this session on the server. A request in the background, for example after a look
-    // into the password manager, would open the login page, and the codes are shown only once.
-    focusManager.setFocused(false);
-    return () => focusManager.setFocused(undefined);
-  }, [isSaving]);
-
   function requireRecoveryLogin() {
     setStep({ kind: "start" });
     setFailure("mfa.recoveryLogin");
   }
 
-  async function start(mode: Enrollment) {
+  async function startEnrollment(mode: Enrollment) {
     setFailure(null);
     setBusy(true);
     try {
@@ -84,7 +66,7 @@ export function MfaSetup({ onEnabled }: { onEnabled: () => void | Promise<void> 
     }
   }
 
-  async function confirm(event: FormEvent<HTMLFormElement>) {
+  async function confirmCode(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (step.kind !== "enroll" && step.kind !== "rebind" && step.kind !== "rotate") return;
     const code = authenticatorCode.safeParse(new FormData(event.currentTarget).get("code"));
@@ -122,41 +104,17 @@ export function MfaSetup({ onEnabled }: { onEnabled: () => void | Promise<void> 
       </CardHeader>
       <CardContent className="space-y-4">
         {step.kind === "save" ? (
-          <div className="space-y-4">
-            <h3 className="font-medium" role="status">
-              {t("mfa.recovery")}
-            </h3>
-            <p className="text-sm text-muted-foreground">{t("mfa.saveCodes")}</p>
-            <ul
-              aria-label={t("mfa.recovery")}
-              className="grid gap-2 rounded-md bg-muted p-3 text-xs sm:grid-cols-2"
-              dir="ltr"
-            >
-              {step.codes.map((code, index) => (
-                <li key={index}>
-                  <code className="select-all break-all">{code}</code>
-                </li>
-              ))}
-            </ul>
-            <div className="flex flex-wrap gap-2">
-              <Button type="button" variant="outline" onClick={() => downloadCodes(step.codes)}>
-                {t("mfa.download")}
-              </Button>
-              <Button
-                type="button"
-                onClick={() => {
-                  setStep({ kind: "done" });
-                  void onEnabled();
-                }}
-              >
-                {t("mfa.saved")}
-              </Button>
-            </div>
-          </div>
+          <RecoveryCodes
+            codes={step.codes}
+            onSaved={() => {
+              setStep({ kind: "done" });
+              void onEnabled();
+            }}
+          />
         ) : step.kind === "done" ? (
           <p role="status">{t("mfa.enabled")}</p>
         ) : step.kind !== "start" ? (
-          <form key={step.kind} onSubmit={confirm} className="space-y-4">
+          <form key={step.kind} onSubmit={confirmCode} className="space-y-4">
             {step.kind !== "rotate" ? (
               <>
                 <p className="text-sm text-muted-foreground">
@@ -205,10 +163,10 @@ export function MfaSetup({ onEnabled }: { onEnabled: () => void | Promise<void> 
           </form>
         ) : (
           <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="outline" disabled={busy} onClick={() => start("enroll")}>
+            <Button type="button" variant="outline" disabled={busy} onClick={() => startEnrollment("enroll")}>
               {t("mfa.start")}
             </Button>
-            <Button type="button" variant="outline" disabled={busy} onClick={() => start("rebind")}>
+            <Button type="button" variant="outline" disabled={busy} onClick={() => startEnrollment("rebind")}>
               {t("mfa.rebind")}
             </Button>
           </div>

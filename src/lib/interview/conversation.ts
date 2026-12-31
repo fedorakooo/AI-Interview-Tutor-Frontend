@@ -115,9 +115,9 @@ export function reduceConversation(
       return next;
     }
     case "lost":
-      return lose(state, event.closeCode);
+      return handleConnectionLoss(state, event.closeCode);
     case "refused":
-      return stop(state, event.reason);
+      return stopConversation(state, event.reason);
     case "turn_sent": {
       if (!canAnswer(state) || (event.turn.kind === "hint" && !canRequestHint(state))) return state;
       const turn = { ...event.turn, afterSeq: lastSeq(state) };
@@ -193,7 +193,7 @@ function reduceFrame(state: ConversationState, frame: ServerFrame): Conversation
 
 function reduceError(state: ConversationState, code: ErrorCode): ConversationState {
   const reason = STOP_REASONS[code];
-  if (reason) return stop(state, reason);
+  if (reason) return stopConversation(state, reason);
 
   const { turn } = state;
   switch (code) {
@@ -201,7 +201,7 @@ function reduceError(state: ConversationState, code: ErrorCode): ConversationSta
       return { ...state, outcome: { kind: "completed" }, turn: null, draft: null, isEnding: false };
     case "session_busy":
       // The previous connection still holds the interview for a moment.
-      return lose(state);
+      return handleConnectionLoss(state);
     case "unauthorized":
     case "assessment_unavailable":
     case "engine_unavailable":
@@ -234,14 +234,14 @@ function reduceError(state: ConversationState, code: ErrorCode): ConversationSta
   }
 }
 
-function lose(state: ConversationState, closeCode?: number): ConversationState {
+function handleConnectionLoss(state: ConversationState, closeCode?: number): ConversationState {
   if (state.outcome) return state;
-  if (closeCode === SESSION_REPLACED_CLOSE_CODE) return stop(state, "replaced");
-  if (state.attempts >= MAX_ATTEMPTS) return stop(state, "unreachable");
+  if (closeCode === SESSION_REPLACED_CLOSE_CODE) return stopConversation(state, "replaced");
+  if (state.attempts >= MAX_ATTEMPTS) return stopConversation(state, "unreachable");
   return { ...state, connection: "lost", attempts: state.attempts + 1, draft: null };
 }
 
-function stop(state: ConversationState, reason: StopReason): ConversationState {
+function stopConversation(state: ConversationState, reason: StopReason): ConversationState {
   if (state.outcome) return state;
   return { ...state, connection: "lost", outcome: { kind: "stopped", reason }, draft: null };
 }
@@ -265,8 +265,8 @@ function addTranscriptEntry(
   if (!turn || frame.seq <= turn.afterSeq) return addEntry(state, entry);
 
   // The server has an answer to the question of the turn. Another tab can have sent a different one.
-  const isForeign = turn.kind === "answer" && normalize(turn.text) !== normalize(frame.text);
-  const undelivered = isForeign ? turn.text : state.undelivered;
+  const hasDifferentAnswer = turn.kind === "answer" && normalizeAnswer(turn.text) !== normalizeAnswer(frame.text);
+  const undelivered = hasDifferentAnswer ? turn.text : state.undelivered;
   return addEntry({ ...state, turn: null, undelivered }, entry);
 }
 
@@ -278,7 +278,7 @@ function findUnconfirmed({ entries }: ConversationState, seq: number): Entry | u
   });
 }
 
-function normalize(text: string): string {
+function normalizeAnswer(text: string): string {
   return text.replaceAll("\u0000", "\ufffd").trim();
 }
 

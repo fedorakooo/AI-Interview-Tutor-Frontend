@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { InlineError } from "@/components/common/inline-error";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -14,7 +15,6 @@ import { env } from "@/lib/env";
 import { formatDateTime } from "@/lib/i18n/format";
 import { useI18n } from "@/lib/i18n/provider";
 import { queryKeys } from "@/lib/query-keys";
-import { errorMessage } from "@/lib/utils/error-message";
 
 const POLL_MS = 4_000;
 
@@ -61,11 +61,7 @@ export function DataExport() {
               date: formatDateTime(data.expires_at, locale),
             })}
         </p>
-        {failure && (
-          <p role="alert" className="text-sm text-destructive">
-            {errorMessage(failure, t)}
-          </p>
-        )}
+        {failure && <InlineError error={failure} />}
         {data?.status === "ready" ? (
           <Button
             disabled={download.isPending}
