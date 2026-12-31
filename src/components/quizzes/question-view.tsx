@@ -9,13 +9,13 @@ import { FLASHCARD_RATINGS, type QuizAttempt, type QuizQuestion } from "@/lib/ap
 import { formatDate } from "@/lib/i18n/format";
 import { useI18n } from "@/lib/i18n/provider";
 import { useRateFlashcard } from "@/lib/quizzes/queries";
-import { latestAttempt, questionState } from "@/lib/quizzes/state";
+import { getLatestAttempt, getQuestionState } from "@/lib/quizzes/state";
 import { cn } from "@/lib/utils";
 
 export function QuestionView({ question, title }: { question: QuizQuestion; title: string }) {
   const { t, locale } = useI18n();
-  const latest = latestAttempt(question);
-  const state = questionState(question);
+  const latest = getLatestAttempt(question);
+  const state = getQuestionState(question);
   const isRepeated = question.type === "flashcard" && question.can_answer && !!latest;
 
   return (

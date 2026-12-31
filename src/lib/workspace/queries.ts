@@ -43,7 +43,7 @@ export function useEntitlements({
   const { workspace, permissions } = useWorkspace();
   return useQuery({
     queryKey: keys.entitlements(workspace.id),
-    queryFn: () => workspacesApi.entitlements(workspace.id),
+    queryFn: () => workspacesApi.getEntitlements(workspace.id),
     enabled: permissions.canViewBilling,
     staleTime: 0,
     refetchInterval: ({ state }) =>
@@ -56,7 +56,7 @@ export function usePlanLabel(workspace: Workspace | undefined): TranslationKey |
   const canView = !!workspace && getWorkspacePermissions(workspace).canViewBilling;
   const { data, isError } = useQuery({
     queryKey: keys.entitlements(workspace?.id ?? ""),
-    queryFn: () => workspacesApi.entitlements(workspace?.id ?? ""),
+    queryFn: () => workspacesApi.getEntitlements(workspace?.id ?? ""),
     enabled: canView,
     staleTime: Infinity,
   });
@@ -76,7 +76,7 @@ export function useCatalogue(language: InterviewLanguage) {
   const { workspace } = useWorkspace();
   return useQuery({
     queryKey: keys.catalogue(workspace.id, language),
-    queryFn: () => interviewsApi.catalogue(workspace.id, language),
+    queryFn: () => interviewsApi.getCatalogue(workspace.id, language),
   });
 }
 
@@ -84,7 +84,7 @@ export function useCvs() {
   const { workspace } = useWorkspace();
   return useQuery({
     queryKey: keys.cvs(workspace.id),
-    queryFn: () => workspacesApi.cvs(workspace.id),
+    queryFn: () => workspacesApi.listCvs(workspace.id),
     refetchInterval: ({ state }) =>
       state.data?.some((cv) => cv.status === "pending") ? CV_POLL_MS : false,
   });
@@ -113,7 +113,7 @@ export function useDeleteCv() {
 export function useCvConsent() {
   return useQuery({
     queryKey: queryKeys.user.consents,
-    queryFn: accountApi.consents,
+    queryFn: accountApi.listConsents,
     select: (consents) =>
       consents.find(({ kind }) => kind === "cv_ai_provider"),
   });
@@ -183,7 +183,7 @@ export function useReport(
   return useQuery({
     // The texts come after the scores, so every status has a report of its own.
     queryKey: [...keys.report(workspace.id, sessionId), state],
-    queryFn: () => interviewsApi.report(workspace.id, sessionId),
+    queryFn: () => interviewsApi.getReport(workspace.id, sessionId),
     enabled: state !== undefined && state !== "collecting",
     placeholderData: (previous) => previous,
   });
@@ -193,7 +193,7 @@ export function useTranscript(sessionId: string) {
   const { workspace } = useWorkspace();
   return useQuery({
     queryKey: keys.transcript(workspace.id, sessionId),
-    queryFn: () => interviewsApi.transcript(workspace.id, sessionId),
+    queryFn: () => interviewsApi.getTranscript(workspace.id, sessionId),
   });
 }
 
@@ -201,7 +201,7 @@ export function useSources(sessionId: string) {
   const { workspace } = useWorkspace();
   return useQuery({
     queryKey: keys.sources(workspace.id, sessionId),
-    queryFn: () => interviewsApi.sources(workspace.id, sessionId),
+    queryFn: () => interviewsApi.getSources(workspace.id, sessionId),
     // The links of a close topic can appear a little later than the report.
     refetchInterval: ({ state }) => {
       const isIncomplete = state.data?.topics.some(
@@ -215,7 +215,7 @@ export function useSources(sessionId: string) {
 export function useSourcePreferences() {
   return useQuery({
     queryKey: queryKeys.user.sourcePreferences,
-    queryFn: accountApi.sourcePreferences,
+    queryFn: accountApi.getSourcePreferences,
   });
 }
 
@@ -238,7 +238,7 @@ export function useFeedback(sessionId: string) {
     queryKey: keys.feedback(workspace.id, sessionId),
     queryFn: async () => {
       try {
-        return await interviewsApi.feedback(workspace.id, sessionId);
+        return await interviewsApi.getFeedback(workspace.id, sessionId);
       } catch (error) {
         if (
           error instanceof AppError &&
@@ -268,7 +268,7 @@ export function useTrainingProgress() {
   const { workspace } = useWorkspace();
   return useQuery({
     queryKey: keys.progress(workspace.id),
-    queryFn: () => interviewsApi.progress(workspace.id),
+    queryFn: () => interviewsApi.getProgress(workspace.id),
     staleTime: 0,
   });
 }

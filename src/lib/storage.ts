@@ -1,5 +1,5 @@
 /** The browser can refuse every access to a storage, even the reading of `window.localStorage` itself. */
-function safeStorage(open: () => Storage) {
+function createSafeStorage(open: () => Storage) {
   const attempt = <T>(action: (storage: Storage) => T, fallback: T): T => {
     try {
       return action(open());
@@ -20,5 +20,5 @@ function safeStorage(open: () => Storage) {
 }
 
 /** One storage for all tabs. */
-export const sharedStorage = safeStorage(() => window.localStorage);
-export const tabStorage = safeStorage(() => window.sessionStorage);
+export const sharedStorage = createSafeStorage(() => window.localStorage);
+export const tabStorage = createSafeStorage(() => window.sessionStorage);

@@ -1,4 +1,4 @@
-import { core, type CoreSchemas } from "./core";
+import { core, inWorkspace, WORKSPACE, type CoreSchemas } from "./core";
 
 export type Interview = CoreSchemas["InterviewResponse"];
 export type InterviewLevel = CoreSchemas["InterviewLevel"];
@@ -20,17 +20,16 @@ export const SOURCE_FORMATS: SourceFormat[] = [
 ];
 export const MAX_JOB_TEXT_LENGTH = 20_000;
 
-const W = "/api/v1/workspaces/{workspace_id}";
-const SESSION = `${W}/interview-sessions/{session_id}` as const;
+const SESSION = `${WORKSPACE}/interview-sessions/{session_id}` as const;
 
-const session = (workspaceId: string, sessionId: string) => ({
+const inSession = (workspaceId: string, sessionId: string) => ({
   path: { workspace_id: workspaceId, session_id: sessionId },
 });
 
 export const interviewsApi = {
-  catalogue: (workspaceId: string, language: InterviewLanguage) =>
-    core.get(`${W}/training-catalogue`, {
-      path: { workspace_id: workspaceId },
+  getCatalogue: (workspaceId: string, language: InterviewLanguage) =>
+    core.get(`${WORKSPACE}/training-catalogue`, {
+      ...inWorkspace(workspaceId),
       query: { language },
     }),
 
@@ -39,8 +38,8 @@ export const interviewsApi = {
     idempotencyKey: string,
     body: CoreSchemas["SessionRequest"],
   ) =>
-    core.post(`${W}/interview-sessions`, {
-      path: { workspace_id: workspaceId },
+    core.post(`${WORKSPACE}/interview-sessions`, {
+      ...inWorkspace(workspaceId),
       idempotencyKey,
       body,
     }),
@@ -49,8 +48,8 @@ export const interviewsApi = {
     workspaceId: string,
     body: CoreSchemas["InterviewDraftRequest"],
   ) =>
-    core.post(`${W}/interview-drafts`, {
-      path: { workspace_id: workspaceId },
+    core.post(`${WORKSPACE}/interview-drafts`, {
+      ...inWorkspace(workspaceId),
       body,
     }),
 
@@ -60,38 +59,38 @@ export const interviewsApi = {
     idempotencyKey: string,
     body: CoreSchemas["SessionFromDraftRequest"],
   ) =>
-    core.post(`${W}/interview-drafts/{draft_id}/interview-session`, {
+    core.post(`${WORKSPACE}/interview-drafts/{draft_id}/interview-session`, {
       path: { workspace_id: workspaceId, draft_id: draftId },
       idempotencyKey,
       body,
     }),
 
   list: (workspaceId: string, cursor?: string) =>
-    core.get(`${W}/interview-sessions`, {
-      path: { workspace_id: workspaceId },
+    core.get(`${WORKSPACE}/interview-sessions`, {
+      ...inWorkspace(workspaceId),
       query: { limit: 20, cursor },
     }),
 
   get: (workspaceId: string, sessionId: string) =>
-    core.get(SESSION, session(workspaceId, sessionId)),
+    core.get(SESSION, inSession(workspaceId, sessionId)),
 
   remove: (workspaceId: string, sessionId: string) =>
-    core.delete(SESSION, session(workspaceId, sessionId)),
+    core.delete(SESSION, inSession(workspaceId, sessionId)),
 
   createConnectionToken: (workspaceId: string, sessionId: string) =>
-    core.post(`${SESSION}/connection-token`, session(workspaceId, sessionId)),
+    core.post(`${SESSION}/connection-token`, inSession(workspaceId, sessionId)),
 
-  report: (workspaceId: string, sessionId: string) =>
-    core.get(`${SESSION}/report`, session(workspaceId, sessionId)),
+  getReport: (workspaceId: string, sessionId: string) =>
+    core.get(`${SESSION}/report`, inSession(workspaceId, sessionId)),
 
-  transcript: (workspaceId: string, sessionId: string) =>
-    core.get(`${SESSION}/transcript`, session(workspaceId, sessionId)),
+  getTranscript: (workspaceId: string, sessionId: string) =>
+    core.get(`${SESSION}/transcript`, inSession(workspaceId, sessionId)),
 
-  sources: (workspaceId: string, sessionId: string) =>
-    core.get(`${SESSION}/sources`, session(workspaceId, sessionId)),
+  getSources: (workspaceId: string, sessionId: string) =>
+    core.get(`${SESSION}/sources`, inSession(workspaceId, sessionId)),
 
-  feedback: (workspaceId: string, sessionId: string) =>
-    core.get(`${SESSION}/report-feedback`, session(workspaceId, sessionId)),
+  getFeedback: (workspaceId: string, sessionId: string) =>
+    core.get(`${SESSION}/report-feedback`, inSession(workspaceId, sessionId)),
 
   sendFeedback: (
     workspaceId: string,
@@ -99,10 +98,10 @@ export const interviewsApi = {
     body: CoreSchemas["FeedbackRequest"],
   ) =>
     core.put(`${SESSION}/report-feedback`, {
-      ...session(workspaceId, sessionId),
+      ...inSession(workspaceId, sessionId),
       body,
     }),
 
-  progress: (workspaceId: string) =>
-    core.get(`${W}/training-progress`, { path: { workspace_id: workspaceId } }),
+  getProgress: (workspaceId: string) =>
+    core.get(`${WORKSPACE}/training-progress`, inWorkspace(workspaceId)),
 };

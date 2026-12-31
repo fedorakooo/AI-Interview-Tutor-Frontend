@@ -12,7 +12,7 @@ export function useKnowledgeProfile() {
   const { workspace } = useWorkspace();
   return useQuery({
     queryKey: keys.knowledge(workspace.id),
-    queryFn: () => knowledgeApi.profile(workspace.id),
+    queryFn: () => knowledgeApi.getProfile(workspace.id),
     staleTime: 0,
   });
 }
@@ -21,7 +21,7 @@ export function useAdaptiveInterview(enabled = true) {
   const { workspace } = useWorkspace();
   return useQuery({
     queryKey: keys.adaptiveInterview(workspace.id),
-    queryFn: () => knowledgeApi.adaptiveInterview(workspace.id),
+    queryFn: () => knowledgeApi.getAdaptiveInterview(workspace.id),
     enabled,
     staleTime: 0,
   });
@@ -33,7 +33,7 @@ export function useTopicReasons(sessionId: string) {
   const { knowledge } = useFeatures(workspace.id);
   return useQuery({
     queryKey: keys.topicReasons(workspace.id, sessionId),
-    queryFn: () => knowledgeApi.topicReasons(workspace.id, sessionId),
+    queryFn: () => knowledgeApi.getTopicReasons(workspace.id, sessionId),
     enabled: knowledge,
     staleTime: Infinity,
   });

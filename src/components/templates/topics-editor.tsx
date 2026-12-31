@@ -15,7 +15,7 @@ import {
   MAX_TOPICS,
   removeTopic,
   shareEvenly,
-  totalWeight,
+  sumWeights,
 } from "@/lib/templates/content";
 import { cn } from "@/lib/utils";
 
@@ -43,7 +43,7 @@ export function TopicsEditor({
 }) {
   const { t } = useI18n();
   const { topics } = template;
-  const total = totalWeight(topics);
+  const total = sumWeights(topics);
 
   return (
     <div className="space-y-4">
@@ -103,7 +103,7 @@ function TopicFields({
   onRemove: () => void;
 }) {
   const { t } = useI18n();
-  const id = (field: string) => `${topic.id}-${field}`;
+  const getFieldId = (field: string) => `${topic.id}-${field}`;
 
   return (
     <div
@@ -113,18 +113,18 @@ function TopicFields({
     >
       <div className="flex flex-wrap items-end gap-3">
         <div className="min-w-48 flex-1 space-y-2">
-          <Label htmlFor={id("skill")}>{t("template.topicName")}</Label>
+          <Label htmlFor={getFieldId("skill")}>{t("template.topicName")}</Label>
           <Input
-            id={id("skill")}
+            id={getFieldId("skill")}
             maxLength={120}
             value={topic.skill}
             onChange={(event) => onChange({ skill: event.target.value })}
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor={id("weight")}>{t("template.weight")}</Label>
+          <Label htmlFor={getFieldId("weight")}>{t("template.weight")}</Label>
           <Input
-            id={id("weight")}
+            id={getFieldId("weight")}
             type="number"
             min={1}
             max={100}
@@ -159,9 +159,9 @@ function TopicFields({
         <div className="mt-3 space-y-3">
           {TEXTS.map(({ field, label }) => (
             <div key={field} className="space-y-2">
-              <Label htmlFor={id(field)}>{t(label)}</Label>
+              <Label htmlFor={getFieldId(field)}>{t(label)}</Label>
               <Textarea
-                id={id(field)}
+                id={getFieldId(field)}
                 maxLength={1000}
                 value={topic[field]}
                 onChange={(event) => onChange({ [field]: event.target.value })}
@@ -171,9 +171,9 @@ function TopicFields({
           <p className="text-sm text-muted-foreground">{t("template.linesHint")}</p>
           {LISTS.map(({ field, label }) => (
             <div key={field} className="space-y-2">
-              <Label htmlFor={id(field)}>{t(label)}</Label>
+              <Label htmlFor={getFieldId(field)}>{t(label)}</Label>
               <Textarea
-                id={id(field)}
+                id={getFieldId(field)}
                 value={(topic[field] ?? []).join("\n")}
                 onChange={(event) => onChange({ [field]: event.target.value.split("\n") })}
               />

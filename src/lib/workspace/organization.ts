@@ -74,7 +74,7 @@ export function useMembers() {
   const { workspace, permissions } = useWorkspace();
   return useQuery({
     queryKey: keys.members(workspace.id),
-    queryFn: () => workspacesApi.members(workspace.id),
+    queryFn: () => workspacesApi.listMembers(workspace.id),
     enabled: permissions.canManageMembers,
     staleTime: 0,
   });
@@ -84,7 +84,7 @@ export function useInvitations() {
   const { workspace, permissions } = useWorkspace();
   return useQuery({
     queryKey: keys.invitations(workspace.id),
-    queryFn: () => workspacesApi.invitations(workspace.id),
+    queryFn: () => workspacesApi.listInvitations(workspace.id),
     enabled: permissions.canManageMembers,
     staleTime: 0,
   });

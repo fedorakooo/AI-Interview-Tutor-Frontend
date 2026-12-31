@@ -18,8 +18,8 @@ const FEATURES_STALE_MS = 10 * 60_000;
 
 async function findFeatures(workspaceId: string): Promise<Features> {
   const [knowledge, quizzes] = await Promise.all([
-    hasRoute(knowledgeApi.profile(workspaceId)),
-    hasRoute(quizzesApi.options(workspaceId)),
+    hasRoute(knowledgeApi.getProfile(workspaceId)),
+    hasRoute(quizzesApi.getOptions(workspaceId)),
   ]);
   return { knowledge, quizzes };
 }
