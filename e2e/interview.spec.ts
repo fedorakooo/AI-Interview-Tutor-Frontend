@@ -138,6 +138,12 @@ test("a malformed reply offers recovery from the last confirmed event", async ({
   await backend.signIn();
   backend.startInterview();
   backend.corruptNextReply = true;
+  const diagnostics: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "warning" && message.text().startsWith("Invalid interview frame")) {
+      diagnostics.push(message.text());
+    }
+  });
   await page.goto(INTERVIEW);
   const log = page.getByRole("log");
   await expect(log.getByText("Tell me about yourself")).toBeVisible();
@@ -146,6 +152,7 @@ test("a malformed reply offers recovery from the last confirmed event", async ({
 
   const warning = page.getByRole("alert").filter({ hasText: "could not be read" });
   await expect(warning).toBeVisible();
+  expect(diagnostics).toEqual(["Invalid interview frame seq: invalid_type"]);
   await warning.getByRole("button", { name: "Try again" }).click();
   await expect(log.getByText("What is a deadlock?")).toBeVisible();
   await expect(warning).toBeHidden();
