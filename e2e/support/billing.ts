@@ -1,5 +1,5 @@
 import type { components } from "../../src/lib/contracts/platform-core";
-import type { Answer } from "./organization";
+import { refuse, type Answer } from "./organization";
 
 type Schemas = components["schemas"];
 type Entitlements = Schemas["EntitlementsResponse"];
@@ -9,8 +9,7 @@ const NOW = "2026-12-01T10:00:00Z";
 export const PAID_UNTIL = "2027-01-01T10:00:00Z";
 export const PAYMENT_SITE = "https://payments.test";
 
-const refuse = (status: number, code: string): Answer => [status, { code, detail: code }];
-const usd = (amount: number) => ({ amount, currency: "USD" });
+const toUsd = (amount: number) => ({ amount, currency: "USD" });
 
 /** The online payments of one workspace. Nothing changes until `confirm`, like without a webhook. */
 export class FakeBilling {
@@ -79,7 +78,7 @@ export class FakeBilling {
     const { payment, seats } = this.changes;
     switch (`${method} ${path}`) {
       case "GET /billing/offers":
-        return [200, this.offers()];
+        return [200, this.buildOffers()];
       case "POST /billing/checkout": {
         const { seats: chosen } = body as Schemas["PlanCheckoutRequest"];
         this.pending = () => this.activate({}, chosen ?? 1);
@@ -126,15 +125,15 @@ export class FakeBilling {
     if (this.changes.payment) this.changes.payment = { ...this.changes.payment, ...changes };
   }
 
-  private offers(): Schemas["OffersResponse"] {
+  private buildOffers(): Schemas["OffersResponse"] {
     if (!this.areOffersOn) return { plans: [], packs: [] };
     return {
       plans: [
         this.kind === "organization"
-          ? { plan: "team", price: usd(2000), interviews_per_month: 20, is_per_seat: true }
-          : { plan: "pro", price: usd(1500), interviews_per_month: 30, is_per_seat: false },
+          ? { plan: "team", price: toUsd(2000), interviews_per_month: 20, is_per_seat: true }
+          : { plan: "pro", price: toUsd(1500), interviews_per_month: 30, is_per_seat: false },
       ],
-      packs: [{ code: "pack-10", price: usd(900), interviews: 10, valid_days: 365 }],
+      packs: [{ code: "pack-10", price: toUsd(900), interviews: 10, valid_days: 365 }],
     };
   }
 }

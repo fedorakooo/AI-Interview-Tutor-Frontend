@@ -95,6 +95,10 @@ function request<M extends Method>(method: M) {
   };
 }
 
+export const WORKSPACE = "/api/v1/workspaces/{workspace_id}";
+
+export const inWorkspace = (workspaceId: string) => ({ path: { workspace_id: workspaceId } });
+
 /** Requests to Platform Core. A route or a field that the contract does not have fails the type check. */
 export const core = {
   get: request("get"),

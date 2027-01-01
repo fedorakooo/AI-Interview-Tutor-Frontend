@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { InlineError } from "@/components/common/inline-error";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { AppError } from "@/lib/api/client";
 import { HOME_PATH } from "@/lib/auth/redirect";
 import { useAuth } from "@/lib/hooks/use-auth";
 import { useI18n } from "@/lib/i18n/provider";
-import { errorMessage } from "@/lib/utils/error-message";
 import { useAcceptInvitation } from "@/lib/workspace/organization";
 
 /** The page of the email. Without a session, the login comes first and leads back here. */
@@ -46,11 +46,7 @@ export function Invitation({ token }: { token: string | undefined }) {
         {token && user && !user.is_email_verified && (
           <p className="text-sm text-muted-foreground">{t("invitation.verifyFirst")}</p>
         )}
-        {accept.isError && (
-          <p role="alert" className="text-sm text-destructive">
-            {errorMessage(accept.error, t)}
-          </p>
-        )}
+        {accept.isError && <InlineError error={accept.error} />}
         <div className="flex flex-wrap gap-2">
           {isUseless ? (
             <Link href={HOME_PATH} className={buttonVariants({ variant: "outline" })}>

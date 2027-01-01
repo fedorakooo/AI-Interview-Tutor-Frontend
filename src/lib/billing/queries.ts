@@ -19,7 +19,7 @@ export function useOffers() {
   const { data: entitlements } = useEntitlements();
   return useQuery({
     queryKey: keys.offers(workspace.id),
-    queryFn: () => paymentsApi.offers(workspace.id),
+    queryFn: () => paymentsApi.getOffers(workspace.id),
     enabled: permissions.canManagePayments && entitlements?.is_unlimited === false,
   });
 }
@@ -66,15 +66,15 @@ function useOpenPage<Input>(
 }
 
 export function usePlanCheckout() {
-  return useOpenPage("plan", paymentsApi.checkout);
+  return useOpenPage("plan", paymentsApi.createCheckout);
 }
 
 export function usePackCheckout() {
-  return useOpenPage("pack", paymentsApi.packCheckout);
+  return useOpenPage("pack", paymentsApi.createPackCheckout);
 }
 
 export function usePaymentPortal() {
-  return useOpenPage<void>("portal", paymentsApi.portal);
+  return useOpenPage<void>("portal", paymentsApi.createPortalLink);
 }
 
 function useSubscriptionMutation<Input, Result>(

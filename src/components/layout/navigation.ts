@@ -28,7 +28,7 @@ export type NavigationItem = {
 };
 
 /** The sections of one workspace, together with those of the extension. */
-export function workspaceNavigation(
+export function buildWorkspaceNavigation(
   workspace: Workspace,
   features: Features = NO_FEATURES,
   planLabel: TranslationKey | null = "nav.plan",

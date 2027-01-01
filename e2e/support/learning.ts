@@ -13,17 +13,17 @@ export const QUIZ = "44444444-4444-4444-8444-444444444444";
 const INTERVIEW = "33333333-3333-4333-8333-333333333333";
 
 type Solution = Schemas["SolutionResponse"];
-const solution = (changes: Partial<Solution>): Solution => ({
+const createSolution = (changes: Partial<Solution>): Solution => ({
   correct_choice_ids: [],
   reference_answer: null,
   explanation: null,
   ...changes,
 });
 const SOLUTIONS: Record<string, Solution> = {
-  single: solution({ correct_choice_ids: ["a"], explanation: "A B-tree keeps the keys in order." }),
-  multiple: solution({ correct_choice_ids: ["a", "c"], explanation: "Both read less data." }),
-  open: solution({ reference_answer: "Every write must update the index too." }),
-  card: solution({ reference_answer: "It holds every column that the query needs." }),
+  single: createSolution({ correct_choice_ids: ["a"], explanation: "A B-tree keeps the keys in order." }),
+  multiple: createSolution({ correct_choice_ids: ["a", "c"], explanation: "Both read less data." }),
+  open: createSolution({ reference_answer: "Every write must update the index too." }),
+  card: createSolution({ reference_answer: "It holds every column that the query needs." }),
 };
 
 /** The knowledge profile, the adaptive interview and the quizzes of one person. */
@@ -49,14 +49,14 @@ export class FakeLearning {
     }
     switch (`${method} ${path}`) {
       case "GET /knowledge-profile":
-        return [200, { skills: this.hasSkills ? skills() : [] }];
+        return [200, { skills: this.hasSkills ? buildSkills() : [] }];
       case "GET /adaptive-interview":
         return [
           200,
           {
             is_available: this.refusal === null,
             refusal: this.refusal,
-            topics: this.refusal ? [] : reasons(),
+            topics: this.refusal ? [] : buildReasons(),
           } satisfies Schemas["AdaptiveInterviewResponse"],
         ];
       case "POST /adaptive-interview":
@@ -67,19 +67,19 @@ export class FakeLearning {
           ];
         }
         this.isAdaptiveStarted = true;
-        return [201, this.adaptiveDraft(body as Schemas["AdaptiveInterviewRequest"])];
+        return [201, this.buildAdaptiveDraft(body as Schemas["AdaptiveInterviewRequest"])];
       case `GET /interview-sessions/${INTERVIEW}/topic-reasons`:
-        return [200, { reasons: this.isAdaptiveStarted ? reasons() : [] }];
+        return [200, { reasons: this.isAdaptiveStarted ? buildReasons() : [] }];
       case "GET /quiz-options":
         return [
           200,
           {
             is_available: this.usedQuizzes < this.quizLimit,
-            weak_topics: weakTopics(),
+            weak_topics: buildWeakTopics(),
           } satisfies Schemas["QuizOptionsResponse"],
         ];
       case "GET /quiz-reviews":
-        return [200, { items: this.dueCards() }];
+        return [200, { items: this.listDueCards() }];
       case "GET /quizzes": {
         const quiz = this.readQuiz();
         return [200, { items: quiz ? [quiz] : [], next_cursor: null }];
@@ -126,7 +126,7 @@ export class FakeLearning {
     if (!quiz) return null;
     if (this.failure) return { ...quiz, status: "failed", failure: this.failure };
     if (!this.isQuizReady) return quiz;
-    if (quiz.questions.length === 0) quiz.questions = questions();
+    if (quiz.questions.length === 0) quiz.questions = buildQuestions();
     if (this.isCheckReady) quiz.questions.forEach((question) => this.finishCheck(question));
 
     const card = quiz.questions.find(({ type }) => type === "flashcard");
@@ -222,14 +222,14 @@ export class FakeLearning {
     return [200, { question: card }];
   }
 
-  private dueCards(): Schemas["DueFlashcardResponse"][] {
+  private listDueCards(): Schemas["DueFlashcardResponse"][] {
     const card = this.readQuiz()?.questions.find(({ type }) => type === "flashcard");
     return card && this.isCardDue && card.can_answer && card.review_at
       ? [{ quiz_id: QUIZ, question_id: card.id, prompt: card.prompt, review_at: card.review_at }]
       : [];
   }
 
-  private adaptiveDraft({
+  private buildAdaptiveDraft({
     level,
     language,
   }: Schemas["AdaptiveInterviewRequest"]): Schemas["AdaptiveInterviewDraftResponse"] {
@@ -237,7 +237,7 @@ export class FakeLearning {
       draft: {
         id: "draft",
         title: "Work on your gaps",
-        topics: reasons().map(({ topic_id: id, name }) => ({
+        topics: buildReasons().map(({ topic_id: id, name }) => ({
           id,
           skill: name,
           required: false,
@@ -249,12 +249,12 @@ export class FakeLearning {
         cv_policy: "none",
         expires_at: "2026-12-02T10:00:00Z",
       },
-      reasons: reasons(),
+      reasons: buildReasons(),
     };
   }
 }
 
-function reasons(): Schemas["ChosenTopicReason"][] {
+function buildReasons(): Schemas["ChosenTopicReason"][] {
   return [
     { topic_id: "indexes", skill_key: "indexes", name: "Indexes in PostgreSQL", reason: "weak", level: "weak", score: 30, checked_at: NOW },
     { topic_id: "queues", skill_key: "queues", name: "Message queues", reason: "outdated", level: "strong", score: 85, checked_at: OLD },
@@ -262,7 +262,7 @@ function reasons(): Schemas["ChosenTopicReason"][] {
   ];
 }
 
-function skills(): Schemas["SkillResponse"][] {
+function buildSkills(): Schemas["SkillResponse"][] {
   const evidence = {
     session_id: INTERVIEW,
     topic_id: "indexes",
@@ -328,7 +328,7 @@ function skills(): Schemas["SkillResponse"][] {
   ];
 }
 
-function weakTopics(): Schemas["WeakTopicResponse"][] {
+function buildWeakTopics(): Schemas["WeakTopicResponse"][] {
   return [
     {
       session_id: INTERVIEW,
@@ -349,7 +349,7 @@ function weakTopics(): Schemas["WeakTopicResponse"][] {
   ];
 }
 
-function questions(): Question[] {
+function buildQuestions(): Question[] {
   const base = {
     quiz_id: QUIZ,
     choices: [],
@@ -358,7 +358,7 @@ function questions(): Question[] {
     solution: null,
     attempts: [],
   };
-  const choices = (...texts: string[]) => texts.map((text, index) => ({ id: "abcd"[index] ?? "", text }));
+  const buildChoices = (...texts: string[]) => texts.map((text, index) => ({ id: "abcd"[index] ?? "", text }));
   return [
     {
       ...base,
@@ -367,7 +367,7 @@ function questions(): Question[] {
       position: 1,
       type: "single_choice",
       prompt: "Which index does PostgreSQL create by default?",
-      choices: choices("B-tree", "Hash", "GIN"),
+      choices: buildChoices("B-tree", "Hash", "GIN"),
     },
     {
       ...base,
@@ -376,7 +376,7 @@ function questions(): Question[] {
       position: 2,
       type: "multiple_choice",
       prompt: "What can make a query read fewer rows?",
-      choices: choices("An index on the filter", "SELECT *", "A partial index"),
+      choices: buildChoices("An index on the filter", "SELECT *", "A partial index"),
     },
     {
       ...base,

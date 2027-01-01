@@ -1,4 +1,4 @@
-import { core, type CoreSchemas } from "./core";
+import { core, inWorkspace, WORKSPACE, type CoreSchemas } from "./core";
 
 export type Quiz = CoreSchemas["QuizResponse"];
 export type QuizSummary = CoreSchemas["QuizSummaryResponse"];
@@ -16,32 +16,31 @@ export const MIN_TOPIC_LENGTH = 2;
 export const MAX_TOPIC_LENGTH = 200;
 export const MAX_QUIZ_ANSWER_LENGTH = 4_000;
 
-const W = "/api/v1/workspaces/{workspace_id}";
-const QUIZ = `${W}/quizzes/{quiz_id}` as const;
+const QUIZ = `${WORKSPACE}/quizzes/{quiz_id}` as const;
 
-const quiz = (workspaceId: string, quizId: string) => ({
+const inQuiz = (workspaceId: string, quizId: string) => ({
   path: { workspace_id: workspaceId, quiz_id: quizId },
 });
 
 export const quizzesApi = {
-  options: (workspaceId: string) =>
-    core.get(`${W}/quiz-options`, { path: { workspace_id: workspaceId } }),
+  getOptions: (workspaceId: string) =>
+    core.get(`${WORKSPACE}/quiz-options`, inWorkspace(workspaceId)),
 
-  reviews: (workspaceId: string) =>
-    core.get(`${W}/quiz-reviews`, { path: { workspace_id: workspaceId } }),
+  getReviews: (workspaceId: string) =>
+    core.get(`${WORKSPACE}/quiz-reviews`, inWorkspace(workspaceId)),
 
   list: (workspaceId: string, cursor?: string) =>
-    core.get(`${W}/quizzes`, {
-      path: { workspace_id: workspaceId },
+    core.get(`${WORKSPACE}/quizzes`, {
+      ...inWorkspace(workspaceId),
       query: { limit: 20, cursor },
     }),
 
   create: (workspaceId: string, idempotencyKey: string, body: QuizRequest) =>
-    core.post(`${W}/quizzes`, { path: { workspace_id: workspaceId }, idempotencyKey, body }),
+    core.post(`${WORKSPACE}/quizzes`, { ...inWorkspace(workspaceId), idempotencyKey, body }),
 
-  get: (workspaceId: string, quizId: string) => core.get(QUIZ, quiz(workspaceId, quizId)),
+  get: (workspaceId: string, quizId: string) => core.get(QUIZ, inQuiz(workspaceId, quizId)),
 
-  remove: (workspaceId: string, quizId: string) => core.delete(QUIZ, quiz(workspaceId, quizId)),
+  remove: (workspaceId: string, quizId: string) => core.delete(QUIZ, inQuiz(workspaceId, quizId)),
 
   answer: (
     workspaceId: string,

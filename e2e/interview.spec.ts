@@ -107,10 +107,43 @@ test("a lost network is visible, and the interview goes on with a new token", as
   expect(new Set(tokens).size).toBe(tokens.length);
 });
 
+test("a rejected answer is restored beside the draft without truncation", async ({ page, backend }) => {
+  await backend.signIn();
+  backend.startInterview();
+  backend.rejectNextAnswer = true;
+  await page.goto(INTERVIEW);
+  const field = page.getByLabel("Your answer");
+  const send = page.getByRole("button", { name: "Send" });
+  await field.fill("First answer");
+  await send.click();
+  const restore = page.getByRole("button", { name: "Put it back into the answer field" });
+  await expect(restore).toBeVisible();
+
+  const draft = "b".repeat(8000);
+  await field.fill(draft);
+  await restore.click();
+  await expect(field).toHaveValue("First answer\n" + draft);
+  await expect(send).toBeDisabled();
+  await expect(page.getByText(/Shorten your answer/)).toBeVisible();
+  await field.press("Control+Enter");
+  await expect(field).toHaveValue("First answer\n" + draft);
+
+  await field.fill("First answer, revised");
+  await field.press("Control+Enter");
+  await expect(page.getByRole("log").getByText("What is a deadlock?")).toBeVisible();
+  await expect(field).toHaveValue("");
+});
+
 test("a malformed reply offers recovery from the last confirmed event", async ({ page, backend }) => {
   await backend.signIn();
   backend.startInterview();
   backend.corruptNextReply = true;
+  const diagnostics: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "warning" && message.text().startsWith("Invalid interview frame")) {
+      diagnostics.push(message.text());
+    }
+  });
   await page.goto(INTERVIEW);
   const log = page.getByRole("log");
   await expect(log.getByText("Tell me about yourself")).toBeVisible();
@@ -119,6 +152,7 @@ test("a malformed reply offers recovery from the last confirmed event", async ({
 
   const warning = page.getByRole("alert").filter({ hasText: "could not be read" });
   await expect(warning).toBeVisible();
+  expect(diagnostics).toEqual(["Invalid interview frame seq: invalid_type"]);
   await warning.getByRole("button", { name: "Try again" }).click();
   await expect(log.getByText("What is a deadlock?")).toBeVisible();
   await expect(warning).toBeHidden();

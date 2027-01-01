@@ -88,6 +88,7 @@ beforeEach(() => {
 afterEach(() => {
   connection.dispose();
   vi.useRealTimers();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
@@ -100,6 +101,14 @@ describe("InterviewConnection", () => {
       { type: "ping" },
     ]);
     expect(connection.getState().connection).toBe("online");
+  });
+
+  it("reports whether the conversation accepted the draft for delivery", async () => {
+    expect(connection.answer("Offline")).toBe(false);
+    await goOnline();
+    expect(connection.answer("First")).toBe(true);
+    expect(connection.answer("Second")).toBe(false);
+    expect(connection.getState().turn?.text).toBe("First");
   });
 
   it("returns with a new token, the last event and the same answer", async () => {
@@ -191,6 +200,7 @@ describe("InterviewConnection", () => {
 
   it("warns about malformed frames without moving the replay cursor or closing the socket", async () => {
     await goOnline();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const before = connection.getState();
     const ids = { turn_id: crypto.randomUUID(), message_id: eventId(3) };
     const event = { event_id: eventId(3), seq: 3 };
@@ -214,6 +224,7 @@ describe("InterviewConnection", () => {
       expect(FakeSocket.last.close).not.toHaveBeenCalled();
     }
 
+    expect(warn).toHaveBeenCalledWith("Invalid interview frame", "seq: invalid_type");
     FakeSocket.last.receive({ type: "pong" });
     expect(connection.getState().notice).toBe("invalid_frame");
     FakeSocket.last.receive(question(3));

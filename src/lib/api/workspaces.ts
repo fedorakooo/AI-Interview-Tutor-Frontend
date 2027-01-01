@@ -1,4 +1,4 @@
-import { core, type CoreSchemas } from "./core";
+import { core, inWorkspace, WORKSPACE, type CoreSchemas } from "./core";
 
 export type Cv = CoreSchemas["CvResponse"];
 export type Consent = CoreSchemas["ConsentResponse"];
@@ -15,15 +15,11 @@ type AnyEntitlements = Omit<Entitlements, NewField> & Partial<Pick<Entitlements,
 
 export const MAX_CV_BYTES = 10 * 1024 * 1024;
 
-const W = "/api/v1/workspaces/{workspace_id}";
-
 export const workspacesApi = {
   list: () => core.get("/api/v1/workspaces"),
 
-  entitlements: async (workspaceId: string): Promise<Entitlements> => {
-    const found: AnyEntitlements = await core.get(`${W}/billing/entitlements`, {
-      path: { workspace_id: workspaceId },
-    });
+  getEntitlements: async (workspaceId: string): Promise<Entitlements> => {
+    const found: AnyEntitlements = await core.get(`${WORKSPACE}/billing/entitlements`, inWorkspace(workspaceId));
     return {
       ...found,
       is_unlimited: found.is_unlimited ?? false,
@@ -36,63 +32,63 @@ export const workspacesApi = {
   create: (name: string) => core.post("/api/v1/workspaces", { body: { name } }),
 
   update: (workspaceId: string, body: CoreSchemas["WorkspaceUpdateRequest"]) =>
-    core.patch(W, { path: { workspace_id: workspaceId }, body }),
+    core.patch(WORKSPACE, { ...inWorkspace(workspaceId), body }),
 
-  close: (workspaceId: string) => core.delete(W, { path: { workspace_id: workspaceId } }),
+  close: (workspaceId: string) => core.delete(WORKSPACE, inWorkspace(workspaceId)),
 
   transferOwnership: (workspaceId: string, userId: string) =>
-    core.post(`${W}/transfer-ownership`, {
-      path: { workspace_id: workspaceId },
+    core.post(`${WORKSPACE}/transfer-ownership`, {
+      ...inWorkspace(workspaceId),
       body: { user_id: userId },
     }),
 
-  members: (workspaceId: string) => core.get(`${W}/members`, { path: { workspace_id: workspaceId } }),
+  listMembers: (workspaceId: string) => core.get(`${WORKSPACE}/members`, inWorkspace(workspaceId)),
 
   changeRole: (workspaceId: string, userId: string, role: AssignableRole) =>
-    core.patch(`${W}/members/{user_id}`, {
+    core.patch(`${WORKSPACE}/members/{user_id}`, {
       path: { workspace_id: workspaceId, user_id: userId },
       body: { role },
     }),
 
   removeMember: (workspaceId: string, userId: string) =>
-    core.delete(`${W}/members/{user_id}`, { path: { workspace_id: workspaceId, user_id: userId } }),
+    core.delete(`${WORKSPACE}/members/{user_id}`, { path: { workspace_id: workspaceId, user_id: userId } }),
 
-  invitations: (workspaceId: string) =>
-    core.get(`${W}/invitations`, { path: { workspace_id: workspaceId } }),
+  listInvitations: (workspaceId: string) =>
+    core.get(`${WORKSPACE}/invitations`, inWorkspace(workspaceId)),
 
   invite: (workspaceId: string, body: CoreSchemas["InvitationCreateRequest"]) =>
-    core.post(`${W}/invitations`, { path: { workspace_id: workspaceId }, body }),
+    core.post(`${WORKSPACE}/invitations`, { ...inWorkspace(workspaceId), body }),
 
   cancelInvitation: (workspaceId: string, invitationId: string) =>
-    core.delete(`${W}/invitations/{invitation_id}`, {
+    core.delete(`${WORKSPACE}/invitations/{invitation_id}`, {
       path: { workspace_id: workspaceId, invitation_id: invitationId },
     }),
 
   requestPlan: (workspaceId: string, plan: RequestedPlan) =>
-    core.post(`${W}/plan-requests`, { path: { workspace_id: workspaceId }, body: { plan } }),
+    core.post(`${WORKSPACE}/plan-requests`, { ...inWorkspace(workspaceId), body: { plan } }),
 
   acceptInvitation: (token: string) =>
     core.post("/api/v1/workspace-invitations/{token}/accept", { path: { token } }),
 
-  cvs: (workspaceId: string) => core.get(`${W}/cvs`, { path: { workspace_id: workspaceId } }),
+  listCvs: (workspaceId: string) => core.get(`${WORKSPACE}/cvs`, inWorkspace(workspaceId)),
 
   uploadCv: (workspaceId: string, file: File) => {
     const form = new FormData();
     form.append("file", file);
-    return core.post(`${W}/cvs`, { path: { workspace_id: workspaceId }, file: form });
+    return core.post(`${WORKSPACE}/cvs`, { ...inWorkspace(workspaceId), file: form });
   },
 
   deleteCv: (workspaceId: string, cvId: string) =>
-    core.delete(`${W}/cvs/{cv_id}`, { path: { workspace_id: workspaceId, cv_id: cvId } }),
+    core.delete(`${WORKSPACE}/cvs/{cv_id}`, { path: { workspace_id: workspaceId, cv_id: cvId } }),
 };
 
 export const accountApi = {
-  consents: () => core.get("/api/v1/user/me/consents"),
+  listConsents: () => core.get("/api/v1/user/me/consents"),
 
   acceptConsent: ({ kind, document_version }: Consent) =>
     core.post("/api/v1/user/me/consents", { body: { kind, document_version } }),
 
-  sourcePreferences: () => core.get("/api/v1/users/me/source-preferences"),
+  getSourcePreferences: () => core.get("/api/v1/users/me/source-preferences"),
 
   saveSourcePreferences: (body: CoreSchemas["SourcePreferences"]) =>
     core.put("/api/v1/users/me/source-preferences", { body }),

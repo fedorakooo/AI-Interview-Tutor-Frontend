@@ -1,9 +1,3 @@
-// Keeps the types of the Backend API and of the interview protocol in step with committed copies of their schemas.
-//
-//   sync [backend]           copy the schemas from a Backend checkout and generate the types
-//   generate                 generate the types from the committed copies
-//   check                    fail when the committed types differ from the committed copies (runs in CI)
-//   check --backend [path]   also fail when the copies differ from a Backend checkout
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -80,7 +74,7 @@ async function generate() {
   return { core: await generateCore(), protocol: await generateProtocol() };
 }
 
-function differences(files, contents) {
+function findDifferences(files, contents) {
   return Object.keys(files).filter((name) => read(files[name]) !== contents[name]);
 }
 
@@ -95,12 +89,12 @@ if (command === "sync" || command === "generate") {
   const types = await generate();
   for (const name of Object.keys(TYPES)) write(TYPES[name], types[name]);
 } else if (command === "check") {
-  const failures = differences(TYPES, await generate()).map(
+  const failures = findDifferences(TYPES, await generate()).map(
     (name) => `${TYPES[name]} does not match the schemas in contracts/. Run npm run contracts:generate`,
   );
   if (args[0] === "--backend") {
     const copies = readBackend(path.resolve(args[1] ?? DEFAULT_BACKEND));
-    for (const name of differences(COPIES, copies)) {
+    for (const name of findDifferences(COPIES, copies)) {
       failures.push(`${COPIES[name]} differs from the Backend. Run npm run contracts:sync`);
     }
   }

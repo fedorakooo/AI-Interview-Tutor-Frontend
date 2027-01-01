@@ -1,16 +1,16 @@
 import { expect, test } from "@playwright/test";
-import { confirmEmail, linkFromEmail, newPerson, signUp } from "./support/account";
+import { confirmEmail, createPerson, readLinkFromEmail, signUp } from "./support/account";
 import { getPilot } from "./support/plans";
-import { currentWorkspaceId, open, openSection, reload, screenshots } from "./support/stack";
+import { createScreenshots, getCurrentWorkspaceId, open, openSection, reload } from "./support/stack";
 
 test("two people in two browsers: an owner invites, and a new member joins", async ({
   page: owner,
   browser,
 }) => {
-  const ownerPerson = newPerson("Olivia");
-  const memberPerson = newPerson("Marten");
+  const ownerPerson = createPerson("Olivia");
+  const memberPerson = createPerson("Marten");
   const organization = `Example Team ${Date.now()}`;
-  const shoot = screenshots("corporate");
+  const shoot = createScreenshots("corporate");
   let workspaceId = "";
 
   await test.step("the owner creates an organization", async () => {
@@ -21,7 +21,7 @@ test("two people in two browsers: an owner invites, and a new member joins", asy
     await owner.getByLabel("Name of the organization").fill(organization);
     await owner.getByRole("button", { name: "Create the organization" }).click();
     await expect(owner.getByRole("heading", { name: organization })).toBeVisible();
-    workspaceId = await currentWorkspaceId(owner);
+    workspaceId = await getCurrentWorkspaceId(owner);
     await shoot(owner, "organization");
   });
 
@@ -49,7 +49,7 @@ test("two people in two browsers: an owner invites, and a new member joins", asy
   const member = await memberContext.newPage();
 
   await test.step("the second person signs up through the link and joins", async () => {
-    const invitation = await linkFromEmail(member, memberPerson.email, /^invitation to/i);
+    const invitation = await readLinkFromEmail(member, memberPerson.email, /^invitation to/i);
     await open(member, invitation);
     await expect(member).toHaveURL(/\/login\?/);
     await member.getByRole("link", { name: "Sign up" }).click();
@@ -64,7 +64,7 @@ test("two people in two browsers: an owner invites, and a new member joins", asy
     await shoot(member, "invitation");
     await member.getByRole("button", { name: "Accept the invitation" }).click();
     await expect(member.getByRole("heading", { name: organization })).toBeVisible();
-    expect(await currentWorkspaceId(member)).toBe(workspaceId);
+    expect(await getCurrentWorkspaceId(member)).toBe(workspaceId);
     await expect(member.getByRole("link", { name: "Members", exact: true })).toHaveCount(0);
     await shoot(member, "member-workspace");
   });

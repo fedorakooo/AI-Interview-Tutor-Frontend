@@ -4,7 +4,7 @@ import { LogOut, Plus, Shield, User } from "lucide-react";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import type { NavigationItem } from "@/components/layout/navigation";
-import { workspaceNavigation } from "@/components/layout/navigation";
+import { buildWorkspaceNavigation } from "@/components/layout/navigation";
 import { WorkspaceSwitcher } from "@/components/layout/workspace-switcher";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -82,7 +82,7 @@ export function Sidebar({ className, onNavigate }: SidebarProps) {
       <Separator />
 
       <nav aria-label={t("nav.label")} className="flex-1 space-y-1 overflow-y-auto p-4">
-        {shown && workspaceNavigation(shown, features, planLabel).map(renderItem)}
+        {shown && buildWorkspaceNavigation(shown, features, planLabel).map(renderItem)}
         <Separator className="my-3" />
         {accountItems.map(renderItem)}
       </nav>

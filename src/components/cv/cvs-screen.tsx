@@ -2,18 +2,11 @@
 
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
+import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/common/states";
 import { CvStatusBadge } from "@/components/cv/cv-status";
 import { CvUpload } from "@/components/cv/cv-upload";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import type { Cv } from "@/lib/api/workspaces";
 import { isTranslationKey } from "@/lib/i18n/dictionaries";
 import { formatDate } from "@/lib/i18n/format";
@@ -27,7 +20,7 @@ export function CvsScreen() {
   const remove = useDeleteCv();
   const [selected, setSelected] = useState<Cv | null>(null);
 
-  const failureText = (cv: Cv) => {
+  const getFailureText = (cv: Cv) => {
     const key = `error.${cv.error_code}`;
     return t(isTranslationKey(key) ? key : "cv.failed");
   };
@@ -51,7 +44,7 @@ export function CvsScreen() {
                 <p className="truncate font-medium">{cv.original_filename ?? t("cv.unnamed")}</p>
                 <p className="text-sm text-muted-foreground">{formatDate(cv.created_at, locale)}</p>
                 {cv.status === "failed" && (
-                  <p className="text-sm text-destructive">{failureText(cv)}</p>
+                  <p className="text-sm text-destructive">{getFailureText(cv)}</p>
                 )}
               </div>
               <CvStatusBadge status={cv.status} />
@@ -71,33 +64,18 @@ export function CvsScreen() {
         </ul>
       )}
 
-      <Dialog open={selected !== null} onOpenChange={(open) => !open && setSelected(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t("cv.deleteTitle")}</DialogTitle>
-            <DialogDescription>{t("cv.deleteBody")}</DialogDescription>
-          </DialogHeader>
-          {remove.isError && (
-            <p role="alert" className="text-sm text-destructive">
-              {errorMessage(remove.error, t)}
-            </p>
-          )}
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setSelected(null)}>
-              {t("common.cancel")}
-            </Button>
-            <Button
-              variant="destructive"
-              disabled={remove.isPending}
-              onClick={() =>
-                selected && remove.mutate(selected.id, { onSuccess: () => setSelected(null) })
-              }
-            >
-              {t("cv.delete")}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmDialog
+        open={selected !== null}
+        title={t("cv.deleteTitle")}
+        description={t("cv.deleteBody")}
+        action={t("cv.delete")}
+        error={remove.isError ? errorMessage(remove.error, t) : null}
+        isPending={remove.isPending}
+        onConfirm={() =>
+          selected && remove.mutate(selected.id, { onSuccess: () => setSelected(null) })
+        }
+        onClose={() => setSelected(null)}
+      />
     </div>
   );
 }

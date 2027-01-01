@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Quiz, QuizAttempt, QuizQuestion } from "@/lib/api/quizzes";
-import { isQuizPending, nextQuestion, questionState } from "./state";
+import { findNextQuestion, getQuestionState, isQuizPending } from "./state";
 
 const attempt = (changes: Partial<QuizAttempt>): QuizAttempt => ({
   id: "attempt",
@@ -43,7 +43,7 @@ describe("questionState", () => {
     ["a card that improved later", question(false, wrong, right), "wrong"],
     ["a repeated card without a rating", question(false, right, unrated), "rating"],
   ])("reads %s", (_name, item, expected) => {
-    expect(questionState(item)).toBe(expected);
+    expect(getQuestionState(item)).toBe(expected);
   });
 });
 
@@ -52,13 +52,13 @@ describe("nextQuestion", () => {
   const open = question(true);
 
   it("goes on and then returns to the skipped ones", () => {
-    expect(nextQuestion([open, done, done, open], 1)).toBe(3);
-    expect(nextQuestion([open, done, done], 1)).toBe(0);
+    expect(findNextQuestion([open, done, done, open], 1)).toBe(3);
+    expect(findNextQuestion([open, done, done], 1)).toBe(0);
   });
 
   it("never offers the same question again", () => {
-    expect(nextQuestion([done, open], 1)).toBeNull();
-    expect(nextQuestion([done, question(false, checking)])).toBeNull();
+    expect(findNextQuestion([done, open], 1)).toBeNull();
+    expect(findNextQuestion([done, question(false, checking)])).toBeNull();
   });
 });
 

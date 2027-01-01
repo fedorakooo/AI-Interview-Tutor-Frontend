@@ -115,12 +115,12 @@ export function reduceConversation(
       return next;
     }
     case "lost":
-      return lose(state, event.closeCode);
+      return handleConnectionLoss(state, event.closeCode);
     case "refused":
-      return stop(state, event.reason);
+      return stopConversation(state, event.reason);
     case "turn_sent": {
       if (!canAnswer(state) || (event.turn.kind === "hint" && !canRequestHint(state))) return state;
-      const turn = { ...event.turn, afterSeq: lastSeq(state) };
+      const turn = { ...event.turn, afterSeq: getLastSeq(state) };
       return { ...state, turn, notice: null };
     }
     case "end_requested":
@@ -193,7 +193,7 @@ function reduceFrame(state: ConversationState, frame: ServerFrame): Conversation
 
 function reduceError(state: ConversationState, code: ErrorCode): ConversationState {
   const reason = STOP_REASONS[code];
-  if (reason) return stop(state, reason);
+  if (reason) return stopConversation(state, reason);
 
   const { turn } = state;
   switch (code) {
@@ -201,7 +201,7 @@ function reduceError(state: ConversationState, code: ErrorCode): ConversationSta
       return { ...state, outcome: { kind: "completed" }, turn: null, draft: null, isEnding: false };
     case "session_busy":
       // The previous connection still holds the interview for a moment.
-      return lose(state);
+      return handleConnectionLoss(state);
     case "unauthorized":
     case "assessment_unavailable":
     case "engine_unavailable":
@@ -211,7 +211,7 @@ function reduceError(state: ConversationState, code: ErrorCode): ConversationSta
       return {
         ...state,
         turn: turn?.kind === "hint" ? null : turn,
-        questionWithoutHint: lastMessage(state)?.seq ?? null,
+        questionWithoutHint: findLastMessage(state)?.seq ?? null,
         notice: "hint_unavailable",
       };
     case "invalid_message":
@@ -227,21 +227,21 @@ function reduceError(state: ConversationState, code: ErrorCode): ConversationSta
       };
     default:
       if (turn?.kind === "hint") return { ...state, turn: null, notice: "hint_failed" };
-      if (turn || state.connection !== "online" || lastMessage(state)?.kind !== "interviewer") {
+      if (turn || state.connection !== "online" || findLastMessage(state)?.kind !== "interviewer") {
         return { ...state, draft: null, isReplyFailed: true, isEnding: false };
       }
       return state.isEnding ? { ...state, isEnding: false, notice: "end_failed" } : state;
   }
 }
 
-function lose(state: ConversationState, closeCode?: number): ConversationState {
+function handleConnectionLoss(state: ConversationState, closeCode?: number): ConversationState {
   if (state.outcome) return state;
-  if (closeCode === SESSION_REPLACED_CLOSE_CODE) return stop(state, "replaced");
-  if (state.attempts >= MAX_ATTEMPTS) return stop(state, "unreachable");
+  if (closeCode === SESSION_REPLACED_CLOSE_CODE) return stopConversation(state, "replaced");
+  if (state.attempts >= MAX_ATTEMPTS) return stopConversation(state, "unreachable");
   return { ...state, connection: "lost", attempts: state.attempts + 1, draft: null };
 }
 
-function stop(state: ConversationState, reason: StopReason): ConversationState {
+function stopConversation(state: ConversationState, reason: StopReason): ConversationState {
   if (state.outcome) return state;
   return { ...state, connection: "lost", outcome: { kind: "stopped", reason }, draft: null };
 }
@@ -265,8 +265,8 @@ function addTranscriptEntry(
   if (!turn || frame.seq <= turn.afterSeq) return addEntry(state, entry);
 
   // The server has an answer to the question of the turn. Another tab can have sent a different one.
-  const isForeign = turn.kind === "answer" && normalize(turn.text) !== normalize(frame.text);
-  const undelivered = isForeign ? turn.text : state.undelivered;
+  const hasDifferentAnswer = turn.kind === "answer" && normalizeAnswer(turn.text) !== normalizeAnswer(frame.text);
+  const undelivered = hasDifferentAnswer ? turn.text : state.undelivered;
   return addEntry({ ...state, turn: null, undelivered }, entry);
 }
 
@@ -278,7 +278,7 @@ function findUnconfirmed({ entries }: ConversationState, seq: number): Entry | u
   });
 }
 
-function normalize(text: string): string {
+function normalizeAnswer(text: string): string {
   return text.replaceAll("\u0000", "\ufffd").trim();
 }
 
@@ -305,11 +305,11 @@ function settleTurn(state: ConversationState): ConversationState {
   return addEntry(settled, { eventId: null, seq, kind: "candidate", text: turn.text });
 }
 
-function lastSeq(state: ConversationState): number {
+function getLastSeq(state: ConversationState): number {
   return state.entries.at(-1)?.seq ?? 0;
 }
 
-function lastMessage(state: ConversationState): Entry | undefined {
+function findLastMessage(state: ConversationState): Entry | undefined {
   return state.entries.findLast((entry) => entry.kind !== "hint");
 }
 
@@ -320,12 +320,12 @@ export function canAnswer(state: ConversationState): boolean {
     state.turn === null &&
     state.draft === null &&
     !state.isEnding &&
-    lastMessage(state)?.kind === "interviewer"
+    findLastMessage(state)?.kind === "interviewer"
   );
 }
 
 export function canRequestHint(state: ConversationState): boolean {
-  const question = lastMessage(state);
+  const question = findLastMessage(state);
   return (
     canAnswer(state) &&
     // The opening question asks about the person, so it has no hint.
@@ -338,7 +338,7 @@ export function canRequestHint(state: ConversationState): boolean {
 export function isAwaitingReply(state: ConversationState): boolean {
   if (state.outcome || state.isReplyFailed) return false;
   if (state.connection !== "online") return false;
-  return state.turn ? state.turn.kind !== "hint" : lastMessage(state)?.kind === "candidate";
+  return state.turn ? state.turn.kind !== "hint" : findLastMessage(state)?.kind === "candidate";
 }
 
 /** What must be sent again after the server has replayed the conversation. Every frame is safe to repeat. */

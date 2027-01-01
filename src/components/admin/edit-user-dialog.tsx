@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { FormField } from "@/components/common/form-field";
+import { InlineError } from "@/components/common/inline-error";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -15,21 +16,17 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { userApi, type User } from "@/lib/api/user";
-import { useI18n } from "@/lib/i18n/provider";
 import { queryKeys } from "@/lib/query-keys";
-import { errorMessage } from "@/lib/utils/error-message";
 import { profileSchema, type ProfileFormValues } from "@/lib/validations/auth";
 
 interface EditUserDialogProps {
   user: User | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  listParams: object;
 }
 
-export function EditUserDialog({ user, open, onOpenChange, listParams }: EditUserDialogProps) {
+export function EditUserDialog({ user, open, onOpenChange }: EditUserDialogProps) {
   const queryClient = useQueryClient();
-  const { t } = useI18n();
 
   const {
     register,
@@ -54,7 +51,7 @@ export function EditUserDialog({ user, open, onOpenChange, listParams }: EditUse
   const updateMutation = useMutation({
     mutationFn: (values: ProfileFormValues) => userApi.updateUser(user!.id, values),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.admin.users(listParams) });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.admin.users() });
       onOpenChange(false);
     },
   });
@@ -99,11 +96,7 @@ export function EditUserDialog({ user, open, onOpenChange, listParams }: EditUse
             error={errors.phone_number}
             {...register("phone_number")}
           />
-          {updateMutation.isError && (
-            <p role="alert" className="text-sm text-destructive">
-              {errorMessage(updateMutation.error, t)}
-            </p>
-          )}
+          {updateMutation.isError && <InlineError error={updateMutation.error} />}
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

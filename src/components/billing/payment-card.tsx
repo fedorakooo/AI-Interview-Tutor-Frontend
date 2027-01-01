@@ -22,7 +22,7 @@ import { formatDate } from "@/lib/i18n/format";
 import { useI18n } from "@/lib/i18n/provider";
 import { errorMessage } from "@/lib/utils/error-message";
 
-function describe(payment: Payment, t: Translate, locale: Locale): string | null {
+function describePayment(payment: Payment, t: Translate, locale: Locale): string | null {
   if (payment.status === "past_due") return null;
   if (payment.status === "active" && payment.cancels_at) {
     return t("pay.cancelsAt", { date: formatDate(payment.cancels_at, locale) });
@@ -44,7 +44,7 @@ export function PaymentCard({ entitlements }: { entitlements: Entitlements }) {
   const { payment } = entitlements;
   if (!payment) return null;
 
-  const expect = (next: SubscriptionChange) => {
+  const expectChange = (next: SubscriptionChange) => {
     setChange(next);
     waitAgain();
   };
@@ -52,13 +52,13 @@ export function PaymentCard({ entitlements }: { entitlements: Entitlements }) {
     renewal.mutate(renews, {
       onSuccess: () => {
         setIsCancelling(false);
-        expect({ kind: "renewal", renews });
+        expectChange({ kind: "renewal", renews });
       },
     });
   const isOverdue = payment.status === "past_due";
   const isLive = isPaidOnline(entitlements);
   const isBusy = renewal.isPending || confirmation === "waiting";
-  const description = describe(payment, t, locale);
+  const description = describePayment(payment, t, locale);
 
   return (
     <Card>
@@ -109,7 +109,7 @@ export function PaymentCard({ entitlements }: { entitlements: Entitlements }) {
             payment={payment}
             change={change}
             confirmation={confirmation}
-            onChange={expect}
+            onChange={expectChange}
           />
         )}
         {/* The section above tells about the seats that wait for their payment. */}

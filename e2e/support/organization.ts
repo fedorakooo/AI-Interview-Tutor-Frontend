@@ -17,7 +17,7 @@ export type Person = {
   email: string;
 };
 
-const person = (id: string, firstName: string): Person => ({
+const createPerson = (id: string, firstName: string): Person => ({
   id,
   firstName,
   lastName: "Example",
@@ -25,9 +25,9 @@ const person = (id: string, firstName: string): Person => ({
   email: `${firstName.toLowerCase()}@example.com`,
 });
 
-export const ROBIN = person("user", "Robin");
-export const SAM = person("owner", "Sam");
-export const KIM = person("kim", "Kim");
+export const ROBIN = createPerson("user", "Robin");
+export const SAM = createPerson("owner", "Sam");
+export const KIM = createPerson("kim", "Kim");
 
 export const TEAM = "22222222-2222-4222-8222-222222222222";
 const NOW = "2026-12-01T10:00:00Z";
@@ -41,7 +41,7 @@ type StoredTemplate = {
   isArchived: boolean;
 };
 
-const refuse = (status: number, code: string): Answer => [status, { code, detail: code }];
+export const refuse = (status: number, code: string): Answer => [status, { code, detail: code }];
 
 /** One organization, which several people with browsers of their own can share. */
 export class FakeOrganization {
@@ -122,7 +122,7 @@ export class FakeOrganization {
         return [200, this.workspace(visitor.id)];
       case "GET /billing":
         if (id !== "entitlements") return null;
-        return isManager ? [200, this.entitlements()] : denied;
+        return isManager ? [200, this.buildEntitlements()] : denied;
       case "POST /plan-requests":
         return isOwner ? null : denied;
       case "GET /members":
@@ -156,8 +156,8 @@ export class FakeOrganization {
 
   private invite({ email, role }: Schemas["InvitationCreateRequest"]): Answer {
     if (!this.plan) return refuse(409, "PLAN_REQUIRED");
-    if (this.takenSeats() >= this.seats) return refuse(409, "SEAT_LIMIT_REACHED");
-    const id = this.nextId("invitation");
+    if (this.countTakenSeats() >= this.seats) return refuse(409, "SEAT_LIMIT_REACHED");
+    const id = this.createId("invitation");
     const invitation = { id, token: `token-${id}`, email, role };
     this.invitations.push(invitation);
     return [201, toInvitation(invitation)];
@@ -174,9 +174,9 @@ export class FakeOrganization {
     }
     if (!id || id === "from-text") {
       const template: StoredTemplate = {
-        id: this.nextId("template"),
+        id: this.createId("template"),
         draft: id
-          ? generatedContent(body as Schemas["TemplateFromTextRequest"])
+          ? createGeneratedContent(body as Schemas["TemplateFromTextRequest"])
           : (body as Content),
         needsReview: !!id,
         versions: [],
@@ -213,22 +213,22 @@ export class FakeOrganization {
     return refuse(404, "NOT_FOUND");
   }
 
-  private takenSeats(): number {
+  private countTakenSeats(): number {
     return this.members.length + this.invitations.length;
   }
 
-  private nextId(kind: string): string {
+  private createId(kind: string): string {
     this.lastId += 1;
     return `${kind}-${this.lastId}`;
   }
 
-  private entitlements(): DeployedEntitlements {
+  private buildEntitlements(): DeployedEntitlements {
     return {
       plan: this.plan,
       status: this.plan ? "active" : "inactive",
       period_start: this.plan ? NOW : null,
       period_end: this.plan ? "2026-12-31T10:00:00Z" : null,
-      seats: { total: this.plan ? this.seats : 0, taken: this.takenSeats() },
+      seats: { total: this.plan ? this.seats : 0, taken: this.countTakenSeats() },
       interviews: {
         limit: this.plan ? 10 : 0,
         is_monthly: false,
@@ -307,7 +307,7 @@ function toVersion({ id, versions }: StoredTemplate): Schemas["VersionResponse"]
   };
 }
 
-function generatedContent({
+function createGeneratedContent({
   level,
   language,
   duration_minutes: duration,

@@ -4,11 +4,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { FormField } from "@/components/common/form-field";
+import { InlineError } from "@/components/common/inline-error";
 import { Button } from "@/components/ui/button";
 import { userApi, type User } from "@/lib/api/user";
 import { useI18n } from "@/lib/i18n/provider";
 import { queryKeys } from "@/lib/query-keys";
-import { errorMessage } from "@/lib/utils/error-message";
 import { profileSchema, type ProfileFormValues } from "@/lib/validations/auth";
 
 export function AccountForm({ user }: { user: User }) {
@@ -72,11 +72,7 @@ export function AccountForm({ user }: { user: User }) {
         error={errors.phone_number}
         {...register("phone_number")}
       />
-      {update.isError && (
-        <p role="alert" className="text-sm text-destructive">
-          {errorMessage(update.error, t)}
-        </p>
-      )}
+      {update.isError && <InlineError error={update.error} />}
       {update.isSuccess && !isDirty && (
         <p role="status" className="text-sm text-muted-foreground">
           {t("profile.saved")}
