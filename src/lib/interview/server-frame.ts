@@ -41,14 +41,29 @@ const serverFrame = z.discriminatedUnion("type", [
   }),
 ]);
 
+const protocolFields = new Set(serverFrame.options.flatMap((schema) => Object.keys(schema.shape)));
+
+function rejectFrame(reason: string): null {
+  console.warn("Invalid interview frame", reason);
+  return null;
+}
+
 export function parseFrame(data: unknown): ServerFrame | null {
-  if (typeof data !== "string") return null;
+  if (typeof data !== "string") return rejectFrame("not_text");
   let value: unknown;
   try {
     value = JSON.parse(data);
   } catch {
-    return null;
+    return rejectFrame("invalid_json");
   }
   const result = serverFrame.safeParse(value);
-  return result.success ? result.data : null;
+  if (result.success) return result.data;
+
+  // Only schema field names and validation codes are safe to log. Errors may quote personal data.
+  const reasons = result.error.issues.map(({ path, code }) => {
+    const [field] = path;
+    const name = typeof field === "string" && protocolFields.has(field) ? field : "frame";
+    return `${name}: ${code}`;
+  });
+  return rejectFrame(reasons.join(", "));
 }
