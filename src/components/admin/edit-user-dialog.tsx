@@ -23,10 +23,9 @@ interface EditUserDialogProps {
   user: User | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  listParams: object;
 }
 
-export function EditUserDialog({ user, open, onOpenChange, listParams }: EditUserDialogProps) {
+export function EditUserDialog({ user, open, onOpenChange }: EditUserDialogProps) {
   const queryClient = useQueryClient();
 
   const {
@@ -52,7 +51,7 @@ export function EditUserDialog({ user, open, onOpenChange, listParams }: EditUse
   const updateMutation = useMutation({
     mutationFn: (values: ProfileFormValues) => userApi.updateUser(user!.id, values),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.admin.users(listParams) });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.admin.users() });
       onOpenChange(false);
     },
   });

@@ -66,6 +66,7 @@ export const queryKeys = {
       [...interview(workspaceId, sessionId), "topic-reasons"] as const,
   },
   admin: {
-    users: (params?: object) => ["admin", "users", params] as const,
+    users: (params?: object) =>
+      params ? (["admin", "users", params] as const) : (["admin", "users"] as const),
   },
 };
